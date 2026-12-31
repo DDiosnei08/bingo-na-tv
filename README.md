@@ -17,7 +17,7 @@ controle, toque em "Abrir tela da TV" e arraste a janela para a TV (HDMI no modo
 
 ## 💻 Notebook ligado na TV (HDMI, segunda tela)
 
-1. [Baixe o ZIP](https://github.com/DDiosnei08/bingo-na-tv/archive/refs/heads/bingo-unificado.zip),
+1. [Baixe o ZIP](https://codeload.github.com/DDiosnei08/bingo-na-tv/zip/refs/heads/bingo-unificado),
    sem precisar de conta, e extraia tudo.
 2. Ligue o HDMI, aperte **Windows + P** e escolha **Estender**.
 3. Na pasta `notebook`, dois cliques em **`ABRIR-BINGO.bat`**.
