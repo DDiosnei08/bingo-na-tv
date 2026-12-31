@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { GameState } from './state/types';
 import { Confetti } from './comum';
-import { tocarEfeito } from './efeitos';
+import { pararSons, tocarEfeito } from './efeitos';
 import { lerFoto } from './fotos';
 
 export function Espera({ state, aoFechar }: { state: GameState; aoFechar?: () => void }) {
@@ -26,8 +26,11 @@ export function Espera({ state, aoFechar }: { state: GameState; aoFechar?: () =>
 function Suspense() {
   useEffect(() => {
     tocarEfeito('tambor');
-    const id = setInterval(() => tocarEfeito('tambor'), 2300);
-    return () => clearInterval(id);
+    const id = setInterval(() => tocarEfeito('tambor'), 5600);
+    return () => {
+      clearInterval(id);
+      pararSons();
+    };
   }, []);
   return <div className="interrogacao">?</div>;
 }
@@ -106,6 +109,6 @@ function Carrossel({ state }: { state: GameState }) {
     return () => clearInterval(id);
   }, []);
   if (!fotos.length)
-    return <h1 className="tv-title">Ponha as fotos em Ajustes, no controle.</h1>;
+    return <h1 className="tv-title">Ponha as fotos no painel da Imagem Oculta.</h1>;
   return <img key={i} className="retrato" src={fotos[i % fotos.length]} alt="" />;
 }

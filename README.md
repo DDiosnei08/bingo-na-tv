@@ -55,8 +55,16 @@ O **placar dos times** fica no alto, à direita, em todos os jogos menos no bing
   roda no celular de cada um (precisa de internet; o link já vem pronto, em `docs/`, pelo
   GitHub Pages). A pessoa marca olhando a TV e o número da cartela confere o bingo.
 
-No controle há também **efeitos sonoros** (teclas 1 a 9 e 0) e **telas de espera**:
-suspense, pódio, contagem regressiva e carrossel de fotos.
+## Painel de controle
+
+- **Em cima:** o placar. Use − e + (de 5 em 5) ou digite o total de cada time.
+- **À esquerda:** os jogos. Tocar em um abre o painel dele, com o conteúdo editável ao lado.
+  Embaixo, "Cobrir a TV": suspense, pódio, contagem regressiva e fotos.
+- **Embaixo:** a mesa de som. Teclas 1 a 9 e 0; Esc para tudo. As gravações são do Freesound,
+  em domínio público (`src/sons/CREDITOS.md`).
+
+Em Ajustes > "Meus sons" dá para somar mp3 próprios. Eles, como as fotos, ficam só no
+navegador: não ponha trechos de TV neste repositório, que é público.
 
 As **fotos ficam só no navegador** em que foram escolhidas. Nunca ponha fotos da família
 neste repositório: ele é público.

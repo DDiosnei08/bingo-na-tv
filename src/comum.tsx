@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { GameState, Screen, colorFor } from './state/types';
-import { Update, desmarcar, lerDaCartela, marcar, pontuar } from './acoes';
+import { Update, desmarcar, lerDaCartela, marcar } from './acoes';
 
 export const ABAS: { id: Screen; label: string }[] = [
   { id: 'bingo', label: '🎱 Bingo' },
@@ -55,24 +55,14 @@ export function Confetti() {
 }
 
 /** Placar geral, no alto dos jogos que valem ponto. */
-export function Times({ state, update }: { state: GameState; update?: Update }) {
+export function Times({ state }: { state: GameState }) {
   if (!state.teams.length) return null;
   return (
     <div className="times" aria-label="Placar geral">
       {state.teams.map((t) => (
         <div key={t.id} style={{ background: t.color }}>
-          {update && (
-            <button aria-label={`Tirar 5 de ${t.name}`} onClick={() => pontuar(update, t.id, -5)}>
-              −
-            </button>
-          )}
           <span>{t.name}</span>
           <b key={t.points}>{t.points}</b>
-          {update && (
-            <button aria-label={`Dar 5 para ${t.name}`} onClick={() => pontuar(update, t.id, 5)}>
-              +
-            </button>
-          )}
         </div>
       ))}
     </div>

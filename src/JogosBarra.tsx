@@ -40,28 +40,39 @@ import {
 
 type P = { state: GameState; update: Update; naTela?: boolean };
 
-/** Efeitos para tocar a qualquer momento. Com `teclas`, os números de 1 a 9 e o 0 também tocam. */
-export function MesaDeSom({ update, teclas }: { update: Update; teclas?: boolean }) {
+/** Efeitos para tocar a qualquer momento. Com `teclas`: 1 a 9 e 0 tocam, Esc para tudo. */
+export function MesaDeSom({ state, update, teclas }: P & { teclas?: boolean }) {
   const mudar = useRef(update);
   mudar.current = update;
   useEffect(() => {
     if (!teclas) return;
     const ouvir = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.altKey || e.metaKey || e.repeat || !/^\d$/.test(e.key)) return;
+      if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
       if ((e.target as HTMLElement).closest('input, textarea, select')) return;
-      const nome = Object.keys(EFEITOS)[(Number(e.key) + 9) % 10];
-      if (nome) efeito(mudar.current, nome);
+      if (e.key === 'Escape') return efeito(mudar.current, 'parar');
+      if (!/^\d$/.test(e.key)) return;
+      efeito(mudar.current, Object.keys(EFEITOS)[(Number(e.key) + 9) % 10]);
     };
     window.addEventListener('keydown', ouvir);
     return () => window.removeEventListener('keydown', ouvir);
   }, [teclas]);
+  const botao = (k: string, nome: string, grupo: string, tecla?: string | number) => {
+    const [icone, ...resto] = nome.split(' ');
+    return (
+      <button key={k} className={'som ' + grupo} title={nome} onClick={() => efeito(update, k)}>
+        {teclas && tecla !== undefined && <kbd>{tecla}</kbd>}
+        <span aria-hidden>{icone}</span>
+        {resto.join(' ')}
+      </button>
+    );
+  };
   return (
-    <div className="mesa" role="group" aria-label="Efeitos sonoros">
-      {Object.entries(EFEITOS).map(([k, e], i) => (
-        <button key={k} className="btn chip" onClick={() => efeito(update, k)}>
-          {teclas && <kbd>{(i + 1) % 10}</kbd>} {e.nome}
-        </button>
-      ))}
+    <div className="mesa sons" role="group" aria-label="Efeitos sonoros">
+      {botao('parar', '⏹️ Parar', 'parar', 'Esc')}
+      {Object.entries(EFEITOS).map(([k, e], i) =>
+        botao(k, e.nome, e.grupo, i < 10 ? (i + 1) % 10 : undefined),
+      )}
+      {state.sons.map((s) => botao('meu:' + s.id, '⭐ ' + s.nome, 'meu'))}
     </div>
   );
 }

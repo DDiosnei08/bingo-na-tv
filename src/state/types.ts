@@ -222,6 +222,8 @@ export interface GameState {
   /** Tela que cobre a TV entre os jogos. */
   espera: Espera | null;
   settings: Settings;
+  /** Sons da pessoa: só id e nome; o áudio fica em `sons.ts`. */
+  sons: { id: string; nome: string }[];
   signal: Signal | null;
   /** Efeito sonoro pedido no controle. Não corta a fala. */
   fx: { id: string; name: string } | null;
@@ -275,6 +277,7 @@ export const initialState: GameState = {
     link: '',
     countdown: '',
   },
+  sons: [],
   signal: null,
   fx: null,
 };

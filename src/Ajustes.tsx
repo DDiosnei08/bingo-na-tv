@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { GameState, Settings, Team } from './state/types';
-import { Update, novoId, pontuar, usarSistema } from './acoes';
+import { GameState, Settings, Team, Screen } from './state/types';
+import { Update, efeito, novoId, pontuar, usarSistema } from './acoes';
+import { apagarSom, guardarSom } from './sons';
 import { linkCartela } from './link';
 import { apagarFoto, guardarFoto, lerFoto } from './fotos';
 import { Certeza, avisar } from './comum';
@@ -9,12 +10,14 @@ type P = { state: GameState; update: Update };
 const TEAM_COLORS = ['#ff4757', '#2f7bff', '#12b886', '#f5a623', '#9b59d0', '#ff6b9d'];
 
 /** Número que só vale ao sair do campo, para não aplicar valores pela metade. */
-function CampoNumero({
+export function CampoNumero({
   valor,
   min,
   max,
   aoMudar,
+  rotulo,
 }: {
+  rotulo?: string;
   valor: number;
   min: number;
   max: number;
@@ -32,6 +35,7 @@ function CampoNumero({
   return (
     <input
       type="number"
+      aria-label={rotulo}
       min={min}
       max={max}
       value={texto}
@@ -185,7 +189,7 @@ export function Ajustes({
   aoSair,
   completo,
 }: P & { aoSair: () => void; completo?: boolean }) {
-  const { settings: c, raffle, wheel, quiz, preco, caixas } = state;
+  const { settings: c } = state;
   const muda = (p: Partial<Settings>) =>
     update((s) => ({ ...s, settings: { ...s.settings, ...p } }));
   const chave = (k: 'voice' | 'big' | 'systemDraw' | 'digitalCards', texto: string) => (
@@ -215,86 +219,17 @@ export function Ajustes({
       </section>
       {completo && <Rodada state={state} update={update} />}
       {completo && <Equipes state={state} update={update} />}
+      {completo && (
+        <section className="card">
+          <h2>Listas dos jogos</h2>
+          {(['sorteio', 'roleta', 'quiz', 'preco', 'caixas', 'imagem'] as const).map((tela) => (
+            <Conteudo key={tela} tela={tela} state={state} update={update} />
+          ))}
+        </section>
+      )}
       <section className="card">
-        <h2>Listas dos jogos</h2>
-        <label>
-          Nomes do sorteio, um por linha
-          <textarea
-            rows={5}
-            value={raffle.names}
-            onChange={(e) =>
-              update((s) => ({ ...s, raffle: { ...s.raffle, names: e.target.value } }))
-            }
-          />
-        </label>
-        <label>
-          Sem lista de nomes, sortear números de 1 até
-          <CampoNumero
-            valor={raffle.max}
-            min={2}
-            max={999}
-            aoMudar={(n) => update((s) => ({ ...s, raffle: { ...s.raffle, max: n } }))}
-          />
-        </label>
-        <label>
-          Prendas da casa (somam com as prontas), uma por linha
-          <textarea
-            rows={4}
-            value={wheel.custom}
-            placeholder={'Imite o tio contando piada\n# 🍉 Comida\nComa uma melancia sem usar as mãos'}
-            onChange={(e) =>
-              update((s) => ({
-                ...s,
-                wheel: { ...s.wheel, custom: e.target.value, slot: null, task: '', spinId: '' },
-              }))
-            }
-          />
-        </label>
-        <details>
-          <summary>Perguntas da casa para o Show do Milhão (mostra as respostas)</summary>
-          <p className="hint">
-            Somam com as prontas. Comece a linha com ? na pergunta, - na alternativa e * na certa. A
-            voz do aparelho lê as suas.
-          </p>
-          <textarea
-            rows={8}
-            aria-label="Perguntas da casa"
-            value={quiz.custom}
-            placeholder={'? Quem chegou primeiro na chácara?\n- Tio\n* Avó\n- Primo'}
-            onChange={(e) =>
-              update((s) => ({ ...s, quiz: { ...s.quiz, custom: e.target.value, current: '', level: 0 } }))
-            }
-          />
-        </details>
-        <details>
-          <summary>Produtos do Preço Certo (mostra os preços)</summary>
-          <p className="hint">Um por linha: nome | preço. Produto sem preço não entra no jogo.</p>
-          <textarea
-            rows={8}
-            aria-label="Produtos e preços"
-            value={preco.custom}
-            onChange={(e) =>
-              update((s) => ({ ...s, preco: { ...s.preco, custom: e.target.value, current: '' } }))
-            }
-          />
-        </details>
-        <details>
-          <summary>Conteúdo das Caixas Misteriosas</summary>
-          <p className="hint">
-            Um por linha. Com 5 ou mais linhas, só entram as suas. "20 pontos" e "Perde 10 pontos"
-            ganham botão no placar.
-          </p>
-          <textarea
-            rows={8}
-            aria-label="Conteúdo das caixas"
-            value={caixas.custom}
-            placeholder={'🍫 Um bombom!\n🏆 20 pontos para o time!'}
-            onChange={(e) =>
-              update((s) => ({ ...s, caixas: { ...s.caixas, custom: e.target.value } }))
-            }
-          />
-        </details>
-        <Fotos state={state} update={update} />
+        <h2>Sons e contagem</h2>
+        <Sons state={state} update={update} />
         <label>
           Contagem regressiva até (vazio = próxima meia-noite)
           <input
@@ -333,6 +268,180 @@ export function Ajustes({
         )}
       </section>
       <p className="hint">Voz gerada com Phonon, da Gradium (licença CC BY-NC 4.0).</p>
+    </>
+  );
+}
+
+/** As listas de cada jogo: no controle, ficam no painel do próprio jogo. */
+export function Conteudo({ tela, state, update }: P & { tela: Screen }) {
+  const { raffle, wheel, quiz, preco, caixas } = state;
+  switch (tela) {
+    case 'sorteio':
+      return (
+        <>
+        <label>
+          Nomes do sorteio, um por linha
+          <textarea
+            rows={5}
+            value={raffle.names}
+            onChange={(e) =>
+              update((s) => ({ ...s, raffle: { ...s.raffle, names: e.target.value } }))
+            }
+          />
+        </label>
+        <label>
+          Sem lista de nomes, sortear números de 1 até
+          <CampoNumero
+            valor={raffle.max}
+            min={2}
+            max={999}
+            aoMudar={(n) => update((s) => ({ ...s, raffle: { ...s.raffle, max: n } }))}
+          />
+        </label>
+        </>
+      );
+    case 'roleta':
+      return (
+        <>
+        <label>
+          Prendas da casa (somam com as prontas), uma por linha
+          <textarea
+            rows={4}
+            value={wheel.custom}
+            placeholder={'Imite o tio contando piada\n# 🍉 Comida\nComa uma melancia sem usar as mãos'}
+            onChange={(e) =>
+              update((s) => ({
+                ...s,
+                wheel: { ...s.wheel, custom: e.target.value, slot: null, task: '', spinId: '' },
+              }))
+            }
+          />
+        </label>
+        </>
+      );
+    case 'quiz':
+      return (
+        <>
+        <details>
+          <summary>Perguntas da casa para o Show do Milhão (mostra as respostas)</summary>
+          <p className="hint">
+            Somam com as prontas. Comece a linha com ? na pergunta, - na alternativa e * na certa. A
+            voz do aparelho lê as suas.
+          </p>
+          <textarea
+            rows={8}
+            aria-label="Perguntas da casa"
+            value={quiz.custom}
+            placeholder={'? Quem chegou primeiro na chácara?\n- Tio\n* Avó\n- Primo'}
+            onChange={(e) =>
+              update((s) => ({ ...s, quiz: { ...s.quiz, custom: e.target.value, current: '', level: 0 } }))
+            }
+          />
+        </details>
+        </>
+      );
+    case 'preco':
+      return (
+        <>
+        <details>
+          <summary>Produtos do Preço Certo (mostra os preços)</summary>
+          <p className="hint">Um por linha: nome | preço. Produto sem preço não entra no jogo.</p>
+          <textarea
+            rows={8}
+            aria-label="Produtos e preços"
+            value={preco.custom}
+            onChange={(e) =>
+              update((s) => ({ ...s, preco: { ...s.preco, custom: e.target.value, current: '' } }))
+            }
+          />
+        </details>
+        </>
+      );
+    case 'caixas':
+      return (
+        <>
+        <details>
+          <summary>Conteúdo das Caixas Misteriosas</summary>
+          <p className="hint">
+            Um por linha. Com 5 ou mais linhas, só entram as suas. "20 pontos" e "Perde 10 pontos"
+            ganham botão no placar.
+          </p>
+          <textarea
+            rows={8}
+            aria-label="Conteúdo das caixas"
+            value={caixas.custom}
+            placeholder={'🍫 Um bombom!\n🏆 20 pontos para o time!'}
+            onChange={(e) =>
+              update((s) => ({ ...s, caixas: { ...s.caixas, custom: e.target.value } }))
+            }
+          />
+        </details>
+        </>
+      );
+    case 'imagem':
+      return <Fotos state={state} update={update} />;
+    default:
+      return null;
+  }
+}
+
+function Sons({ state, update }: P) {
+  const mudar = (sons: { id: string; nome: string }[]) => update((s) => ({ ...s, sons }));
+  const receber = async (arquivos: File[]) => {
+    const novos = [...state.sons];
+    let falhou = 0;
+    for (const a of arquivos) {
+      const id = novoId();
+      try {
+        await guardarSom(id, a);
+        novos.push({ id, nome: a.name.replace(/\.[^.]+$/, '').slice(0, 24) });
+      } catch {
+        falhou++;
+      }
+    }
+    mudar(novos);
+    avisar(falhou ? `${falhou} som(ns) não entraram: formato diferente ou grande demais.` : 'Sons guardados.');
+  };
+  return (
+    <>
+      <label>
+        Meus sons (mp3): aparecem no fim da barra de efeitos
+        <input
+          type="file"
+          accept="audio/*"
+          multiple
+          aria-label="Escolher sons"
+          onChange={(e) => {
+            void receber([...(e.target.files ?? [])]);
+            e.target.value = '';
+          }}
+        />
+      </label>
+      <p className="hint">Ficam só neste navegador, não vão para a internet.</p>
+      {state.sons.map((s) => (
+        <div key={s.id} className="row foto">
+          <input
+            aria-label="Nome do som"
+            value={s.nome}
+            maxLength={24}
+            onChange={(e) =>
+              mudar(state.sons.map((x) => (x.id === s.id ? { ...x, nome: e.target.value } : x)))
+            }
+          />
+          <button className="btn chip" onClick={() => efeito(update, 'meu:' + s.id)}>
+            ▶️ Ouvir na TV
+          </button>
+          <Certeza
+            className="btn chip"
+            onClick={() => {
+              void apagarSom(s.id);
+              mudar(state.sons.filter((x) => x.id !== s.id));
+            }}
+          >
+            Tirar
+          </Certeza>
+        </div>
+      ))}
     </>
   );
 }

@@ -96,7 +96,7 @@ export function Barra({ state, update }: P) {
   if (sons)
     return (
       <div className="barra">
-        <MesaDeSom update={update} />
+        <MesaDeSom state={state} update={update} />
         <TelasDeEspera state={state} update={update} />
         <button className="btn" onClick={() => setSons(false)}>
           Voltar

@@ -154,7 +154,6 @@ input, textarea, select { font: inherit; }
 }
 .times span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 9em; }
 .times b { font-weight: 900; font-variant-numeric: tabular-nums; animation: ponto .5s ease-out; }
-.times button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(0,0,0,.3); color: #fff; font-size: 22px; font-weight: 900; line-height: 1; cursor: pointer; }
 @keyframes ponto { from { transform: scale(2); color: #ffd93d; } }
 
 /* Show do Milhão, Preço Certo, Bomba, Caixas e Imagem */
@@ -182,12 +181,6 @@ input, textarea, select { font: inherit; }
 .caixas .abrindo { animation: pulsa .16s linear infinite alternate; }
 .oculta { max-width: 100%; height: min(58vh, 90vw); flex: 0 1 auto; min-height: 0; object-fit: contain; border-radius: 2vh; }
 .mesa { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.fixo { position: sticky; top: 0; z-index: 5; padding: 8px; background: #0a3d33; display: grid; gap: 6px; }
-.fixo .btn { padding: 7px 11px; min-height: 40px; }
-:is(.barra, .admin) .palpite { flex: 0 1 130px; width: 130px; border-width: 3px; }
-.foto img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
-.foto input { flex: 1; min-width: 0; }
-
 kbd { font: inherit; font-size: .8em; background: rgba(0,0,0,.35); border-radius: 5px; padding: 1px 6px; }
 .stop .tv-title { font-weight: 900; }
 .stop .letra { font-size: clamp(90px, min(34vh, 60vw), 420px); font-weight: 900; line-height: 1; color: #ffd93d; }
@@ -338,13 +331,6 @@ kbd { font: inherit; font-size: .8em; background: rgba(0,0,0,.35); border-radius
 .cartela .livre { background: #ffd93d; font-size: 14px; }
 
 /* ---------------- Controle (celular) ---------------- */
-.admin { min-height: 100dvh; display: flex; flex-direction: column; background: #0a3d33; }
-.admin-header { display: flex; align-items: center; justify-content: space-between; gap: .6em; padding: 12px 16px 4px; }
-.admin-header h1 { font-size: 24px; }
-.admin-main {
-  flex: 1; padding: 12px 12px 190px; display: flex; flex-direction: column; gap: 14px;
-  max-width: 640px; width: 100%; margin: 0 auto;
-}
 .card { background: rgba(255,255,255,.08); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .card h2 { font-size: 19px; }
 .card.center { align-items: center; text-align: center; }
@@ -401,18 +387,6 @@ input.escondido { -webkit-text-security: disc; }
 }
 .team-name { flex: 1; font-weight: 700; min-width: 90px; }
 .admin-timer { font-size: 72px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
-
-.admin-tabs {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(max(84px, 24%), 1fr));
-  background: #06231d; border-top: 2px solid rgba(255,255,255,.2);
-  padding-bottom: env(safe-area-inset-bottom);
-}
-.admin-tabs button {
-  background: none; border: none; color: rgba(255,255,255,.75);
-  padding: 12px 2px; font-weight: 700; font-size: 14px; white-space: nowrap;
-}
-.admin-tabs button.active { color: #ffd93d; background: rgba(255,217,61,.12); }
 
 /* ---------------- Celular em pé, no modo de uma tela só ---------------- */
 @media (orientation: portrait) {
@@ -474,13 +448,74 @@ input.escondido { -webkit-text-security: disc; }
   .gigante b, .confetti span, .equalizer span, .board-cell.current { animation: none; }
 }
 
-/* ---------------- Controle no notebook: tudo à vista, sem rolar ---------------- */
+/* ---------------- Controle ---------------- */
+.admin { min-height: 100dvh; background: #0a3d33; padding-bottom: 84px; }
+.topo { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #06231d; overflow-x: auto; }
+.topo > .btn { flex: none; padding: 9px 13px; }
+.pontos { display: flex; flex: 1 0 auto; gap: 8px; align-items: center; }
+.pontos > div { display: flex; align-items: center; gap: 6px; border-radius: 12px; padding: 4px 6px 4px 12px; font-weight: 800; }
+.pontos span { max-width: 8em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+.pontos > div button { width: 36px; height: 36px; border: 0; border-radius: 9px; background: rgba(0,0,0,.38); color: #fff; font-size: 24px; font-weight: 900; line-height: 1; cursor: pointer; }
+.pontos input {
+  width: 68px; height: 36px; border: 0; border-radius: 9px; background: #fff; color: #10233f; text-align: center;
+  font: inherit; font-size: 20px; font-weight: 900; appearance: textfield; -moz-appearance: textfield;
+}
+.pontos input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.lado { padding: 8px 12px; }
+.lado h3 { display: none; }
+.admin-tabs { display: flex; gap: 6px; overflow-x: auto; }
+.admin-tabs div { display: flex; gap: 6px; }
+.admin-tabs button {
+  border: 0; border-radius: 10px; background: rgba(255,255,255,.08); color: #fff; font: inherit; font-weight: 700;
+  padding: 10px 12px; white-space: nowrap; text-align: left; cursor: pointer;
+}
+.admin-tabs button.active { background: #ffd93d; color: #10233f; }
+.lado > .mesa { margin-top: 8px; }
+.admin-main { padding: 4px 12px 16px; }
+.jogo, .extras, .ajustes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
+.jogo > *, .ajustes > *, .extras > * { min-width: 0; }
+.admin input[type=file] { width: 100%; }
+.extras .row:not(.wrap) { flex-wrap: wrap; }
+.mesa.sons { gap: 5px; }
+.som {
+  position: relative; flex: 0 0 auto; min-width: 66px; border: 0; border-radius: 10px; padding: 5px 7px 6px; color: #fff; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; background: #35564e;
+}
+.som span { display: block; font-size: 22px; line-height: 1.25; }
+.som kbd { position: absolute; left: 4px; top: 4px; font-size: 10px; padding: 0 4px; }
+.som.bom { background: #0b7a59; } .som.ruim { background: #a32a3f; } .som.tensao { background: #6a3ea8; }
+.som.fundo { background: #1f5fc4; } .som.meu { background: #8a5200; } .som.parar { background: #000; }
+.som:active { transform: scale(.94); }
+.admin > .sons {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; flex-wrap: nowrap; justify-content: safe center; overflow-x: auto;
+  padding: 7px 10px; background: #06231d; border-top: 2px solid rgba(255,255,255,.2);
+}
 @media (min-width: 900px) {
-  .admin-main { max-width: 1240px; padding-bottom: 70px; }
-  .admin .bunting { display: none; }
-  .admin-header { padding: 8px 16px 0; }
-  .fixo .btn { font-size: 13.5px; padding: 5px 9px; min-height: 34px; }
-  .number-grid { grid-template-columns: repeat(15, 1fr); gap: 6px; }
-  .num { padding: 7px 0 6px; }
-  .admin-tabs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .admin {
+    height: 100dvh; min-height: 0; padding: 0; display: grid; overflow: hidden;
+    grid: "topo topo" auto "lado meio" minmax(0, 1fr) "sons sons" auto / 196px minmax(0, 1fr);
+  }
+  .topo { grid-area: topo; }
+  .lado { grid-area: lado; overflow-y: auto; background: #083229; padding: 6px 10px; }
+  .lado h3 { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: #ffd93d; margin: 6px 4px 3px; }
+  .admin-tabs, .admin-tabs div { display: grid; gap: 2px; overflow: visible; }
+  .admin-tabs button { padding: 5px 10px; font-size: 15px; background: none; }
+  .admin-tabs button:hover { background: rgba(255,255,255,.1); }
+  .admin-tabs button.active { background: #ffd93d; }
+  .lado > .mesa { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .lado > .mesa .btn { font-size: 11.5px; padding: 5px 2px; min-height: 0; }
+  .lado > .mesa .btn.verde { grid-column: 1 / -1; font-size: 15px; padding: 14px 6px; }
+  .admin-main { grid-area: meio; overflow-y: auto; padding: 12px; }
+  .admin > .sons { grid-area: sons; position: static; }
+  .jogo:has(.extras) { grid-template-columns: minmax(0, 1fr) 300px; }
+  .ajustes { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+  .number-grid { grid-template-columns: repeat(15, 1fr); gap: 5px; }
+  .num { padding: 8px 0 7px; border-radius: 9px; }
+  .extras .card { padding: 12px; gap: 9px; }
+}
+@media (min-width: 900px) and (max-height: 720px) {
+  .lado { padding-top: 2px; }
+  .lado h3 { margin: 3px 4px 1px; font-size: 10.5px; }
+  .admin-tabs, .admin-tabs div { gap: 0; }
+  .admin-tabs button { padding: 2px 10px; font-size: 14px; line-height: 1.35; }
 }

@@ -1,60 +1,129 @@
 /** Controle: comanda a tela da TV sem aparecer nela. */
 import { useState } from 'react';
-import { GameState, boardRows, letterFor } from './state/types';
-import { Update, anunciar, fecharGanhador, irPara } from './acoes';
+import { GameState, Screen, boardRows, letterFor } from './state/types';
+import { Update, anunciar, fecharGanhador, irPara, pontuar } from './acoes';
 import { imagemAtual, perguntaAtual, valorAtual, escrever } from './jogos';
 import { MesaDeSom, TelasDeEspera } from './JogosBarra';
-import { Bunting, Times, abasDe, avisar, casa, formatTime, useTimerRemaining, useTocarNumero } from './comum';
+import { abasDe, avisar, casa, formatTime, useTimerRemaining, useTocarNumero } from './comum';
 import { Acoes, legendaDoGanhador } from './Barra';
-import { Ajustes, Equipes, Rodada } from './Ajustes';
+import { Ajustes, CampoNumero, Conteudo, Equipes, Rodada } from './Ajustes';
 
 type P = { state: GameState; update: Update };
+
+const GRUPOS: { nome: string; telas: Screen[] }[] = [
+  { nome: 'Bingo e sorteio', telas: ['bingo', 'cartelas', 'sorteio'] },
+  {
+    nome: 'Valendo pontos',
+    telas: ['quiz', 'musica', 'preco', 'imagem', 'roleta', 'caixas', 'bomba', 'stop', 'tempo'],
+  },
+  { nome: 'Fim da gincana', telas: ['placar'] },
+];
 
 export function Controle({ state, update, aoSair }: P & { aoSair: () => void }) {
   const [ajustes, setAjustes] = useState(false);
   const abas = abasDe(state);
+  const { screen } = state;
   return (
     <div className="admin">
-      <Bunting />
-      <header className="admin-header">
-        <h1>Bingo na TV</h1>
-        <button className="btn chip" onClick={abrirTv}>
+      <header className="topo">
+        <Pontos state={state} update={update} aoCriar={() => irPara(update, 'placar')} />
+        <button className={'btn chip' + (ajustes ? ' ligado' : '')} onClick={() => setAjustes(!ajustes)}>
+          ⚙️ Ajustes
+        </button>
+        <button className="btn" onClick={abrirTv}>
           📺 Abrir tela da TV
         </button>
       </header>
-      <div className="fixo">
-        <MesaDeSom update={update} teclas />
+      <aside className="lado">
+        <nav className="admin-tabs">
+          {GRUPOS.map((g) => (
+            <div key={g.nome}>
+              <h3>{g.nome}</h3>
+              {abas
+                .filter((t) => g.telas.includes(t.id))
+                .sort((a, b) => g.telas.indexOf(a.id) - g.telas.indexOf(b.id))
+                .map((t) => (
+                  <button
+                    key={t.id}
+                    className={!ajustes && screen === t.id ? 'active' : ''}
+                    onClick={() => {
+                      setAjustes(false);
+                      irPara(update, t.id);
+                    }}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+            </div>
+          ))}
+        </nav>
+        <h3>Cobrir a TV</h3>
         <TelasDeEspera state={state} update={update} />
-      </div>
+      </aside>
       <main className="admin-main">
         {ajustes ? (
-          <Ajustes state={state} update={update} aoSair={aoSair} />
+          <div className="ajustes">
+            <Ajustes state={state} update={update} aoSair={aoSair} />
+          </div>
         ) : (
-          <>
-            {!['bingo', 'placar', 'cartelas'].includes(state.screen) && <Times state={state} update={update} />}
-            <Painel state={state} update={update} />
-            {state.screen === 'bingo' && <Rodada state={state} update={update} />}
-            {['bingo', 'sorteio', 'placar'].includes(state.screen) && <Ganhador state={state} update={update} />}
-          </>
+          <div className="jogo">
+            <div>
+              <Painel state={state} update={update} />
+            </div>
+            <Extras state={state} update={update} />
+          </div>
         )}
       </main>
-      <nav className="admin-tabs">
-        {abas.map((t) => (
-          <button
-            key={t.id}
-            className={!ajustes && state.screen === t.id ? 'active' : ''}
-            onClick={() => {
-              setAjustes(false);
-              irPara(update, t.id);
-            }}
-          >
-            {t.label}
+      <MesaDeSom state={state} update={update} teclas />
+    </div>
+  );
+}
+
+/** O que complementa o jogo da vez: rodada, listas e ganhador. */
+function Extras({ state, update }: P) {
+  const { screen } = state;
+  const lista = ['sorteio', 'roleta', 'quiz', 'preco', 'caixas', 'imagem'].includes(screen);
+  const ganhador = ['bingo', 'sorteio', 'placar'].includes(screen);
+  if (screen !== 'bingo' && !lista && !ganhador) return null;
+  return (
+    <div className="extras">
+      {screen === 'bingo' && <Rodada state={state} update={update} />}
+      {ganhador && <Ganhador state={state} update={update} />}
+      {lista && (
+        <section className="card">
+          <h2>Conteúdo deste jogo</h2>
+          <Conteudo tela={screen} state={state} update={update} />
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** Placar de quem controla: − e + de 5 em 5, ou digite o total. */
+function Pontos({ state, update, aoCriar }: P & { aoCriar: () => void }) {
+  return (
+    <div className="pontos" role="group" aria-label="Pontos dos times">
+      {state.teams.map((t) => (
+        <div key={t.id} style={{ background: t.color }}>
+          <span>{t.name}</span>
+          <button aria-label={`Tirar 5 de ${t.name}`} onClick={() => pontuar(update, t.id, -5)}>
+            −
           </button>
-        ))}
-        <button className={ajustes ? 'active' : ''} onClick={() => setAjustes(true)}>
-          ⚙️ Ajustes
-        </button>
-      </nav>
+          <CampoNumero
+            rotulo={`Pontos de ${t.name}`}
+            valor={t.points}
+            min={-999}
+            max={9999}
+            aoMudar={(n) => pontuar(update, t.id, n - t.points)}
+          />
+          <button aria-label={`Dar 5 para ${t.name}`} onClick={() => pontuar(update, t.id, 5)}>
+            +
+          </button>
+        </div>
+      ))}
+      <button className="btn chip" onClick={aoCriar}>
+        {state.teams.length ? '✏️ Times' : 'Criar times'}
+      </button>
     </div>
   );
 }
@@ -68,7 +137,7 @@ interface Telas {
 async function abrirTv() {
   const url = location.href.split(/[?#]/)[0] + '?tv=1';
   const w = window as Window & { getScreenDetails?: () => Promise<Telas> };
-  const estendida = (window.screen as Screen & { isExtended?: boolean }).isExtended;
+  const estendida = (window.screen as unknown as { isExtended?: boolean }).isExtended;
   let lugar = 'width=1280,height=720';
   if (estendida)
     try {
@@ -151,7 +220,7 @@ function Resumo({ state }: { state: GameState }) {
         Resposta (só você vê): <strong>{escrever(v.valor, v.unidade)}</strong>
       </p>
     ) : (
-      <p>Quem chegar mais perto ganha 10 pontos. Ponha seus produtos e preços em Ajustes.</p>
+      <p>Quem chegar mais perto ganha 10 pontos. Ponha seus produtos e preços em "Conteúdo deste jogo".</p>
     );
   }
   if (screen === 'bomba')
@@ -165,7 +234,7 @@ function Resumo({ state }: { state: GameState }) {
         Resposta (só você vê): <strong>{f.nome}</strong>
       </p>
     ) : (
-      <p>Comece com as figuras prontas ou ponha fotos da família em Ajustes.</p>
+      <p>Comece com as figuras prontas ou ponha fotos da família em "Conteúdo deste jogo".</p>
     );
   }
   if (screen === 'musica')

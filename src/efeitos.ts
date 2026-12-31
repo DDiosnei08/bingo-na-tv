@@ -1,5 +1,66 @@
 /** Efeitos sonoros feitos na hora pelo navegador, sem nenhum arquivo. */
 import { contexto, falar, fanfarra, tom } from './som';
+import { lerSom } from './sons';
+
+const arquivos = import.meta.glob<string>('./sons/*.mp3', {
+  eager: true,
+  query: '?inline',
+  import: 'default',
+});
+const prontos: Record<string, Promise<AudioBuffer>> = {};
+const tocando = new Set<AudioBufferSourceNode>();
+
+function tocarBuffer(b: AudioBuffer, loop = false) {
+  const ac = contexto();
+  if (!ac) return;
+  const s = ac.createBufferSource();
+  const g = ac.createGain();
+  s.buffer = b;
+  s.loop = loop;
+  g.gain.value = loop ? 0.35 : 0.9;
+  s.connect(g).connect(ac.destination);
+  tocando.add(s);
+  s.onended = () => tocando.delete(s);
+  s.start();
+  return s;
+}
+/** A gravação de `sons/`, ou `null` se não houver. */
+function carregar(k: string): Promise<AudioBuffer> | null {
+  const url = arquivos[`./sons/${k}.mp3`];
+  const ac = contexto();
+  if (!ac || !url) return null;
+  return (prontos[k] ??= ac.decodeAudioData(
+    Uint8Array.from(atob(url.split(',')[1]), (c) => c.charCodeAt(0)).buffer,
+  ));
+}
+/** Toca a gravação; sem ela, o som gerado. */
+function gravado(k: string, reserva: () => void, depois?: () => void) {
+  const g = carregar(k);
+  if (g) g.then((b) => void tocarBuffer(b), reserva);
+  else reserva();
+  depois?.();
+}
+/** O mesmo, repetindo até chamar a função devolvida. */
+function fundoGravado(k: string, reserva: () => () => void) {
+  const g = carregar(k);
+  if (!g) return reserva();
+  let parou = false;
+  let parar = () => {};
+  g.then(
+    (b) => {
+      if (parou) return;
+      const s = tocarBuffer(b, true);
+      parar = () => s?.stop();
+    },
+    () => {
+      if (!parou) parar = reserva();
+    },
+  );
+  return () => {
+    parou = true;
+    parar();
+  };
+}
 
 function chiado(atraso: number, dur: number, freq: number, vol: number, tipo: BiquadFilterType = 'bandpass') {
   const ac = contexto();
@@ -41,14 +102,34 @@ const vezes = (n: number, f: (i: number) => void) => Array.from({ length: n }, (
 
 let errou = 0;
 
-/** Bossinha de espera; tocar de novo desliga. */
-let fundo = 0;
+/** Um fundo por vez; tocar de novo desliga. */
+let fundo = { nome: '', parar: () => {} };
+function alternarFundo(nome: string, comecar: () => () => void) {
+  const antes = fundo.nome;
+  fundo.parar();
+  fundo = { nome: '', parar: () => {} };
+  if (antes !== nome) fundo = { nome, parar: comecar() };
+}
+export function pararSons() {
+  clearTimeout(errou);
+  alternarFundo('', () => () => {});
+  tocando.forEach((s) => s.stop());
+  tocando.clear();
+}
+function repetir(f: () => void, ms: number) {
+  f();
+  const id = setInterval(f, ms);
+  return () => clearInterval(id);
+}
+function trilha() {
+  let n = 0;
+  return repetir(() => {
+    const f = [110, 110, 131, 123][n++ % 4];
+    [0, 0.5, 1, 1.5].forEach((a) => desliza(f / 2, f / 2, a, 0.4, 'triangle', 0.3));
+    [0, 0.25, 0.75, 1.25, 1.75].forEach((a, i) => desliza(f * (i % 2 ? 4.76 : 4), f * (i % 2 ? 4.76 : 4), a, 0.2, 'sine', 0.06));
+  }, 2000);
+}
 function elevador() {
-  if (fundo) {
-    clearInterval(fundo);
-    fundo = 0;
-    return;
-  }
   const acordes = [
     [262, 330, 392, 494],
     [220, 262, 330, 392],
@@ -65,61 +146,78 @@ function elevador() {
     melodia.forEach((f, i) => f && desliza(f * (n % 2 ? 0.891 : 1), f * (n % 2 ? 0.891 : 1), i * 0.225, 0.3, 'sine', 0.09));
     n++;
   };
-  compasso();
-  fundo = window.setInterval(compasso, 1800);
+  return repetir(compasso, 1800);
 }
 
-/** Na ordem das teclas 1 a 9 e 0. */
-export const EFEITOS: Record<string, { nome: string; tocar: () => void }> = {
-  aplausos: {
-    nome: '👏 Aplausos',
-    tocar: () =>
+/** Sons de reserva, gerados na hora. */
+const GERADOS: Record<string, () => void> = {
+  aplausos: () =>
       vezes(110, () => chiado(Math.random() ** 1.3 * 2.8, 0.05, 900 + Math.random() * 1600, 0.35)),
-  },
-  triste: {
-    nome: '😢 Que pena',
-    tocar: () => [311, 293, 277, 262].forEach((f, i) => desliza(f, i === 3 ? f * 0.8 : f * 0.98, i * 0.38, i === 3 ? 1.2 : 0.34, 'triangle', 0.3)),
-  },
-  tambor: {
-    nome: '🥁 Suspense',
-    tocar: () => {
+  triste: () => [311, 293, 277, 262].forEach((f, i) => desliza(f, i === 3 ? f * 0.8 : f * 0.98, i * 0.38, i === 3 ? 1.2 : 0.34, 'triangle', 0.3)),
+  tambor: () => {
       vezes(44, (i) => chiado(i * 0.05, 0.09, 220, 0.25 + i * 0.012, 'lowpass'));
       chiado(2.25, 1, 5000, 0.5, 'highpass');
     },
-  },
-  gongo: {
-    nome: '🔔 Gongo',
-    tocar: () =>
+  gongo: () =>
       [98, 147, 211, 293, 377].forEach((f, i) => desliza(f, f * 0.985, 0, 3.4 - i * 0.45, 'sine', 0.32 - i * 0.05)),
-  },
-  elevador: { nome: '🎶 Elevador', tocar: () => elevador() },
-  erro: {
-    nome: '❌ Errou',
-    tocar: () => {
-      vezes(2, (i) => desliza(155, 140, i * 0.28, i ? 0.7 : 0.22, 'sawtooth'));
-      errou = window.setTimeout(() => void falar(['errou']), 900);
-    },
-  },
-  corneta: {
-    nome: '📯 Corneta',
-    tocar: () => [0, 0.17, 0.34, 0.5].forEach((t, i) => desliza(440, 466, t, i === 3 ? 0.9 : 0.13, 'sawtooth')),
-  },
-  risada: { nome: '😂 Risada', tocar: () => {
-      clearTimeout(errou);
-      void falar(['risada']);
-    } },
-  caixa: {
-    nome: '💰 Caixa',
-    tocar: () => {
+  corneta: () => [0, 0.17, 0.34, 0.5].forEach((t, i) => desliza(440, 466, t, i === 3 ? 0.9 : 0.13, 'sawtooth')),
+  caixa: () => {
       chiado(0, 0.08, 3000, 0.5);
       chiado(0.12, 0.08, 2200, 0.5);
       tom(1568, 0.22, 0.6);
       tom(2093, 0.22, 0.9);
     },
-  },
-  vitoria: { nome: '🎺 Vitória', tocar: fanfarra },
+  certo: () => [1319, 1760].forEach((f, i) => tom(f, i * 0.12, 0.5)),
+  erro: () => vezes(2, (i) => desliza(155, 140, i * 0.28, i ? 0.7 : 0.22, 'sawtooth')),
+  vitoria: fanfarra,
+  grilo: () => vezes(4, (i) => vezes(5, (k) => desliza(4300, 4400, i * 0.7 + k * 0.05, 0.03, 'sine', 0.12))),
+  cavalo: () => vezes(9, (i) => desliza(1100 - i * 60, 850 - i * 55, i * 0.09, 0.09, 'sawtooth', 0.14)),
 };
-export const tocarEfeito = (k: string) => EFEITOS[k]?.tocar();
+const som = (nome: string, grupo: Efeito['grupo'], k: string, depois?: () => void): Efeito => ({
+  nome,
+  grupo,
+  tocar: () => gravado(k, GERADOS[k], depois),
+});
+interface Efeito {
+  nome: string;
+  grupo: 'bom' | 'ruim' | 'tensao' | 'fundo';
+  tocar: () => void;
+}
+/** Os 10 primeiros respondem às teclas 1 a 9 e 0. */
+export const EFEITOS: Record<string, Efeito> = {
+  aplausos: som('👏 Aplausos', 'bom', 'aplausos'),
+  certo: som('✅ Acertou', 'bom', 'certo'),
+  vitoria: som('🎺 Vitória', 'bom', 'vitoria'),
+  caixa: som('💰 Caixa', 'bom', 'caixa'),
+  erro: som('❌ Errou', 'ruim', 'erro', () => {
+    clearTimeout(errou);
+    errou = window.setTimeout(() => void falar(['errou']), 900);
+  }),
+  triste: som('😢 Que pena', 'ruim', 'triste'),
+  risada: {
+    nome: '😂 Risada',
+    grupo: 'ruim',
+    tocar: () => {
+      clearTimeout(errou);
+      gravado('risada', () => void falar(['risada']));
+    },
+  },
+  tambor: som('🥁 Tambor', 'tensao', 'tambor'),
+  gongo: som('🔔 Gongo', 'tensao', 'gongo'),
+  corneta: som('📯 Buzina', 'tensao', 'corneta'),
+  grilo: som('🦗 Grilo', 'ruim', 'grilo'),
+  cavalo: som('🐴 Cavalo', 'ruim', 'cavalo'),
+  trilha: { nome: '😰 Trilha', grupo: 'fundo', tocar: () => alternarFundo('trilha', () => fundoGravado('trilha', trilha)) },
+  elevador: { nome: '🎶 Elevador', grupo: 'fundo', tocar: () => alternarFundo('elevador', () => fundoGravado('elevador', elevador)) },
+};
+/** `parar`, um efeito daqui, ou `meu:id` para um som da pessoa. */
+export async function tocarEfeito(k: string) {
+  if (k === 'parar') return pararSons();
+  if (!k.startsWith('meu:')) return EFEITOS[k]?.tocar();
+  const ac = contexto();
+  const dados = await lerSom(k.slice(4)).catch(() => undefined);
+  if (ac && dados) tocarBuffer(await ac.decodeAudioData(dados));
+}
 export const tique = (i: number) => tom(i % 2 ? 1150 : 900, 0, 0.05);
 export const explosao = () => {
   chiado(0, 1.8, 420, 1, 'lowpass');
