@@ -2,6 +2,7 @@ BINGO NA TV - NOTEBOOK COM SEGUNDA TELA
 =======================================
 
 Nao precisa instalar nada, nem entrar em conta, nem ter internet.
+O guia completo, com fotos das telas, e o PASSO-A-PASSO.pdf.
 (So o QR code, das fotos e das cartelas, precisa de internet.)
 
 1. LIGAR A TV
@@ -12,7 +13,7 @@ Nao precisa instalar nada, nem entrar em conta, nem ter internet.
 
 2. ABRIR O JOGO
    - Se baixou o ZIP: botao direito nele > Extrair tudo.
-   - Abra a pasta "notebook" e de dois cliques em  ABRIR-BINGO.bat
+   - Abra a pasta que apareceu e de dois cliques em  ABRIR-BINGO.bat
    - Se o Windows avisar que nao conhece o arquivo, clique em
      "Mais informacoes" e depois em "Executar assim mesmo".
 
@@ -60,5 +61,6 @@ SE FALTAR CARTELA OU PEDRA
    pronto; so os celulares precisam de internet.
 
 DEPOIS DA FESTA
+   Primeiro salve as fotos: Fotos > "Salvar todas no computador".
    Feche as janelas e apague a pasta. O jogo guarda tudo nela
    (em "dados-do-jogo"), e nada fica no navegador do dono do notebook.

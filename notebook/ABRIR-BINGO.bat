@@ -24,4 +24,4 @@ if not defined NAV (
 )
 set "PASTA=%~dp0"
 set "PASTA=%PASTA:\=/%"
-start "" "%NAV%" --user-data-dir="%~dp0dados-do-jogo" --no-first-run --no-default-browser-check --disable-sync --autoplay-policy=no-user-gesture-required --new-window "file:///%PASTA%bingo-tv.html?controle=1"
+start "" "%NAV%" --user-data-dir="%~dp0dados-do-jogo" --no-first-run --no-default-browser-check --disable-sync --disable-component-update --disable-background-networking --autoplay-policy=no-user-gesture-required --new-window "file:///%PASTA%bingo-tv.html?controle=1"

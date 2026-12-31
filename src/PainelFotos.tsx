@@ -4,7 +4,8 @@ import { GameState, Photo } from './state/types';
 import { Update, cobrir, novoId } from './acoes';
 import { Certeza, avisar } from './comum';
 import { Situacao, novaSala, receberFotos } from './correio';
-import { apagarFoto, guardarFoto, useFoto } from './fotos';
+import { apagarFoto, guardarFoto, lerFoto, useFoto } from './fotos';
+import { fazerZip } from './zip';
 
 type P = { state: GameState; update: Update };
 const FILA = 80;
@@ -59,6 +60,25 @@ function decidir(update: Update, ids: string[], sim: boolean) {
     };
   });
   if (!sim) ids.forEach((id) => void apagarFoto(id));
+}
+
+/** Baixa um .zip com todas: apagar a pasta do jogo apaga as fotos. */
+async function salvarTodas(fotos: Photo[]) {
+  const arquivos = [];
+  for (const [i, f] of fotos.entries()) {
+    const url = await lerFoto(f.id);
+    if (!url) continue;
+    const nome = f.nome.replace(/[^\p{L}\p{N} ._-]/gu, '').trim().slice(0, 60) || 'Foto';
+    const dados = new Uint8Array(await (await fetch(url)).arrayBuffer());
+    arquivos.push({ nome: `${String(i + 1).padStart(3, '0')} ${nome}.jpg`, dados });
+  }
+  if (!arquivos.length) return avisar('As fotos não estão neste navegador.');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(fazerZip(arquivos));
+  a.download = 'fotos-da-festa.zip';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+  avisar(`${arquivos.length} foto(s) em fotos-da-festa.zip, na pasta Downloads.`);
 }
 
 function Miniatura({ id }: { id: string }) {
@@ -147,6 +167,11 @@ export function PainelFotos({ state, update, situacao }: P & { situacao: Situaca
           <button className="btn" onClick={() => cobrir(update, passando ? null : 'fotos')}>
             {passando ? '⏹️ Parar de passar na TV' : '📺 Passar as fotos na TV'}
           </button>
+          {state.imagem.photos.length > 0 && (
+            <button className="btn chip" onClick={() => void salvarTodas(state.imagem.photos)}>
+              💾 Salvar todas no computador
+            </button>
+          )}
         </div>
         <FotosGuardadas state={state} update={update} />
       </section>
