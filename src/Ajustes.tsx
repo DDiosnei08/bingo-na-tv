@@ -1,13 +1,21 @@
 import { useEffect, useState } from 'react';
 import { GameState, Settings, Team, Screen } from './state/types';
-import { Update, efeito, novoId, pontuar, usarSistema } from './acoes';
+import { Update, comecarDoZero, efeito, novoId, pontuar, usarSistema } from './acoes';
 import { FotosGuardadas } from './PainelFotos';
 import { apagarSom, guardarSom } from './sons';
 import { linkCartela } from './link';
 import { Certeza, avisar } from './comum';
+import { linhas } from './regras';
 
 type P = { state: GameState; update: Update };
 const TEAM_COLORS = ['#ff4757', '#2f7bff', '#12b886', '#f5a623', '#9b59d0', '#ff6b9d'];
+const COR_DO_NOME = ['vermelh', 'azul', 'verde', 'amarel', 'rox', 'rosa'];
+/** A cor que o nome diz ou a primeira que ninguém usa. */
+function corLivre(nome: string, times: Team[]) {
+  const livres = TEAM_COLORS.filter((c) => !times.some((t) => t.color === c));
+  const dita = TEAM_COLORS[COR_DO_NOME.findIndex((n) => nome.toLowerCase().includes(n))];
+  return (livres.includes(dita) ? dita : livres[0]) ?? TEAM_COLORS[times.length % TEAM_COLORS.length];
+}
 
 /** Número que só vale ao sair do campo, para não aplicar valores pela metade. */
 export function CampoNumero({
@@ -120,7 +128,7 @@ export function Equipes({ state, update }: P) {
     const team: Team = {
       id: novoId(),
       name: name.trim(),
-      color: TEAM_COLORS[state.teams.length % TEAM_COLORS.length],
+      color: corLivre(name, state.teams),
       points: 0,
     };
     update((s) => ({ ...s, teams: [...s.teams, team] }));
@@ -149,7 +157,18 @@ export function Equipes({ state, update }: P) {
           <span className="rank-dot" style={{ background: t.color }} />
           <span className="team-name">
             {i === 0 && t.points > 0 ? '👑 ' : `${i + 1}º `}
-            {t.name}
+            <input
+              aria-label={`Nome do time ${i + 1}`}
+              defaultValue={t.name}
+              maxLength={24}
+              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              onBlur={(e) => {
+                const nome = e.target.value.trim();
+                if (!nome) e.target.value = t.name;
+                else if (nome !== t.name)
+                  update((s) => ({ ...s, teams: s.teams.map((x) => (x.id === t.id ? { ...x, name: nome } : x)) }));
+              }}
+            />
           </span>
           <strong>{t.points}</strong>
           <div className="row wrap">
@@ -267,6 +286,21 @@ export function Ajustes({
           </>
         )}
       </section>
+      <section className="card">
+        <h2>Antes da festa</h2>
+        <p className="hint">
+          Apaga pedras, pontos, sorteados e perguntas já usadas nos testes. Guarda times, listas, fotos, sons e ajustes.
+        </p>
+        <Certeza
+          className="btn chip"
+          onClick={() => {
+            comecarDoZero(update);
+            avisar('Tudo zerado. Boa festa!');
+          }}
+        >
+          🧹 Começar a festa do zero
+        </Certeza>
+      </section>
       <p className="hint">Voz gerada com Phonon, da Gradium (licença CC BY-NC 4.0).</p>
     </>
   );
@@ -289,6 +323,7 @@ export function Conteudo({ tela, state, update }: P & { tela: Screen }) {
             }
           />
         </label>
+        <Nomes texto={raffle.names} />
         <label>
           Sem lista de nomes, sortear números de 1 até
           <CampoNumero
@@ -383,6 +418,21 @@ export function Conteudo({ tela, state, update }: P & { tela: Screen }) {
     default:
       return null;
   }
+}
+
+/** Quantos entram no sorteio, e quem ficaria de fora por ter o nome igual. */
+function Nomes({ texto }: { texto: string }) {
+  const l = linhas(texto);
+  const repetidos = [...new Set(l.filter((n, i) => l.indexOf(n) !== i))];
+  if (!l.length) return null;
+  return (
+    <p className="hint">
+      {new Set(l).size} nomes no sorteio.
+      {repetidos.length > 0 && (
+        <strong> Nome repetido conta uma vez só: {repetidos.join(', ')}. Ponha o sobrenome se forem pessoas diferentes.</strong>
+      )}
+    </p>
+  );
 }
 
 function Sons({ state, update }: P) {

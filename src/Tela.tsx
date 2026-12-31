@@ -34,6 +34,7 @@ import { Espera } from './Espera';
 import { Entrada } from './Entrada';
 import { PainelFotos, useReceberFotos } from './PainelFotos';
 import { tocarEfeito } from './efeitos';
+import { useAvisarPresenca } from './presenca';
 import { Barra } from './Barra';
 import { Ajustes } from './Ajustes';
 import { CartelaVista } from './Cartela';
@@ -109,6 +110,7 @@ export function Tela({
     update: update ?? nada,
   });
   const [som, setSom] = useState(somLigado());
+  useAvisarPresenca(!update);
   const { maxNumber, checkingCard } = state.bingo;
 
   useEffect(() => {

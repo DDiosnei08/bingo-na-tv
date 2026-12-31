@@ -56,9 +56,12 @@ export function Confetti() {
 
 /** Placar geral, no alto dos jogos que valem ponto. */
 export function Times({ state }: { state: GameState }) {
-  if (!state.teams.length) return null;
+  const resta = useTimerRemaining(state);
+  const contando = state.screen !== 'tempo' && state.timer.running && resta > 0;
+  if (!state.teams.length && !contando) return null;
   return (
     <div className="times" aria-label="Placar geral">
+      {contando && <strong className={'contando' + (resta <= 10 ? ' fim' : '')}>⏱️ {formatTime(resta)}</strong>}
       {state.teams.map((t) => (
         <div key={t.id} style={{ background: t.color }}>
           <span>{t.name}</span>

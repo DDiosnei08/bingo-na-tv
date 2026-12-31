@@ -1,6 +1,7 @@
 /** Tudo o que muda o jogo. O controle e o modo "tudo nesta tela" usam as mesmas ações. */
-import { Espera, GameState, Screen, Signal, boardRows, letterFor } from './state/types';
+import { Espera, GameState, Screen, Signal, boardRows, initialState, letterFor } from './state/types';
 import { linhas, sorte } from './regras';
+import { novaSala } from './correio';
 import {
   MUSICAS,
   chave,
@@ -17,6 +18,20 @@ export const sinal = (say: string[], ball?: number, party?: boolean): Signal => 
   ball,
   party,
 });
+/** Jogar traz o jogo de volta à TV: tira ganhador, cartela conferida e tela de espera. O suspense só sai no "Revelar". */
+export const naTv =
+  (update: Update): Update =>
+  (f) =>
+    update((s) => {
+      const n = f(s);
+      if (n === s) return s;
+      return {
+        ...n,
+        winner: null,
+        espera: n.espera === 'suspense' ? n.espera : null,
+        bingo: n.bingo.checkingCard ? { ...n.bingo, checkingCard: null } : n.bingo,
+      };
+    });
 const falaBola = (s: GameState, n: number) => [letterFor(n, s.bingo.maxNumber), String(n)];
 
 export const falarNaTv = (update: Update, chave: string) =>
@@ -25,11 +40,15 @@ export const falarNaTv = (update: Update, chave: string) =>
 export const irPara = (update: Update, screen: Screen) =>
   update((s) =>
     s.screen === screen
-      ? { ...s, espera: null }
+      ? { ...s, espera: null, winner: null, bingo: { ...s.bingo, checkingCard: null } }
       : {
           ...s,
           espera: null,
+          winner: null,
           screen,
+          // Bomba e Stop não ficam correndo escondidos.
+          bomba: s.screen === 'bomba' ? { ...s.bomba, endsAt: null, theme: '' } : s.bomba,
+          stop: s.screen === 'stop' ? { ...s.stop, endsAt: null, letter: '', id: '' } : s.stop,
           signal: sinal(
             screen === 'cartelas' ? ['entrar'] : [],
           ),
@@ -45,12 +64,20 @@ export const cobrir = (update: Update, espera: Espera | null) =>
   update((s) => ({
     ...s,
     espera,
+    // A tela de espera aparece mesmo com um ganhador ou uma cartela abertos.
+    winner: espera ? null : s.winner,
+    bingo: espera ? { ...s.bingo, checkingCard: null } : s.bingo,
+    // O QR code precisa servir para alguma coisa: sem cartelas no celular, liga as fotos.
+    fotos:
+      espera === 'qr' && !s.settings.digitalCards && !s.fotos.aberto
+        ? { ...s.fotos, aberto: true, sala: s.fotos.sala || novaSala() }
+        : s.fotos,
     fx: s.espera === 'suspense' && !espera ? { id: novoId(), name: 'vitoria' } : s.fx,
   }));
 
 /* ---------- bingo ---------- */
 export const marcar = (update: Update, n: number) =>
-  update((s) =>
+  naTv(update)((s) =>
     s.bingo.drawn.includes(n)
       ? s
       : {
@@ -68,13 +95,13 @@ export const desmarcar = (update: Update, n: number) =>
   }));
 
 export const repetir = (update: Update) =>
-  update((s) => {
+  naTv(update)((s) => {
     const n = s.bingo.drawn[s.bingo.drawn.length - 1];
     return n ? { ...s, signal: sinal(falaBola(s, n), n) } : s;
   });
 
 export const sortearBola = (update: Update) =>
-  update((s) => {
+  naTv(update)((s) => {
     const resta = boardRows(s.bingo.maxNumber)
       .flatMap((r) => r.numbers)
       .filter((n) => !s.bingo.drawn.includes(n));
@@ -88,7 +115,7 @@ export const sortearBola = (update: Update) =>
   });
 
 export const novaRodada = (update: Update) =>
-  update((s) => ({
+  naTv(update)((s) => ({
     ...s,
     bingo: { ...s.bingo, drawn: [], round: s.bingo.round + 1, checking: null, checkingCard: null },
     winner: null,
@@ -96,7 +123,7 @@ export const novaRodada = (update: Update) =>
   }));
 
 export const conferir = (update: Update, abrir: boolean) =>
-  update((s) => ({
+  naTv(update)((s) => ({
     ...s,
     bingo: { ...s.bingo, checking: abrir ? [] : null },
     signal: sinal(abrir ? ['conferir'] : []),
@@ -162,7 +189,9 @@ export const premiar = (update: Update, id: string, pontos: number) =>
     return {
       ...s,
       teams: s.teams.map((t) => (t.id === id ? { ...t, points: t.points + pontos } : t)),
-      signal: sinal([fala(chave('t', time.name), `Ponto para o time ${time.name}!`)], undefined, true),
+      ...(pontos < 0
+        ? { fx: { id: novoId(), name: 'triste' } }
+        : { signal: sinal([fala(chave('t', time.name), `Ponto para o time ${time.name}!`)], undefined, true) }),
     };
   });
 
@@ -188,7 +217,7 @@ export const definirTempo = (update: Update, sec: number) =>
   }));
 
 export const comecarOuPausar = (update: Update) =>
-  update((s) => {
+  naTv(update)((s) => {
     const { timer } = s;
     const resta = timer.running && timer.endsAt ? (timer.endsAt - Date.now()) / 1000 : 0;
     if (resta > 0)
@@ -201,6 +230,12 @@ export const comecarOuPausar = (update: Update) =>
       signal: sinal(['valendo']),
     };
   });
+
+/** Começa um tempo na hora, para a prenda da vez. */
+export const cronometrar = (update: Update, sec: number) => {
+  definirTempo(update, sec);
+  comecarOuPausar(update);
+};
 
 export const ajustarTempo = (update: Update, delta: number) =>
   update((s) => {
@@ -216,7 +251,7 @@ export const ajustarTempo = (update: Update, delta: number) =>
 /* ---------- música ---------- */
 /** Uma música pronta, com a primeira dica. */
 export const novaMusica = (update: Update) =>
-  update((s) => {
+  naTv(update)((s) => {
     const [m, used] = semRepetir(MUSICAS, s.guess.used, (x) => x.id);
     return {
       ...s,
@@ -237,7 +272,7 @@ export const maisDica = (update: Update) =>
   });
 /** O anfitrião toca a música por fora e guarda o nome. */
 export const guardarMusica = (update: Update, title: string) =>
-  update((s) => ({
+  naTv(update)((s) => ({
     ...s,
     guess: { ...s.guess, title: title.trim(), revealed: false, card: '', clues: 0 },
     signal: sinal(['musica']),
@@ -260,7 +295,7 @@ export const semSortear = (s: GameState) =>
   participantes(s).filter((n) => !s.raffle.drawn.includes(n));
 
 export const sortearNome = (update: Update) =>
-  update((s) => {
+  naTv(update)((s) => {
     const l = semSortear(s);
     if (!l.length) return s;
     const nome = l[sorte(l.length)];
@@ -271,7 +306,7 @@ export const recomecarSorteio = (update: Update) =>
 
 /* ---------- roleta ---------- */
 export const girarRoleta = (update: Update) =>
-  update((s) => {
+  naTv(update)((s) => {
     const f = fatias(s.wheel.custom);
     const slot = sorte(f.length);
     const daFatia = s.wheel.used.filter((u) => f[slot].prendas.includes(u));
@@ -291,6 +326,23 @@ export function semRepetir<T>(lista: T[], usados: string[], id: (x: T) => string
   const x = livres[sorte(livres.length)];
   return [x, recomeca ? [id(x)] : [...usados, id(x)]];
 }
+
+/** Antes da festa: apaga os testes e guarda times, listas, fotos, sons e ajustes. */
+export const comecarDoZero = (update: Update) =>
+  update((s) => ({
+    ...initialState,
+    bingo: { ...initialState.bingo, maxNumber: s.bingo.maxNumber, cardsInPlay: s.bingo.cardsInPlay, prize: s.bingo.prize },
+    teams: s.teams.map((t) => ({ ...t, points: 0 })),
+    raffle: { ...initialState.raffle, names: s.raffle.names, max: s.raffle.max },
+    wheel: { ...initialState.wheel, custom: s.wheel.custom },
+    quiz: { ...initialState.quiz, custom: s.quiz.custom },
+    preco: { ...initialState.preco, custom: s.preco.custom },
+    caixas: { ...initialState.caixas, custom: s.caixas.custom },
+    imagem: { ...initialState.imagem, photos: s.imagem.photos },
+    settings: s.settings,
+    fotos: s.fotos,
+    sons: s.sons,
+  }));
 
 /* ---------- pedras e cartelas físicas, ou tudo pelo sistema ---------- */
 export const usarSistema = (update: Update, sim: boolean) =>

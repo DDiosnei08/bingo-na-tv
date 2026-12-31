@@ -1,6 +1,6 @@
 /** Regras do Show do Milhão, Preço Certo, Bomba, Caixas e Imagem Oculta. */
 import type { GameState } from './state/types';
-import { Update, novoId, semRepetir, sinal } from './acoes';
+import { Update, naTv, novoId, semRepetir, sinal } from './acoes';
 import { chave, fala, falaPergunta, falaResposta, perguntas, BOMBAS, IMAGENS, valores, conteudoCaixas } from './conteudo';
 import { sorte } from './regras';
 
@@ -16,7 +16,8 @@ export const perguntaAtual = (s: GameState) =>
 /** O que o time leva se parar agora. */
 export const garantido = (s: GameState) =>
   PREMIOS[s.quiz.level - (s.quiz.phase === 'certa' ? 1 : 2)] ?? 0;
-const metade = (n: number) => Math.floor(n / 10) * 5;
+/** Sempre de 5 em 5, arredondando a favor do time. */
+const metade = (n: number) => Math.ceil(n / 10) * 5;
 
 const quiz = muda('quiz');
 function comPergunta(s: GameState, level: number, antes: string[] = []): GameState {
@@ -38,7 +39,7 @@ function comPergunta(s: GameState, level: number, antes: string[] = []): GameSta
   };
 }
 export const comecarQuiz = (update: Update, team: string) =>
-  update((s) => comPergunta(quiz(s, { team, skips: 3, uni: true, cards: true, won: 0 }), 1, ['milhaocomeco']));
+  naTv(update)((s) => comPergunta(quiz(s, { team, skips: 3, uni: true, cards: true, won: 0 }), 1, ['milhaocomeco']));
 export const lerPergunta = (update: Update) =>
   update((s) => {
     const p = perguntaAtual(s);
@@ -101,7 +102,7 @@ export const sairDoQuiz = (update: Update) =>
 const preco = muda('preco');
 export const valorAtual = (s: GameState) => valores(s.preco.custom).find((v) => v.id === s.preco.current);
 export const novoValor = (update: Update) =>
-  update((s) => {
+  naTv(update)((s) => {
     const [v, used] = semRepetir(valores(s.preco.custom), s.preco.used, (x) => x.id);
     return {
       ...preco(s, { current: v.id, used, guesses: {}, revealed: false }),
@@ -142,7 +143,7 @@ export const escrever = (n: number, unidade: string) =>
 
 /* ---------- Bomba ---------- */
 export const acenderBomba = (update: Update) =>
-  update((s) => {
+  naTv(update)((s) => {
     const [theme, used] = semRepetir(BOMBAS, s.bomba.used, (x) => x);
     // A fala dura uns 6 s; o pavio (15 a 45 s) só conta depois dela.
     const endsAt = Date.now() + 6000 + 15000 + sorte(30001);
@@ -157,7 +158,7 @@ export const apagarBomba = (update: Update) =>
 
 /* ---------- Caixas ---------- */
 export const novasCaixas = (update: Update) =>
-  update((s) => {
+  naTv(update)((s) => {
     const lista = [...conteudoCaixas(s.caixas.custom)];
     const items: string[] = [];
     while (items.length < 5 && lista.length) items.push(lista.splice(sorte(lista.length), 1)[0]);
@@ -186,7 +187,7 @@ const imagem = muda('imagem');
 export const imagemAtual = (s: GameState) =>
   s.imagem.photos.find((f) => f.id === s.imagem.current) ?? IMAGENS.find((f) => f.id === s.imagem.current);
 export const novaImagem = (update: Update, soFotos: boolean) =>
-  update((s) => {
+  naTv(update)((s) => {
     const lista = soFotos ? s.imagem.photos.filter((f) => !f.semJogo) : IMAGENS;
     if (!lista.length) return s;
     const ids = lista.map((x) => x.id);
@@ -210,7 +211,7 @@ export const revelarImagem = (update: Update) =>
 export const LETRAS = [...'ABCDEFGIJLMNOPRSTUV'];
 export const GIRO = 2600;
 export const sortearLetra = (update: Update, segundos: number) =>
-  update((s) => {
+  naTv(update)((s) => {
     const [letter, used] = semRepetir(LETRAS, s.stop.used, (x) => x);
     // 2 s a mais para a voz dizer a letra.
     const endsAt = Date.now() + GIRO + 2000 + segundos * 1000;

@@ -2,7 +2,7 @@ BINGO NA TV - NOTEBOOK COM SEGUNDA TELA
 =======================================
 
 Nao precisa instalar nada, nem entrar em conta, nem ter internet.
-(So o QR code das cartelas no celular precisa de internet.)
+(So o QR code, das fotos e das cartelas, precisa de internet.)
 
 1. LIGAR A TV
    - Ligue o notebook na TV com o cabo HDMI.
@@ -33,8 +33,12 @@ ANTES DA FESTA (fica salvo nesta pasta)
    - Nomes do sorteio, precos, caixas e fotos: abra o jogo e veja
      "Conteudo deste jogo", a direita.
    - Meus sons (mp3) e hora da contagem regressiva: em Ajustes.
+   - Por ultimo, em Ajustes: "Comecar a festa do zero". Apaga os testes
+     e guarda times, listas, fotos e sons.
 
 O PAINEL
+   Se aparecer uma faixa laranja, a tela da TV esta fechada ou sem som.
+   Jogar (marcar pedra, girar, sortear) tira da TV o que estiver cobrindo.
    Em cima: placar. Use - e + ou digite os pontos.
    A esquerda: os jogos e, embaixo deles, as telas que cobrem a TV.
    Embaixo: os sons. Teclas 1 a 9 e 0: aplausos, acertou, vitoria, caixa,
@@ -51,8 +55,8 @@ SE QUISER A MESMA IMAGEM NAS DUAS TELAS
    e escolha "Espelhar esta tela".
 
 SE FALTAR CARTELA OU PEDRA
-   Ajustes > "Tudo pelo sistema, com QR code". O app sorteia as bolas e a
-   aba "Entrar" mostra o QR code grande na TV. O link ja vem
+   No Bingo, em "Rodada do bingo": "Tudo pelo sistema, com QR code". O app
+   sorteia as bolas e a aba "Entrar" mostra o QR code grande na TV. O link ja vem
    pronto; so os celulares precisam de internet.
 
 DEPOIS DA FESTA

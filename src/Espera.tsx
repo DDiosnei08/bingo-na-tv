@@ -1,5 +1,5 @@
 /** Telas de espera e suspense: cobrem a TV entre uma brincadeira e outra. */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { GameState } from './state/types';
 import { Confetti } from './comum';
 import { pararSons, tocarEfeito } from './efeitos';
@@ -69,10 +69,10 @@ function Podio({ state }: { state: GameState }) {
 
 /** Sem horário nos Ajustes, conta para a próxima meia-noite. */
 function Contagem({ quando }: { quando: string }) {
-  const [alvo] = useState(() => {
+  const alvo = useMemo(() => {
     const t = quando ? new Date(quando).getTime() : NaN;
     return Number.isFinite(t) ? t : new Date().setHours(24, 0, 0, 0);
-  });
+  }, [quando]);
   const [agora, setAgora] = useState(Date.now());
   const chegou = agora >= alvo;
   useEffect(() => {

@@ -158,7 +158,7 @@ export function Convidado({ aoSair }: { aoSair?: () => void }) {
             setCartelas((c) => Object.fromEntries(Object.keys(c).map((k) => [k, []])))
           }
         >
-          Limpar marcas
+          Nova rodada: limpar marcas
         </Certeza>
       </div>
       {sala && <MandarFoto sala={sala} nome={nome} />}

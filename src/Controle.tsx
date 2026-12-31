@@ -7,6 +7,7 @@ import { MesaDeSom, TelasDeEspera } from './JogosBarra';
 import { abasDe, avisar, casa, formatTime, useTimerRemaining, useTocarNumero } from './comum';
 import { Acoes, legendaDoGanhador } from './Barra';
 import { PainelFotos, useReceberFotos } from './PainelFotos';
+import { useTvAberta } from './presenca';
 import { PontosNoCartao } from './Pontuar';
 import { PontosDoJogo } from './PontosDoJogo';
 import { Ajustes, CampoNumero, Conteudo, Equipes, Rodada } from './Ajustes';
@@ -28,6 +29,7 @@ export function Controle({ state, update, aoSair }: P & { aoSair: () => void }) 
   const novas = state.fotos.pendentes.length;
   const abas = abasDe(state);
   const { screen } = state;
+  const tv = useTvAberta();
   return (
     <div className="admin">
       <header className="topo">
@@ -78,6 +80,10 @@ export function Controle({ state, update, aoSair }: P & { aoSair: () => void }) 
         <TelasDeEspera state={state} update={update} />
       </aside>
       <main className="admin-main">
+        {tv === 'fechada' && (
+          <p className="faixa">📺 A tela da TV está fechada ou minimizada. O jogo e os sons saem nela.</p>
+        )}
+        {tv === 'muda' && <p className="faixa">🔇 A TV está sem som. Clique uma vez na janela da TV.</p>}
         {aberto === 'fotos' ? (
           <div className="ajustes">
             <PainelFotos state={state} update={update} situacao={situacao} />

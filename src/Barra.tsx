@@ -8,6 +8,7 @@ import {
   anunciar,
   comecarOuPausar,
   conferir,
+  cronometrar,
   definirTempo,
   desmarcar,
   falarNaTv,
@@ -173,9 +174,13 @@ function AcoesBingo({ state, update }: P) {
   const { drawn, checking, maxNumber } = state.bingo;
   const { systemDraw, digitalCards, cardRule } = state.settings;
   const [auto, setAuto] = useState(false);
+  const [semNumeros, setSemNumeros] = useState(false);
+  useEffect(() => setSemNumeros(false), [checking]);
   const [num, setNum] = useState('');
   const [presa, prender] = useTrava(700);
   const acabou = drawn.length >= maxNumber;
+  // Conferindo, comemorando ou com a TV coberta, o automático espera.
+  const parado = !!(checking || state.bingo.checkingCard || state.winner || state.espera);
   const mudar = useRef(update);
   mudar.current = update;
 
@@ -185,8 +190,8 @@ function AcoesBingo({ state, update }: P) {
     return () => clearInterval(id);
   }, [auto]);
   useEffect(() => {
-    if (checking || acabou || state.winner || !systemDraw) setAuto(false);
-  }, [checking, acabou, state.winner, systemDraw]);
+    if (parado || acabou || !systemDraw) setAuto(false);
+  }, [parado, acabou, systemDraw]);
 
   if (checking)
     return (
@@ -194,6 +199,11 @@ function AcoesBingo({ state, update }: P) {
         <button
           className="btn"
           onClick={() => {
+            if (!checking.length && !semNumeros) {
+              setSemNumeros(true);
+              return avisar('Nenhum número lido. Se já conferiu no olho, toque de novo.');
+            }
+            setSemNumeros(false);
             const faltam = validarBingo(state, update);
             if (faltam.length) avisar(`Ainda não: falta sair ${faltam.join(', ')}.`);
           }}
@@ -204,6 +214,13 @@ function AcoesBingo({ state, update }: P) {
           Voltar ao jogo
         </button>
       </>
+    );
+
+  if (state.bingo.checkingCard)
+    return (
+      <button className="btn" onClick={() => abrirCartela(update, null)}>
+        Fechar a cartela {state.bingo.checkingCard} na TV
+      </button>
     );
 
   const verCartela = () => {
@@ -409,6 +426,7 @@ function AcoesSorteio({ state, update }: P) {
 
 function AcoesRoleta({ state, update }: P) {
   const [presa, prender] = useTrava(4400);
+  const resta = useTimerRemaining(state);
   return (
     <>
       <button
@@ -421,6 +439,19 @@ function AcoesRoleta({ state, update }: P) {
       >
         🎡 Girar a roleta
       </button>
+      {state.wheel.spinId &&
+        !presa &&
+        (state.timer.running && resta > 0 ? (
+          <button className="btn chip" onClick={() => comecarOuPausar(update)}>
+            ⏸️ Parar o tempo
+          </button>
+        ) : (
+          [20, 30, 60].map((s) => (
+            <button key={s} className="btn chip" onClick={() => cronometrar(update, s)}>
+              ⏱️ {s < 60 ? `${s}s` : '1 min'}
+            </button>
+          ))
+        ))}
       {state.wheel.spinId && !presa && (
         <Pontuar state={state} update={update} valor={10} rodada={state.wheel.spinId} />
       )}
