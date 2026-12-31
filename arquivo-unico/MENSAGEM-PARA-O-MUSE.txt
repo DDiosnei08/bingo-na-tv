@@ -1,0 +1,13 @@
+Atualize o meu Space "Bingo na TV" usando exatamente o arquivo HTML que estou enviando.
+
+Como funciona: as pedras e as cartelas são físicas. Eu toco no celular o número que saiu e a TV mostra, pelo compartilhamento.
+
+Regras:
+- Não reescreva, não resuma e não mude o visual. Use o código inteiro como está, em uma página só.
+- Não precisa de servidor, login, banco de dados nem biblioteca externa.
+- Ela roda só no meu celular, em pé e deitado. A TV mostra por espelhamento de tela.
+- O arquivo tem cerca de 1 MB porque a voz está gravada dentro dele. Não corte essa parte.
+- Mantenha a versão atual guardada, para eu poder voltar se precisar.
+- Quando terminar, crie um link novo de compartilhamento e me mande.
+
+Se você não conseguir usar o arquivo inteiro sem alterar, me avise em vez de fazer uma versão parecida.

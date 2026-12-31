@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Bingo na TV</title>
+<meta name="claude:search" content="Bingo e gincana de festa em português. As pedras e as cartelas são físicas: uma pessoa toca no celular espelhado o número que saiu e a TV mostra grande, com o quadro de tudo que já saiu. Também confere cartela, sorteia nomes, gira a roleta de prendas, faz quiz e marca o placar. Visual azul-escuro com bolas coloridas.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark;--fundo:#0d1b3d;--cartao:#1b3570;--ouro:#ffd23f;--rosa:#ff5d8f;--verde:#3bceac;--texto:#f5f7ff;--suave:#b9c6ea;--b:#2f7df6;--i:#e5484d;--n:#9b5de5;--g:#3bceac;--o:#ffb224}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font:16px/1.4 "Segoe UI",Roboto,system-ui,Arial,sans-serif;color:var(--texto);background:var(--fundo) radial-gradient(circle at 20% 0,#1f3f86,var(--fundo) 60%) no-repeat;overflow-x:hidden}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px;background:var(--cartao);font-weight:700}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45}
+button.ouro{background:var(--ouro);color:#1a1a1a}
+button.verde{background:var(--verde);color:#08251e}
+button.certeza{background:#a3213a;color:#fff}
+:focus-visible{outline:4px solid #fff;outline-offset:2px}
+input,select,textarea{background:#0a1530;border:1px solid #4468b8;border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px}
+textarea{width:100%;resize:vertical}
+.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.suave{color:var(--suave)}
+.bola{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex:none;border-radius:50%;color:#1a1a1a;font-weight:800;line-height:1;width:1em;height:1em;background:radial-gradient(circle at 32% 26%,#ffffff8c 0,#fff0 22%),radial-gradient(circle,#fff 50%,var(--c,var(--ouro)) 51.5%);box-shadow:inset -.03em -.04em .08em #0005,0 .03em .08em #0006}
+.bola b{font-size:.44em;letter-spacing:-.03em}.bola small{font-size:.17em}
+[data-l=B]{--c:var(--b)}[data-l=I]{--c:var(--i)}[data-l=N]{--c:var(--n)}[data-l=G]{--c:var(--g)}[data-l=O]{--c:var(--o)}
+
+.bolas{display:flex;justify-content:center;font-size:min(30vmin,17vw);gap:.06em}.bolas b{font-size:.5em}
+
+/* comando + TV */
+#tv{height:100%;display:flex;flex-direction:column}
+nav{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;background:#0a1530}
+nav button{flex:none;padding:6px 14px;background:none}
+nav button[aria-current=true]{background:var(--ouro);color:#1a1a1a}
+.tela{flex:1;min-height:0;padding:clamp(10px,2.2vmin,28px) clamp(12px,2.5vw,48px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vmin,22px);text-align:center;overflow-y:auto}
+.grande{font-size:clamp(34px,11vmin,130px);font-weight:900;line-height:1.05;overflow-wrap:anywhere}
+.tela h2{font-size:clamp(20px,4.4vmin,48px);line-height:1.15}
+#t-bingo{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,25fr) minmax(0,75fr);gap:clamp(8px,1.6vmin,20px) clamp(10px,1.6vw,30px);justify-items:center;align-items:center}
+.esq{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.6vmin,18px);width:100%}
+#bola{font-size:min(36vmin,20vw)}
+#b-botoes{grid-column:1/-1}
+#ultimas{display:flex;gap:.1em;font-size:min(9.5vmin,4.3vw);min-height:1em}
+#quadro{display:grid;grid-template-columns:.9fr repeat(15,1fr);grid-auto-rows:minmax(0,1fr);gap:clamp(3px,.4vw,8px);width:100%;height:100%;max-height:44vw}
+#quadro.n90{grid-template-columns:repeat(15,1fr)}
+#quadro>*{display:flex;align-items:center;justify-content:center;border-radius:clamp(6px,.8vw,14px);padding:0;min-height:0;font-weight:800;font-size:clamp(15px,min(2.5vw,5.4vh),52px);background:#14295a;color:#a9b9e6}
+#quadro .let{background:var(--c);color:#fff}
+#quadro .saiu{background:var(--ouro);color:#1a1a1a}
+#quadro .ult{outline:3px solid #fff}
+#quadro .certeza{background:#a3213a;color:#fff}
+#quadro.conferindo>button{opacity:.4}
+#quadro.conferindo>.ok{opacity:1;background:var(--verde);color:#08251e}
+#quadro.conferindo>.nao{opacity:1;background:#c0353a;color:#fff}
+#gigante{position:fixed;inset:0;z-index:4;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4vw;background:#fff;color:#0b1020;border:3.5vmin solid var(--c,var(--ouro));font-weight:900;line-height:.8;font-variant-numeric:tabular-nums}
+#gigante b{font-size:min(98vh,72vw);animation:pula .3s ease-out}
+#gigante i{font-size:min(34vh,34vw);font-style:normal;line-height:1;color:#fff;background:var(--c);border-radius:.12em;padding:.02em .16em}
+@keyframes pula{from{transform:scale(.5)}}
+#roleta{width:min(48vmin,86vw);height:auto;transition:transform 4s cubic-bezier(.12,.7,.1,1)}
+.roda{position:relative}.roda::after{content:"";position:absolute;left:50%;top:-6px;transform:translateX(-50%);border:14px solid #0000;border-top:26px solid #fff}
+#q-ops{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(1200px,100%)}
+#q-ops div{border-radius:14px;padding:clamp(8px,2vmin,26px);font-size:clamp(17px,4vmin,44px);font-weight:700;color:#fff}
+#q-ops div:nth-child(1){background:#2563c9}#q-ops div:nth-child(2){background:#c0353a}#q-ops div:nth-child(3){background:#7c43bf}#q-ops div:nth-child(4){background:#1d7a64}
+#q-ops.rev div:not(.certa){opacity:.25}#q-ops.rev .certa{outline:5px solid var(--ouro)}
+#times{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(1100px,100%)}
+#times section{border-radius:18px;padding:clamp(10px,2.5vmin,28px);color:#fff}
+#times section:nth-child(1){background:#2563c9}#times section:nth-child(2){background:#c0353a}
+#times .linha button{background:#0005}
+#crono{font-size:clamp(34px,10vmin,110px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#t-ajustes{justify-content:flex-start;text-align:left}
+#t-ajustes form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;width:100%;max-width:1200px}
+label{display:grid;gap:4px;font-weight:600}
+label.ck{display:flex;align-items:center;gap:10px}label.ck input{width:24px;min-height:24px}
+#qr svg{display:block;width:min(56vmin,80vw);height:auto;border-radius:12px}
+#link{overflow-wrap:anywhere;font-size:clamp(15px,3vmin,28px);font-weight:700}
+
+/* vencedor */
+#janela{position:fixed;inset:0;background:#081230f2;display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,64px);padding:16px;z-index:5;overflow:auto}
+#janela .txt{display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;max-width:46vw}
+
+/* cartela */
+.cartela{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:#fff;padding:8px;border-radius:16px;width:min(100%,430px)}
+#janela .cartela{width:min(76vmin,44vw)}
+.cartela .h{text-align:center;font-weight:900;font-size:22px;color:#fff;border-radius:8px;background:var(--c)}
+.cartela button,.cartela .c{position:relative;aspect-ratio:1;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#e9eefb;color:#10204a;font-weight:800;font-size:clamp(17px,4.6vmin,30px)}
+.cartela .m{background:#c92f49;color:#fff}
+.cartela .livre{background:var(--ouro);color:#1a1a1a;font-size:14px}
+#conv{max-width:480px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px;justify-items:center;text-align:center}
+.num{font-size:42px;font-weight:900;line-height:1;color:var(--ouro);letter-spacing:.06em}
+.bloco{display:grid;gap:8px;justify-items:center;width:100%}
+#palavra{min-height:120px;width:100%;font-size:26px;touch-action:none;user-select:none;-webkit-user-select:none}
+#aviso{position:fixed;left:50%;top:8px;pointer-events:none;transform:translateX(-50%);background:#fff;color:#10204a;font-weight:700;border-radius:12px;padding:12px 18px;z-index:9;max-width:92vw}
+
+@media (orientation:portrait){
+ #gigante{flex-direction:column;gap:5vh}
+ #t-bingo{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);padding:8px 10px}
+ .esq{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}.esq h2{grid-row:1;grid-column:2;align-self:end;font-size:18px}
+ #bola{font-size:27vw;grid-row:1/3}#ultimas{font-size:11.5vw;align-self:start;justify-content:center}
+ #quadro,#quadro.n90{max-height:none;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr);grid-template-rows:repeat(16,minmax(30px,1fr));grid-auto-rows:auto}
+ #quadro.n90{grid-template-rows:repeat(15,minmax(30px,1fr))}#quadro>*{font-size:19px}
+ #janela{flex-direction:column;justify-content:flex-start}#janela .txt{max-width:100%}#janela .cartela{width:min(84vw,430px)}
+}
+@media (prefers-reduced-motion:reduce){#roleta{transition:none}#gigante b{animation:none}}
+</style>
+</head>
+<body>
+
+<main id="tv">
+  <nav id="nav"></nav>
+
+  <section class="tela" id="t-entrada">
+    <h2>Aponte a câmera e pegue sua cartela</h2>
+    <div id="qr"></div>
+    <div id="link"></div>
+  </section>
+
+  <section class="tela" id="t-bingo">
+    <div class="esq">
+      <h2 id="b-info"></h2>
+      <div id="bola" class="bola"></div>
+      <div id="ultimas"></div>
+    </div>
+    <div id="quadro"></div>
+    <div class="linha" id="b-botoes">
+      <button class="ouro" id="sortear">Sortear bola</button>
+      <button id="auto">Automático</button>
+      <button class="ouro" id="comecar">Anunciar início</button>
+      <button id="repetir">Repetir número</button>
+      <button id="desfazer">Desfazer última</button>
+      <button class="verde" id="conferir">Conferir cartela</button>
+      <button class="ouro" id="valeu">Valeu, BINGO!</button>
+      <form id="conf"><input id="c-num" inputmode="numeric" maxlength="4" placeholder="Cartela" aria-label="Número da cartela do celular"><button>Ver cartela</button></form>
+      <button id="nova">Nova rodada</button>
+    </div>
+  </section>
+
+  <section class="tela" id="t-sorteio">
+    <h2 id="s-info"></h2>
+    <div class="grande" id="s-nome">Quem será?</div>
+    <button class="ouro" id="s-girar">Sortear</button>
+    <p class="suave" id="s-ganhou"></p>
+    <button id="s-limpar">Recomeçar sorteio</button>
+  </section>
+
+  <section class="tela" id="t-roleta">
+    <div class="roda"><svg id="roleta" viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+    <h2 id="r-item">Gire e pague a prenda</h2>
+    <button class="ouro" id="r-girar">Girar a roleta</button>
+  </section>
+
+  <section class="tela" id="t-quiz">
+    <p class="suave" id="q-info"></p>
+    <h2 id="q-texto"></h2>
+    <div id="q-ops"></div>
+    <div class="linha"><button class="ouro" id="q-mostrar">Mostrar resposta</button><button id="q-prox">Próxima pergunta</button></div>
+    <div class="linha" id="q-pontos"></div>
+  </section>
+
+  <section class="tela" id="t-placar">
+    <div id="times"></div>
+    <div id="crono">01:00</div>
+    <div class="linha" id="c-botoes"></div>
+  </section>
+
+  <section class="tela" id="t-ajustes">
+    <div class="linha"><button id="tela-cheia">Tela cheia</button><button id="sair">Cartela e mímica neste celular</button><button id="zerar">Zerar tudo</button></div>
+    <p class="suave" id="credito" hidden>Voz gerada com Phonon, da Gradium (licença CC BY-NC 4.0).</p>
+    <form id="ajustes">
+      <label>Pedras do seu bingo<select id="a-total"><option value="75">1 a 75 (B-I-N-G-O)</option><option value="90">1 a 90</option></select></label>
+      <label>Bingo vale<select id="a-tipo"><option value="linha">Linha, coluna ou diagonal</option><option value="cheia">Cartela cheia</option></select></label>
+      <label>Prêmio da rodada<input id="a-premio" maxlength="60"></label>
+      <label>Nome da festa<input id="a-titulo" maxlength="40"></label>
+      <label>Segundos entre bolas no automático<input id="a-seg" type="number" min="4" max="60"></label>
+      <label>Sem lista de nomes, sortear de 1 até<input id="a-max" type="number" min="2" max="999"></label>
+      <label>Equipe 1<input id="a-t0" maxlength="24"></label>
+      <label>Equipe 2<input id="a-t1" maxlength="24"></label>
+      <label class="ck"><input id="a-voz" type="checkbox">Voz nos números e anúncios</label>
+      <label class="ck"><input id="a-grande" type="checkbox">Mostrar a pedra em tela cheia</label>
+      <label class="ck"><input id="a-sistema" type="checkbox">Sem pedras físicas: o sistema sorteia</label>
+      <label class="ck"><input id="a-digital" type="checkbox">Usar também cartelas no celular (só 1 a 75)</label>
+      <label>Link público, para o QR das cartelas<input id="a-link" inputmode="url" placeholder="https://"></label>
+      <label>Segundos da pedra em tela cheia<input id="a-gig" type="number" min="1" max="15"></label>
+      <label>Nomes do sorteio, um por linha<textarea id="a-nomes" rows="6"></textarea></label>
+      <label>Prendas, uma por linha<textarea id="a-prendas" rows="6"></textarea></label>
+      <label>Quiz: ? pergunta, - alternativa, * certa<textarea id="a-quiz" rows="8"></textarea></label>
+    </form>
+  </section>
+</main>
+
+<div id="gigante" hidden></div>
+<div id="janela" hidden></div>
+
+<main id="conv" hidden>
+  <h1 id="c-titulo" style="font-size:26px"></h1>
+  <p class="suave">Toque nos números que saírem na TV. Fechou? Grite BINGO e fale o número da cartela.</p>
+  <div id="cartelas" class="bloco"></div>
+  <div class="linha"><button id="mais">Mais uma cartela</button><button id="limpar">Limpar marcas</button></div>
+  <div class="bloco">
+    <h2>Mímica</h2>
+    <p class="suave">Segure para ver a palavra. Só você vê.</p>
+    <button id="palavra">Segure aqui</button>
+    <button id="outra">Outra palavra</button>
+  </div>
+  <button id="sair2">Voltar ao bingo</button>
+</main>
+
+<div id="aviso" role="status" hidden></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const linhas = t => t.split('\n').map(s => s.trim()).filter(Boolean);
+const sorte = n => { const lim = Math.floor(2 ** 32 / n) * n, a = new Uint32Array(1); do crypto.getRandomValues(a); while (a[0] >= lim); return a[0] % n; };
+
+// ---------- dados salvos neste aparelho
+const PADRAO = {
+  papel: 'tv', aba: 'bingo', total: '75', grande: true, gig: 5, sistema: false, digital: false, titulo: 'Bingo na TV', link: '', tipo: 'linha', premio: '', seg: 8, max: 70, voz: true,
+  rodada: 1, bolas: [], nomes: '', ganhou: [], times: ['Azul', 'Vermelha'], pontos: [0, 0], q: 0, cartelas: [], marcas: {},
+  prendas: `Imite um animal até alguém adivinhar
+Cante um trecho de música de Natal
+Dance 20 segundos sem música
+Conte uma piada
+Elogie 3 pessoas da família
+Fale um trava-língua 3 vezes rápido
+Faça pose de estátua por 15 segundos
+Imite alguém da família
+Abrace quem está à sua direita
+Escolha alguém para pagar no seu lugar`,
+  quiz: `? Quantos lados tem um hexágono?
+- 5
+* 6
+- 7
+- 8
+? Qual é o maior planeta do Sistema Solar?
+- Saturno
+- Terra
+* Júpiter
+- Marte
+? Quantos jogadores de cada time ficam em campo no futebol?
+- 10
+* 11
+- 12
+- 9
+? Qual é a capital da Austrália?
+- Sydney
+- Melbourne
+* Camberra
+- Perth
+? Verdade ou mentira: a baleia é um peixe.
+- Verdade
+* Mentira
+? Qual fruta seca vira uva-passa?
+- Ameixa
+* Uva
+- Figo
+- Tâmara
+? Quantos minutos tem um dia inteiro?
+- 1.240
+* 1.440
+- 1.600
+- 2.400
+? Em que ano o Brasil ganhou a primeira Copa do Mundo?
+- 1950
+* 1958
+- 1962
+- 1970`
+};
+const CHAVE = 'bingo-tv-2';
+let D = { ...structuredClone(PADRAO) };
+try { D = { ...D, ...JSON.parse(localStorage.getItem(CHAVE) || '{}') }; } catch {}
+const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(D)); } catch {} };
+
+// ---------- som e voz
+let ac;
+const ligarSom = () => { try { ac ??= new AudioContext(); ac.resume(); } catch {} };
+const tom = (f, q = 0, d = .18) => { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + q; o.frequency.value = f; g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d); };
+const festa = () => [523, 659, 784, 1047].forEach((f, i) => tom(f, i * .14, .3));
+// Voz gravada: chave -> mp3 em base64. Vazio = usa a voz do próprio aparelho.
+const VOZ = {};
+const FALAS = {
+  comeco: 'Atenção, pessoal! Vai começar o bingo. Preparem as cartelas!', rodada: 'Nova rodada! Limpem as cartelas, que vai começar de novo.',
+  conferir: 'Opa! Alguém gritou bingo. Vamos conferir a cartela.', falta: 'Ainda não! Falta sair número. O jogo continua!',
+  bingo: 'Bingo! Cartela conferida. Temos um ganhador! Parabéns!', tempo: 'Acabou o tempo!', girando: 'Girando a roleta. Quem vai pagar a prenda?',
+  prenda: 'A prenda está na tela. Agora tem que pagar!', sorteando: 'Vamos ao sorteio! Quem será?', ganhou: 'Saiu o nome! Olhem na tela. Parabéns!', certa: 'E a resposta certa é essa aí!'
+};
+const textoFala = k => { const n = +k; return FALAS[k] || (n > 9 ? `${n}. ${Math.floor(n / 10)}, ${n % 10}.` : k); }; // "72. 7, 2."
+const prontas = {}; let vez = 0, tocandoVoz;
+const clipe = k => prontas[k] ??= ac.decodeAudioData(Uint8Array.from(atob(VOZ[k]), c => c.charCodeAt(0)).buffer);
+async function falar(...ks) {
+  const v = ++vez; ks = ks.filter(Boolean).map(String);
+  try { tocandoVoz?.stop(); } catch {} tocandoVoz = null; try { speechSynthesis.cancel(); } catch {}
+  if (!D.voz) return;
+  if (ac && ks.every(k => VOZ[k])) try {
+    for (const k of ks) {
+      const b = await clipe(k); if (v !== vez) return;
+      const s = tocandoVoz = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination);
+      await new Promise(ok => { s.onended = ok; s.start(); }); if (v !== vez) return;
+      (window.BINGO.ditas ??= []).push(k);
+    }
+    return;
+  } catch {}
+  try { const u = new SpeechSynthesisUtterance(ks.map(textoFala).join(' ')); u.lang = 'pt-BR'; u.rate = .9; speechSynthesis.speak(u); } catch {}
+}
+let tAviso;
+const avisar = t => { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(tAviso); tAviso = setTimeout(() => $('aviso').hidden = true, 3000); };
+// ação que apaga: pede um segundo toque
+const certeza = (b, fn) => { const txt = b.textContent; let t; b.onclick = () => { if (b.classList.contains('certeza')) { clearTimeout(t); volta(); fn(); } else { b.classList.add('certeza'); b.textContent = 'Toque de novo para confirmar'; t = setTimeout(volta, 3500); } }; const volta = () => { b.classList.remove('certeza'); b.textContent = txt; }; };
+
+// ---------- bingo
+const total = () => +D.total === 90 ? 90 : 75;
+const cor = n => 'BINGOB'[Math.floor((n - 1) / 15)];            // cor da pedra
+const letra = n => total() === 75 ? cor(n) : '';                 // letra só existe no bingo de 75
+// a mesma cartela sai do mesmo número em qualquer aparelho
+function cartela(num) {
+  let s = (num * 2654435761) >>> 0;
+  const r = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 2 ** 32; };
+  const cols = [0, 1, 2, 3, 4].map(c => { const f = Array.from({ length: 15 }, (_, i) => c * 15 + i + 1); for (let i = 14; i; i--) { const j = Math.floor(r() * (i + 1)); [f[i], f[j]] = [f[j], f[i]]; } return f.slice(0, 5).sort((a, b) => a - b); });
+  const g = [0, 1, 2, 3, 4].map(l => cols.map(c => c[l])); g[2][2] = 0; return g;
+}
+function venceu(g, nums, tipo) {
+  const s = new Set(nums), ok = n => !n || s.has(n), k = [0, 1, 2, 3, 4];
+  if (tipo === 'cheia') return g.flat().every(ok);
+  return k.some(i => k.every(j => ok(g[i][j])) || k.every(j => ok(g[j][i]))) || k.every(i => ok(g[i][i])) || k.every(i => ok(g[i][4 - i]));
+}
+const topo = [...'BINGO'].map(l => `<div class="h" data-l="${l}">${l}</div>`).join('');
+const bolaHtml = n => `<span class="bola" data-l="${cor(n)}"><b>${n}</b></span>`;
+let conferindo = null, armado = 0, tArm, tGig; // conferindo: números lidos da cartela física
+function montarQuadro() {
+  const q = $('quadro'), n = total(); if (q.dataset.t === String(n)) return;
+  q.dataset.t = n; q.className = n === 90 ? 'n90' : ''; let h = '';
+  for (let i = 1; i <= n; i++) { if (n === 75 && i % 15 === 1) h += `<div class="let" data-l="${letra(i)}">${letra(i)}</div>`; h += `<button data-n="${i}">${i}</button>`; }
+  q.innerHTML = h;
+}
+function verBingo() {
+  montarQuadro();
+  const s = D.bolas, u = s.at(-1);
+  $('b-info').textContent = conferindo ? (conferindo.length ? `Conferindo: ${conferindo.filter(n => s.includes(n)).length} de ${conferindo.length} saíram` : 'Toque nos números da cartela') : `Rodada ${D.rodada}: ${s.length} de ${total()}` + (D.premio ? `, vale ${D.premio}` : D.tipo === 'cheia' ? ', cartela cheia' : ', vale linha');
+  $('bola').dataset.l = u ? cor(u) : '';
+  $('bola').innerHTML = u ? `<small>${letra(u)}</small><b>${u}</b>` : '<small>BINGO</small>';
+  $('ultimas').innerHTML = s.slice(-6, -1).reverse().map(bolaHtml).join('');
+  $('quadro').classList.toggle('conferindo', !!conferindo);
+  for (const b of $('quadro').querySelectorAll('button')) {
+    const n = +b.dataset.n, sim = s.includes(n), lido = !!conferindo?.includes(n);
+    b.className = [sim && 'saiu', n === u && 'ult', n === armado && 'certeza', lido && (sim ? 'ok' : 'nao')].filter(Boolean).join(' ');
+    b.setAttribute('aria-pressed', sim);
+  }
+  const mostra = (id, v) => $(id).hidden = !v;
+  mostra('sortear', D.sistema && !conferindo); mostra('auto', D.sistema && !conferindo); mostra('comecar', !conferindo && !s.length); mostra('repetir', !conferindo && s.length); mostra('desfazer', !conferindo && s.length); mostra('nova', !conferindo);
+  mostra('valeu', conferindo); mostra('conf', D.digital && total() === 75 && !conferindo);
+  $('conferir').textContent = conferindo ? 'Voltar ao jogo' : 'Conferir cartela';
+  $('sortear').disabled = s.length >= total();
+}
+function saiu(n) {
+  D.bolas.push(n); salvar(); verBingo(); tom(660); tom(880, .12); setTimeout(() => falar(letra(n), n), 300);
+  if (D.grande) agigantar(n);
+}
+function agigantar(n) {
+  $('gigante').dataset.l = cor(n); $('gigante').innerHTML = (letra(n) ? `<i>${letra(n)}</i>` : '') + `<b>${n}</b>`; $('gigante').hidden = false;
+  clearTimeout(tGig); tGig = setTimeout(() => $('gigante').hidden = true, Math.min(15, Math.max(1, +D.gig || 5)) * 1000);
+}
+$('gigante').onclick = () => $('gigante').hidden = true; // o toque só fecha, não marca o número de trás
+$('repetir').onclick = () => { const u = D.bolas.at(-1); if (u) { agigantar(u); falar(letra(u), u); } };
+$('comecar').onclick = () => falar('comeco');
+// tocar no número: marca. Tocar num que já saiu: pede outro toque para tirar.
+$('quadro').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const n = +b.dataset.n;
+  clearTimeout(tArm); const era = armado; armado = 0;
+  if (conferindo) { const i = conferindo.indexOf(n); if (i < 0) { conferindo.push(n); D.bolas.includes(n) ? tom(880) : tom(220, 0, .4); } else conferindo.splice(i, 1); return verBingo(); }
+  if (!D.bolas.includes(n)) { if (tAuto) pararAuto(); return saiu(n); }
+  if (era === n) { D.bolas = D.bolas.filter(x => x !== n); salvar(); $('gigante').hidden = true; avisar(`${n} retirado.`); return verBingo(); }
+  armado = n; avisar(`O ${n} já saiu. Toque de novo para tirar.`); tArm = setTimeout(() => { armado = 0; verBingo(); }, 3500); verBingo();
+};
+$('conferir').onclick = () => { pararAuto(); conferindo = conferindo ? null : []; $('gigante').hidden = true; verBingo(); if (conferindo) falar('conferir'); };
+$('valeu').onclick = () => {
+  const errados = conferindo.filter(n => !D.bolas.includes(n));
+  if (errados.length) { tom(220, 0, .4); falar('falta'); return avisar(`Ainda não: falta sair ${errados.join(', ')}.`); }
+  $('aviso').hidden = true;
+  $('janela').innerHTML = `<div class="txt" style="max-width:100%"><div class="bolas">${[...'BINGO'].map(l => `<span class="bola" data-l="${l}"><b>${l}</b></span>`).join('')}</div>${conferindo.length ? `<h2>Números conferidos: ${[...conferindo].sort((a, b) => a - b).join(', ')}</h2>` : ''}<button class="ouro" id="fechar">Continuar</button></div>`;
+  $('janela').hidden = false; $('fechar').onclick = () => { $('janela').hidden = true; conferindo = null; verBingo(); $('conferir').focus(); }; $('fechar').focus(); festa(); falar('bingo');
+};
+function sortearBola() {
+  const r = []; for (let n = 1; n <= total(); n++) if (!D.bolas.includes(n)) r.push(n);
+  if (!r.length) { pararAuto(); return; }
+  saiu(r[sorte(r.length)]);
+}
+let tAuto;
+const pararAuto = () => { clearInterval(tAuto); tAuto = 0; $('auto').textContent = 'Automático'; $('auto').classList.remove('verde'); };
+$('auto').onclick = () => { if (tAuto) return pararAuto(); sortearBola(); tAuto = setInterval(sortearBola, Math.max(4, +D.seg || 8) * 1000); $('auto').textContent = 'Pausar'; $('auto').classList.add('verde'); };
+let trava = 0;
+$('sortear').onclick = () => { if (Date.now() - trava < 600) return; trava = Date.now(); if (tAuto) pararAuto(); sortearBola(); };
+$('desfazer').onclick = () => { pararAuto(); const n = D.bolas.pop(); salvar(); $('gigante').hidden = true; verBingo(); if (n) avisar(`${n} retirado.`); };
+certeza($('nova'), () => { pararAuto(); D.bolas = []; D.rodada++; armado = 0; $('gigante').hidden = true; salvar(); verBingo(); falar('rodada'); });
+$('conf').onsubmit = e => {
+  e.preventDefault(); pararAuto();
+  const num = +$('c-num').value;
+  if (!(num >= 1000 && num <= 9999)) return avisar('Digite os 4 números da cartela.');
+  const g = cartela(num), ok = venceu(g, D.bolas, D.tipo);
+  $('janela').innerHTML = `<div class="cartela">${topo}${g.flat().map(n => n ? `<div class="c${D.bolas.includes(n) ? ' m' : ''}">${n}</div>` : '<div class="c livre">Livre</div>').join('')}</div>
+    <div class="txt"><div class="grande">${ok ? 'BINGO!' : 'Ainda não'}</div><h2>Cartela ${num}</h2><p>${ok ? 'Cartela conferida.' : 'Em vermelho, os números que já saíram.'}</p><button class="ouro" id="fechar">Fechar</button></div>`;
+  $('janela').hidden = false; $('fechar').onclick = () => { $('janela').hidden = true; $('conferir').focus(); }; $('fechar').focus(); $('c-num').value = '';
+  if (ok) { festa(); falar('bingo'); } else tom(220, 0, .4);
+};
+
+// ---------- sorteio
+const listaNomes = () => { const n = [...new Set(linhas(D.nomes))]; return n.length ? n : Array.from({ length: Math.min(999, Math.max(2, +D.max || 70)) }, (_, i) => String(i + 1)); };
+const livres = () => listaNomes().filter(n => !D.ganhou.includes(n));
+function verSorteio() { $('s-info').textContent = `${livres().length} ${linhas(D.nomes).length ? 'nomes' : 'números'} no sorteio`; $('s-ganhou').textContent = D.ganhou.length ? 'Já saíram: ' + D.ganhou.join(', ') : ''; }
+$('s-girar').onclick = () => {
+  const l = livres(); if (!l.length) return avisar('Todos já foram sorteados.');
+  const nome = l[sorte(l.length)]; let k = 0; $('s-girar').disabled = true; falar('sorteando');
+  D.ganhou.push(nome); salvar(); // já fica valendo, mesmo se a tela fechar no meio
+  const passo = () => { if (++k < 24) { $('s-nome').textContent = l[sorte(l.length)]; tom(900, 0, .03); setTimeout(passo, 40 + k * 7); } else { $('s-nome').textContent = nome; $('s-girar').disabled = false; verSorteio(); festa(); falar(/^([1-9]|[1-8]\d|90)$/.test(nome) ? nome : 'ganhou'); } };
+  passo();
+};
+certeza($('s-limpar'), () => { D.ganhou = []; $('s-nome').textContent = 'Quem será?'; salvar(); verSorteio(); });
+
+// ---------- roleta
+let giro = 0;
+const CORES = ['#2f7df6', '#ffd23f', '#e5484d', '#3bceac', '#9b5de5', '#ffb224'];
+function verRoleta() {
+  const p = linhas(D.prendas), n = p.length || 1, a = 2 * Math.PI / n, xy = t => `${(97 * Math.sin(t)).toFixed(2)} ${(-97 * Math.cos(t)).toFixed(2)}`;
+  $('roleta').innerHTML = '<circle r="100" fill="#fff"/>' + (n < 2 ? '<circle r="97" fill="#2f7df6"/>' : p.map((_, i) => `<path d="M0 0L${xy(i * a)}A97 97 0 ${a > Math.PI ? 1 : 0} 1 ${xy((i + 1) * a)}Z" fill="${i === n - 1 && n % 6 === 1 ? '#ff5d8f' : CORES[i % 6]}"/><text transform="rotate(${(i + .5) * 360 / n}) translate(0 -74)" text-anchor="middle" font-size="${n > 20 ? 8 : 15}" font-weight="800" fill="#10204a">${i + 1}</text>`).join('')) + '<circle r="13" fill="#fff"/>';
+}
+$('r-girar').onclick = () => {
+  const p = linhas(D.prendas); if (!p.length) return avisar('Escreva as prendas em Ajustes.');
+  const i = sorte(p.length), alvo = 360 - (i + .5) * 360 / p.length;
+  giro += 1800 + ((alvo - giro % 360) + 360) % 360;
+  $('roleta').style.transform = `rotate(${giro}deg)`; $('r-girar').disabled = true; $('r-item').textContent = 'Girando...'; falar('girando');
+  for (let k = 0; k < 16; k++) tom(900, k * k * .015, .03);
+  setTimeout(() => { $('r-item').textContent = `${i + 1}. ${p[i]}`; $('r-girar').disabled = false; festa(); falar('prenda'); }, 4100);
+};
+
+// ---------- quiz
+function lerQuiz() {
+  const q = [];
+  for (const l of linhas(D.quiz)) { const t = l.slice(1).trim(); if (l[0] === '?') q.push({ t, o: [], c: -1 }); else if (q.length && '-*'.includes(l[0])) { const p = q.at(-1); if (l[0] === '*') p.c = p.o.length; p.o.push(t); } }
+  return q.filter(p => p.o.length > 1 && p.o.length < 5 && p.c >= 0);
+}
+function verQuiz(rev) {
+  const q = lerQuiz(), p = q[D.q % (q.length || 1)];
+  $('q-info').textContent = p ? `Pergunta ${D.q % q.length + 1} de ${q.length}` : '';
+  $('q-texto').textContent = p ? p.t : 'Escreva as perguntas em Ajustes';
+  $('q-ops').className = rev ? 'rev' : '';
+  $('q-ops').innerHTML = p ? p.o.map((o, i) => `<div class="${rev && i === p.c ? 'certa' : ''}">${'ABCD'[i]}. ${esc(o)}</div>`).join('') : '';
+  $('q-mostrar').disabled = !p || !!rev; $('q-prox').disabled = !p;
+  $('q-pontos').innerHTML = rev ? D.times.map((t, i) => `<button data-t="${i}">+10 ${esc(t)}</button>`).join('') : '';
+}
+$('q-mostrar').onclick = () => { verQuiz(true); festa(); falar('certa'); $('q-prox').focus(); };
+$('q-prox').onclick = () => { D.q = (D.q + 1) % lerQuiz().length; salvar(); verQuiz(); $('q-mostrar').focus(); };
+$('q-pontos').onclick = e => { const b = e.target.closest('button'); if (!b) return; D.pontos[b.dataset.t] += 10; salvar(); $('q-pontos').innerHTML = ''; $('q-prox').focus(); avisar(`+10 para ${D.times[b.dataset.t]}`); };
+
+// ---------- placar e cronômetro
+function verPlacar() { $('times').innerHTML = D.times.map((t, i) => `<section><h2>${esc(t)}</h2><div class="grande">${D.pontos[i]}</div><div class="linha">${[10, 5, -5].map(v => `<button data-t="${i}" data-v="${v}">${v > 0 ? '+' : '−'}${Math.abs(v)}</button>`).join('')}</div></section>`).join(''); }
+$('times').onclick = e => { const { t, v } = e.target.dataset; if (!v) return; D.pontos[t] += +v; salvar(); verPlacar(); document.querySelector(`#times [data-t="${t}"][data-v="${v}"]`).focus(); };
+let fim = 0, tCr;
+$('c-botoes').innerHTML = [30, 60, 120].map(s => `<button data-s="${s}">${s < 60 ? s + ' s' : s / 60 + ' min'}</button>`).join('') + '<button data-s="0">Parar</button>';
+$('c-botoes').onclick = e => {
+  const s = e.target.dataset.s; if (s == null) return; clearInterval(tCr);
+  const ver = r => { $('crono').textContent = String(Math.floor(r / 60)).padStart(2, '0') + ':' + String(r % 60).padStart(2, '0'); };
+  if (!+s) return ver(0); fim = Date.now() + s * 1000; ver(+s);
+  tCr = setInterval(() => { const r = Math.max(0, Math.ceil((fim - Date.now()) / 1000)); ver(r); if (!r) { clearInterval(tCr); for (let i = 0; i < 6; i++) tom(i % 2 ? 700 : 950, i * .25, .22); falar('tempo'); } }, 200);
+};
+
+// ---------- QR code (texto de até 134 letras, correção L)
+function qr(txt, mask = 0) {
+  const by = [...new TextEncoder().encode(txt)], cap = [0, 19, 34, 55, 80, 108, 136], ecs = [0, 7, 10, 15, 20, 26, 18];
+  const v = cap.findIndex((c, i) => i && by.length + 2 <= c); if (v < 1) return null;
+  const N = 17 + 4 * v, bits = [], put = (x, n) => { while (n--) bits.push(x >> n & 1); };
+  put(4, 4); put(by.length, 8); by.forEach(b => put(b, 8)); put(0, 4);
+  const cw = []; for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  for (let p = 0xEC; cw.length < cap[v]; p ^= 0xFD) cw.push(p);
+  const mul = (a, b) => { let r = 0; for (; b; b >>= 1) { if (b & 1) r ^= a; a = a << 1 ^ (a > 127 ? 0x11D : 0); } return r; };
+  let gen = [1]; for (let i = 0, x = 1; i < ecs[v]; i++, x = mul(x, 2)) { const g = [...gen, 0]; gen.forEach((c, j) => g[j + 1] ^= mul(c, x)); gen = g; }
+  const resto = d => { const r = [...d, ...Array(ecs[v]).fill(0)]; d.forEach((_, i) => { const c = r[i]; gen.forEach((g, j) => r[i + j] ^= mul(g, c)); }); return r.slice(d.length); };
+  const nb = v === 6 ? 2 : 1, tam = cap[v] / nb, bl = Array.from({ length: nb }, (_, i) => cw.slice(i * tam, i * tam + tam)), ec = bl.map(resto), out = [];
+  for (let i = 0; i < tam; i++) bl.forEach(b => out.push(b[i])); for (let i = 0; i < ecs[v]; i++) ec.forEach(b => out.push(b[i]));
+  const M = Array.from({ length: N }, () => Array(N).fill(null)), set = (r, c, x) => { if (r >= 0 && c >= 0 && r < N && c < N) M[r][c] = +x; };
+  for (const [y, x] of [[3, 3], [3, N - 4], [N - 4, 3]]) for (let r = -4; r <= 4; r++) for (let c = -4; c <= 4; c++) { const d = Math.max(Math.abs(r), Math.abs(c)); set(y + r, x + c, d !== 2 && d !== 4); }
+  if (v > 1) for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) set(N - 7 + r, N - 7 + c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
+  for (let i = 8; i < N - 8; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  let f = (8 | mask) << 10; for (let i = 14; i > 9; i--) if (f >> i & 1) f ^= 0x537 << (i - 10); f = ((8 | mask) << 10 | f) ^ 0x5412;
+  for (let i = 0; i < 15; i++) { const b = f >> i & 1; set(i < 6 ? i : i < 8 ? i + 1 : N - 15 + i, 8, b); set(8, i < 8 ? N - 1 - i : i < 9 ? 7 : 14 - i, b); }
+  set(N - 8, 8, 1);
+  const inv = [(r, c) => (r + c) % 2, r => r % 2, (r, c) => c % 3, (r, c) => (r + c) % 3, (r, c) => ((r >> 1) + Math.floor(c / 3)) % 2, (r, c) => r * c % 2 + r * c % 3, (r, c) => (r * c % 2 + r * c % 3) % 2, (r, c) => (r * c % 3 + (r + c) % 2) % 2][mask];
+  let k = 0; for (let c = N - 1, up = true; c > 0; c -= 2, up = !up) { if (c === 6) c--; for (let i = 0; i < N; i++) { const r = up ? N - 1 - i : i; for (const x of [c, c - 1]) if (M[r][x] === null) { M[r][x] = ((out[k >> 3] ?? 0) >> (7 - (k & 7)) & 1) ^ (inv(r, x) ? 0 : 1); k++; } } }
+  return M;
+}
+const linkAtual = () => { let l = D.link.trim(); if (!l && /^https:/.test(location.href) && window.top === window) l = location.href.split('#')[0]; return l; };
+function verEntrada() {
+  const l = linkAtual(), m = l && qr(l + '#cartela');
+  $('link').textContent = l || 'Cole o link público em Ajustes para o QR code aparecer aqui.';
+  $('qr').innerHTML = m ? `<svg viewBox="-4 -4 ${m.length + 8} ${m.length + 8}" shape-rendering="crispEdges" role="img" aria-label="QR code do link"><rect x="-4" y="-4" width="100%" height="100%" fill="#fff"/><path d="${m.flatMap((r, y) => r.map((b, x) => b ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/></svg>` : '';
+}
+
+// ---------- ajustes
+const CKS = { voz: 'a-voz', grande: 'a-grande', sistema: 'a-sistema', digital: 'a-digital' };
+const CAMPOS = { total: 'a-total', titulo: 'a-titulo', link: 'a-link', tipo: 'a-tipo', premio: 'a-premio', seg: 'a-seg', max: 'a-max', gig: 'a-gig', nomes: 'a-nomes', prendas: 'a-prendas', quiz: 'a-quiz' };
+function verAjustes() { for (const k in CAMPOS) $(CAMPOS[k]).value = D[k]; $('a-t0').value = D.times[0]; $('a-t1').value = D.times[1]; for (const k in CKS) $(CKS[k]).checked = D[k]; }
+$('ajustes').oninput = () => { for (const k in CAMPOS) D[k] = $(CAMPOS[k]).value; D.times = [$('a-t0').value || 'Equipe 1', $('a-t1').value || 'Equipe 2']; for (const k in CKS) D[k] = $(CKS[k]).checked; D.bolas = D.bolas.filter(n => n <= total()); salvar(); titulos(); };
+$('ajustes').onsubmit = e => e.preventDefault();
+$('tela-cheia').onclick = async () => { try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch { if (!document.fullscreenElement) avisar('Este navegador não deixa. Vire o celular de lado.'); } };
+certeza($('zerar'), () => { pararAuto(); D = { ...structuredClone(PADRAO), papel: 'tv', aba: 'ajustes', total: D.total, voz: D.voz, grande: D.grande, sistema: D.sistema, digital: D.digital, titulo: D.titulo, link: D.link, nomes: D.nomes, prendas: D.prendas, quiz: D.quiz, times: D.times, cartelas: D.cartelas, marcas: D.marcas }; salvar(); verAjustes(); avisar('Bolas, sorteio e placar zerados. Listas mantidas.'); });
+
+// ---------- abas
+const ABAS = { bingo: ['Bingo', verBingo], entrada: ['Cartelas', verEntrada], sorteio: ['Sorteio', verSorteio], roleta: ['Roleta', verRoleta], quiz: ['Quiz', () => verQuiz()], placar: ['Placar', verPlacar], ajustes: ['Ajustes', verAjustes] };
+$('nav').innerHTML = Object.entries(ABAS).map(([k, [n]]) => `<button data-aba="${k}">${n}</button>`).join('');
+$('nav').onclick = e => { if (e.target.dataset.aba) aba(e.target.dataset.aba); };
+function aba(a) {
+  if (!ABAS[a]) a = 'bingo'; if (a !== 'bingo') { pararAuto(); conferindo = null; $('gigante').hidden = true; } D.aba = a; salvar();
+  for (const k in ABAS) { $('t-' + k).hidden = k !== a; document.querySelector(`[data-aba=${k}]`).setAttribute('aria-current', k === a); }
+  ABAS[a][1]();
+}
+
+// ---------- convidado
+const novoNum = () => 1000 + sorte(9000);
+function verConv() {
+  if (!D.cartelas.length) { D.cartelas = [novoNum()]; salvar(); }
+  $('cartelas').innerHTML = D.cartelas.map(num => `<p>Cartela número</p><div class="num">${num}</div><div class="cartela">${topo}${cartela(num).flat().map(n => n ? `<button data-c="${num}" data-n="${n}" aria-pressed="${!!D.marcas[num]?.includes(n)}" class="${D.marcas[num]?.includes(n) ? 'm' : ''}">${n}</button>` : '<div class="c livre">Livre</div>').join('')}</div>`).join('');
+  $('mais').disabled = D.cartelas.length >= 4;
+}
+$('cartelas').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; const m = D.marcas[b.dataset.c] ??= [], n = +b.dataset.n, i = m.indexOf(n); i < 0 ? m.push(n) : m.splice(i, 1); b.classList.toggle('m', i < 0); b.setAttribute('aria-pressed', i < 0); salvar(); };
+$('mais').onclick = () => { D.cartelas.push(novoNum()); salvar(); verConv(); };
+certeza($('limpar'), () => { D.marcas = {}; salvar(); verConv(); });
+const MIMICA = 'Filme: Titanic|Filme: O Rei Leão|Filme: Esqueceram de Mim|Animal: Girafa|Animal: Pinguim|Animal: Canguru|Animal: Caranguejo|Profissão: Dentista|Profissão: Bombeiro|Profissão: Cabeleireiro|Objeto: Guarda-chuva|Objeto: Liquidificador|Ação: Andar de bicicleta|Ação: Pescar|Ação: Trocar pneu|Ação: Fazer churrasco|Música: Asa Branca|Natal: Papai Noel|Natal: Rena|Festa: Estourar espumante'.split('|');
+let pal = sorte(MIMICA.length);
+const mostra = v => { $('palavra').textContent = v ? MIMICA[pal] : 'Segure aqui'; };
+$('palavra').onpointerdown = () => mostra(true);
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) $('palavra').addEventListener(ev, () => mostra(false));
+$('palavra').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') mostra(true); }; $('palavra').onkeyup = () => mostra(false);
+$('palavra').oncontextmenu = e => e.preventDefault();
+$('outra').onclick = () => { pal = (pal + 1 + sorte(MIMICA.length - 1)) % MIMICA.length; avisar('Palavra trocada.'); };
+
+// ---------- navegação
+function titulos() { $('c-titulo').textContent = D.titulo || 'Bingo na TV'; document.querySelector('[data-aba=entrada]').hidden = !D.digital; }
+let acordada;
+const manterAcesa = async () => { try { acordada = await navigator.wakeLock.request('screen'); } catch {} };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && D.papel) manterAcesa(); });
+function papel(p) { D.papel = p; salvar(); titulos(); if (p !== 'tv') pararAuto(); $('tv').hidden = p !== 'tv'; $('conv').hidden = p !== 'conv'; if (p === 'tv') aba(D.aba); if (p === 'conv') verConv(); if (p) manterAcesa(); }
+$('sair').onclick = () => papel('conv'); $('sair2').onclick = () => papel('tv');
+document.addEventListener('pointerdown', ligarSom); document.addEventListener('keydown', ligarSom);
+// setas do controle remoto da TV: pulam para o botão mais perto naquela direção
+document.addEventListener('keydown', e => {
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return;
+  const at = document.activeElement, t = at.tagName;
+  if ((t === 'TEXTAREA' && (d[0] || (d[1] < 0 ? at.selectionStart > 0 : at.selectionEnd < at.value.length))) || (t === 'SELECT' && d[1]) || (t === 'INPUT' && d[0] && at.value)) return;
+  const raiz = $('janela').hidden ? document.body : $('janela');
+  const els = [...raiz.querySelectorAll('button,input,select,textarea')].filter(x => x !== at && !x.disabled && x.getClientRects().length);
+  if (!els.length) return; e.preventDefault();
+  if (at === document.body || !raiz.contains(at)) return els[0].focus();
+  const c = x => { const r = x.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, [ax, ay] = c(at);
+  let melhor, nota = Infinity;
+  for (const x of els) { const [bx, by] = c(x), f = (bx - ax) * d[0] + (by - ay) * d[1], l = Math.abs((bx - ax) * d[1]) + Math.abs((by - ay) * d[0]); if (f > 4 && f + l * 2 < nota) { nota = f + l * 2; melhor = x; } }
+  melhor?.focus(); melhor?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+});
+window.BINGO = {};
+papel(location.hash === '#cartela' ? 'conv' : D.papel);
+$('credito').hidden = !Object.keys(VOZ).length;
+Object.assign(window.BINGO, { cartela, venceu, qr });
+}
+</script>
+</body>
+</html>
