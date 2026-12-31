@@ -47,7 +47,7 @@ O **placar dos times** fica no alto de todos os jogos, menos no bingo, e soma os
 - **🏆 Placar** com "Anunciar o campeão".
 - **🎟️ Se faltar pedra ou cartela:** Ajustes > "Tudo pelo sistema, com QR code". O app
   sorteia as bolas e a aba "Entrar" mostra o QR code. A cartela roda no celular de cada
-  um (precisa de internet e de um link público); a pessoa marca olhando a TV e o número
+  um (precisa de internet; o link já vem pronto, em `docs/`, pelo GitHub Pages); a pessoa marca olhando a TV e o número
   da cartela confere o bingo.
 
 Perguntas, músicas e prendas ficam em `src/conteudo/*.txt`. Em Ajustes dá para somar as da casa.

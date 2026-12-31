@@ -34,8 +34,8 @@ SE QUISER A MESMA IMAGEM NAS DUAS TELAS
 
 SE FALTAR CARTELA OU PEDRA
    Ajustes > "Tudo pelo sistema, com QR code". O app sorteia as bolas e a
-   aba "Entrar" mostra o QR code grande na TV. Precisa do link publico em
-   Ajustes, e os celulares precisam de internet.
+   aba "Entrar" mostra o QR code grande na TV. O link ja vem
+   pronto; so os celulares precisam de internet.
 
 DEPOIS DA FESTA
    Feche as janelas e apague a pasta. O jogo guarda tudo nela

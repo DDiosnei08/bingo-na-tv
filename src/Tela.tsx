@@ -64,7 +64,8 @@ function useNovidades(state: GameState) {
       clearTimeout(espera);
       clearTimeout(some);
     };
-  }, [signal]);
+    // Só o id: o mesmo estado chega duas vezes (canal e storage), e um objeto novo cancelaria a fala.
+  }, [signal?.id]);
 
   const { running, endsAt } = state.timer;
   useEffect(() => {
