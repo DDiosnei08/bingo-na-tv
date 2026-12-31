@@ -5,57 +5,46 @@ O sorteio continua sendo **na pedra física** — o app não sorteia nada:
 o anfitrião toca no celular o número que saiu e ele aparece gigante na TV,
 pra ninguém precisar gritar a pedra.
 
-Um estado compartilhado, dois papéis:
+Um estado compartilhado, três jeitos de usar. A página pergunta ao abrir:
 
-- **TV** (tela larga, navegador da TV): só exibe, com números bem grandes
-  pra quem está longe enxergar.
-- **Celular** (controle): o anfitrião comanda tudo. **A aba aberta no
-  celular decide a tela que aparece na TV.**
+- **Tudo nesta tela** (`?unica=1`): a tela da TV com os botões junto. É o modo
+  para **espelhar o celular** ou usar um **notebook com HDMI duplicando a tela**.
+- **Controle** (`?controle=1`): comanda o jogo sem aparecer na TV.
+- **TV** (`?tv=1`): só exibe, com números bem grandes.
 
-Dá pra forçar o papel na URL: `?tv=1` (exibição) ou `?controle=1` (celular).
-Sem parâmetro, o papel é escolhido pela largura da tela (≥ 900px = TV).
+Controle e TV já funcionam juntos em **duas janelas do mesmo computador**: no
+controle, toque em "Abrir tela da TV" e arraste a janela para a TV (HDMI no modo
+"estender"). Em aparelhos diferentes, falta um backend; veja a seção de sincronização.
 
-## Modos
+## Pronto para usar
 
-### 🎱 Bingo
-- Toca no celular o número que saiu na pedra; tocar de novo desmarca.
-- TV mostra a bola gigante com a letra **B-I-N-G-O** e o selo “SAIU AGORA”,
-  o painel completo (sorteados acesos na cor da letra, o último pulsando
-  em dourado), a lista **“na ordem que saiu”** e a contagem
-  sorteados/faltam.
-- Editável no celular: total de bolas (15–100, atalhos 60/75/90, preservando
-  os sorteados que ainda cabem), cartelas em jogo e prêmio da rodada
-  (aparecem na TV).
-- **Desfazer último** e **jogo novo** (com confirmação).
+`para-o-muse/bingo-tv.html` é o app inteiro em um arquivo, com a voz dentro. Abre
+com dois cliques, sem internet e sem instalar nada. `para-o-muse/MENSAGEM.txt` é o
+texto para mandar ao Muse junto com ele.
 
-### 🏆 Placar de equipes
-- Equipes com cor própria, botões +1/+5/+10/−1/−5.
-- TV mostra em ordem de quem está ganhando, com coroa 👑 no líder.
-- Zerar pontos mantém as equipes cadastradas.
+## Jogos
 
-### ⏱️ Cronômetro
-- Tempos prontos de 30s a 10min, pausar/continuar/zerar, ajuste ±10s/±1min.
-- **Sem delay no tempo total:** o celular manda a hora exata de terminar e
-  a TV conta sozinha localmente, sem depender da internet a cada segundo.
+- **🎱 Bingo** com pedras e cartelas físicas: toque no número que saiu e ele enche a
+  tela, com voz. Tem repetir, desfazer, nova rodada, prêmio e 15 a 100 bolas (acima de
+  75 não usa letras).
+- **✅ Conferir cartela:** toque nos números da cartela física. Verde já saiu, vermelho não.
+- **🎁 Sorteio** de nomes (lista em Ajustes) ou de números, sem repetir.
+- **🎡 Roleta** de prendas e **❓ Quiz** com pontos para as equipes.
+- **🏆 Placar** e **⏱️ Cronômetro**: a TV recebe a hora exata de terminar e conta sozinha.
+- **🎵 Adivinha a música:** o nome só aparece na TV depois de revelar.
+- **🏆 Ganhador** (opcional, em todos os jogos): nome gigante, confete e fanfarra.
+- **Se faltar pedra ou cartela** (Ajustes): o app sorteia as bolas e os convidados
+  jogam com cartela no celular, pelo QR code. O número da cartela confere o bingo.
 
-### 🎵 Adivinha a música
-- O anfitrião escolhe e toca a música no YouTube (fora do app) e guarda o
-  nome só no celular.
-- Na TV aparece só “Que música é essa?” com equalizador dançando — **o nome
-  nunca aparece na TV antes de revelar**.
-- Acertaram → **Revelar na TV**: o nome surge grandão com confete.
+Apagar qualquer coisa pede um segundo toque.
 
-### 🏆 Ganhador (opcional, em todos os modos)
-- Botão no celular pra anunciar quem ganhou: nome digitado ou equipe.
-- O nome aparece gigante na TV com confete, bandeirinhas e fanfarra
-  (se o som estiver ativado na TV), junto do prêmio/pontos/música.
-- Fica na tela até tocar **“Fechar na TV”** no celular.
-- **Nunca é obrigatório**: dá pra encerrar e começar outra rodada sem
-  preencher nome nenhum.
+## Voz
 
-Visual de festa de família (bandeirinhas, cores alegres, alto contraste),
-margens seguras pra overscan de TV, sem rolagem nem corte em 960×540,
-controle usável em tela de celular (~390px).
+As falas ficam em `src/voz/*.mp3` e o nome do arquivo é a chave usada no código
+(`1` a `100`, `B` `I` `N` `G` `O`, `comeco`, `bingo`...). Sem gravação, usa a voz do
+aparelho. O navegador só libera som depois do primeiro toque na tela.
+
+Feitas com Phonon (Gradium), voz Débora, licença CC BY-NC 4.0: uso não comercial, com crédito.
 
 ## Como rodar local
 
@@ -71,7 +60,8 @@ máquina, abra **duas abas**: uma com `?tv=1` e outra com `?controle=1`
 (ou redimensione a janela). A sincronização local funciona entre abas do
 mesmo navegador.
 
-Build de produção:
+Build de produção (sai um `index.html` único em `dist/`; copie para
+`para-o-muse/bingo-tv.html` quando mudar o código):
 
 ```bash
 npm run build   # gera a pasta dist/
@@ -128,10 +118,19 @@ Veja a seção anterior.
 
 ```
 src/
-  App.tsx          # telas da TV e do controle (4 modos + ganhador)
-  styles.css       # visual de festa, layout TV/celular
-  main.tsx         # entrada
+  App.tsx        # escolha do modo desta tela
+  Tela.tsx       # o que aparece na TV (e o modo "tudo nesta tela")
+  Barra.tsx      # botões de cada jogo
+  Controle.tsx   # controle separado
+  Ajustes.tsx    # rodada, equipes, listas e opções
+  Cartela.tsx    # cartela no celular do convidado
+  acoes.ts       # tudo o que muda o jogo
+  regras.ts      # sorteio, quiz e regra da cartela
+  qr.js          # QR code sem biblioteca
+  som.ts, voz/   # sons e falas gravadas
+  comum.tsx      # peças usadas nas telas
+  styles.css     # visual de festa
   state/
-    types.ts       # tipos do estado compartilhado
-    store.ts       # camada de sincronização (troque aqui pelo backend)
+    types.ts     # tipos do estado compartilhado
+    store.ts     # camada de sincronização (troque aqui pelo backend)
 ```

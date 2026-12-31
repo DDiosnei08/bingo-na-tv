@@ -30,23 +30,28 @@ export interface GameStateStore {
 const STORAGE_KEY = 'bingo-na-tv:game-state';
 const CHANNEL_NAME = 'bingo-na-tv';
 
+/** Mescla com o padrão para tolerar estados de versões antigas. */
+function normalize(parsed: Partial<GameState>): GameState {
+  return {
+    ...initialState,
+    ...parsed,
+    bingo: { ...initialState.bingo, ...parsed.bingo },
+    timer: { ...initialState.timer, ...parsed.timer },
+    guess: { ...initialState.guess, ...parsed.guess },
+    raffle: { ...initialState.raffle, ...parsed.raffle },
+    wheel: { ...initialState.wheel, ...parsed.wheel },
+    quiz: { ...initialState.quiz, ...parsed.quiz },
+    settings: { ...initialState.settings, ...parsed.settings },
+    teams: Array.isArray(parsed.teams) ? parsed.teams : [],
+  };
+}
+
 function loadInitial(): GameState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<GameState>;
-      // Mescla com o padrão para tolerar estados de versões antigas.
-      return {
-        ...initialState,
-        ...parsed,
-        bingo: { ...initialState.bingo, ...parsed.bingo },
-        timer: { ...initialState.timer, ...parsed.timer },
-        guess: { ...initialState.guess, ...parsed.guess },
-        teams: Array.isArray(parsed.teams) ? parsed.teams : [],
-      };
-    }
+    if (raw) return normalize(JSON.parse(raw) as Partial<GameState>);
   } catch {
-    // Estado corrompido: começa do zero.
+    // Estado corrompido ou armazenamento bloqueado: começa do zero.
   }
   return initialState;
 }
@@ -59,13 +64,13 @@ class LocalStore implements GameStateStore {
 
   constructor() {
     this.channel?.addEventListener('message', (ev: MessageEvent<GameState>) => {
-      this.state = ev.data;
+      this.state = normalize(ev.data);
       this.emit();
     });
     window.addEventListener('storage', (ev) => {
       if (ev.key === STORAGE_KEY && ev.newValue) {
         try {
-          this.state = JSON.parse(ev.newValue) as GameState;
+          this.state = normalize(JSON.parse(ev.newValue) as Partial<GameState>);
           this.emit();
         } catch {
           /* ignora */

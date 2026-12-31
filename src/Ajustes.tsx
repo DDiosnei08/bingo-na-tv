@@ -1,0 +1,283 @@
+import { useEffect, useState } from 'react';
+import { GameState, Settings, Team } from './state/types';
+import { Update, novoId, pontuar } from './acoes';
+import { Certeza, avisar } from './comum';
+
+type P = { state: GameState; update: Update };
+const TEAM_COLORS = ['#ff4757', '#2f7bff', '#12b886', '#f5a623', '#9b59d0', '#ff6b9d'];
+
+/** Número que só vale ao sair do campo, para não aplicar valores pela metade. */
+function CampoNumero({
+  valor,
+  min,
+  max,
+  aoMudar,
+}: {
+  valor: number;
+  min: number;
+  max: number;
+  aoMudar: (n: number) => void;
+}) {
+  const [texto, setTexto] = useState(String(valor));
+  useEffect(() => setTexto(String(valor)), [valor]);
+  const aplicar = () => {
+    const n = Math.round(Number(texto));
+    if (!texto.trim() || !Number.isFinite(n)) return setTexto(String(valor));
+    const ok = Math.max(min, Math.min(max, n));
+    setTexto(String(ok));
+    if (ok !== valor) aoMudar(ok);
+  };
+  return (
+    <input
+      type="number"
+      min={min}
+      max={max}
+      value={texto}
+      onChange={(e) => setTexto(e.target.value)}
+      onBlur={aplicar}
+      onKeyDown={(e) => e.key === 'Enter' && aplicar()}
+    />
+  );
+}
+
+export function Rodada({ state, update }: P) {
+  const { maxNumber, cardsInPlay, prize, drawn } = state.bingo;
+  const setMax = (max: number) => {
+    const perdidos = drawn.filter((d) => d > max);
+    if (perdidos.length)
+      return avisar(`Já saiu o ${perdidos[0]}. Comece uma nova rodada para diminuir as bolas.`);
+    update((s) => ({ ...s, bingo: { ...s.bingo, maxNumber: max, checking: null } }));
+  };
+  return (
+    <section className="card">
+      <h2>Rodada do bingo</h2>
+      <label>
+        Total de bolas (15–100)
+        <div className="row wrap">
+          <CampoNumero key={drawn.length + '-' + maxNumber} valor={maxNumber} min={15} max={100} aoMudar={setMax} />
+          {[60, 75, 90].map((v) => (
+            <button
+              key={v}
+              className={'btn chip' + (v === maxNumber ? ' ligado' : '')}
+              onClick={() => setMax(v)}
+            >
+              {v} bolas
+            </button>
+          ))}
+        </div>
+      </label>
+      <label>
+        Cartelas em jogo (0 = não mostrar)
+        <CampoNumero
+          valor={cardsInPlay}
+          min={0}
+          max={999}
+          aoMudar={(n) => update((s) => ({ ...s, bingo: { ...s.bingo, cardsInPlay: n } }))}
+        />
+      </label>
+      <label>
+        Prêmio da rodada
+        <input
+          value={prize}
+          maxLength={60}
+          placeholder="Ex.: cesta de chocolates"
+          onChange={(e) => update((s) => ({ ...s, bingo: { ...s.bingo, prize: e.target.value } }))}
+        />
+      </label>
+    </section>
+  );
+}
+
+export function Equipes({ state, update }: P) {
+  const [name, setName] = useState('');
+  const sorted = [...state.teams].sort((a, b) => b.points - a.points);
+  const addTeam = () => {
+    if (!name.trim()) return;
+    const team: Team = {
+      id: novoId(),
+      name: name.trim(),
+      color: TEAM_COLORS[state.teams.length % TEAM_COLORS.length],
+      points: 0,
+    };
+    update((s) => ({ ...s, teams: [...s.teams, team] }));
+    setName('');
+  };
+  return (
+    <section className="card">
+      <h2>Equipes</h2>
+      <form
+        className="row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          addTeam();
+        }}
+      >
+        <input
+          value={name}
+          maxLength={24}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Nome da equipe"
+        />
+        <button className="btn">Adicionar</button>
+      </form>
+      {sorted.map((t, i) => (
+        <div className="team-row" key={t.id} style={{ borderColor: t.color }}>
+          <span className="rank-dot" style={{ background: t.color }} />
+          <span className="team-name">
+            {i === 0 && t.points > 0 ? '👑 ' : `${i + 1}º `}
+            {t.name}
+          </span>
+          <strong>{t.points}</strong>
+          <div className="row wrap">
+            {[-5, -1, 1, 5, 10].map((d) => (
+              <button key={d} className="btn chip" onClick={() => pontuar(update, t.id, d)}>
+                {d > 0 ? `+${d}` : d}
+              </button>
+            ))}
+            <Certeza
+              className="btn chip"
+              onClick={() =>
+                update((s) => ({ ...s, teams: s.teams.filter((x) => x.id !== t.id) }))
+              }
+            >
+              Remover
+            </Certeza>
+          </div>
+        </div>
+      ))}
+      {state.teams.length > 0 && (
+        <Certeza
+          className="btn chip"
+          onClick={() =>
+            update((s) => ({ ...s, teams: s.teams.map((t) => ({ ...t, points: 0 })) }))
+          }
+        >
+          Zerar pontos (mantém as equipes)
+        </Certeza>
+      )}
+    </section>
+  );
+}
+
+export function Ajustes({
+  state,
+  update,
+  aoSair,
+  completo,
+}: P & { aoSair: () => void; completo?: boolean }) {
+  const { settings: c, raffle, wheel, quiz } = state;
+  const muda = (p: Partial<Settings>) =>
+    update((s) => ({ ...s, settings: { ...s.settings, ...p } }));
+  const chave = (k: 'voice' | 'big' | 'systemDraw' | 'digitalCards', texto: string) => (
+    <label className="chave">
+      <input type="checkbox" checked={c[k]} onChange={(e) => muda({ [k]: e.target.checked })} />
+      {texto}
+    </label>
+  );
+  return (
+    <>
+      <section className="card">
+        <h2>Esta tela</h2>
+        <div className="row wrap">
+          <button className="btn chip" onClick={telaCheia}>
+            ⛶ Tela cheia
+          </button>
+          <button className="btn chip" onClick={aoSair}>
+            Trocar o modo desta tela
+          </button>
+        </div>
+        {chave('voice', 'Voz nos números e anúncios')}
+        {chave('big', 'Mostrar a pedra em tela cheia quando sai')}
+        <label>
+          Segundos da pedra em tela cheia
+          <CampoNumero valor={c.bigSec} min={1} max={15} aoMudar={(n) => muda({ bigSec: n })} />
+        </label>
+      </section>
+      {completo && <Rodada state={state} update={update} />}
+      {completo && <Equipes state={state} update={update} />}
+      <section className="card">
+        <h2>Listas dos jogos</h2>
+        <label>
+          Nomes do sorteio, um por linha
+          <textarea
+            rows={5}
+            value={raffle.names}
+            onChange={(e) =>
+              update((s) => ({ ...s, raffle: { ...s.raffle, names: e.target.value } }))
+            }
+          />
+        </label>
+        <label>
+          Sem lista de nomes, sortear números de 1 até
+          <CampoNumero
+            valor={raffle.max}
+            min={2}
+            max={999}
+            aoMudar={(n) => update((s) => ({ ...s, raffle: { ...s.raffle, max: n } }))}
+          />
+        </label>
+        <label>
+          Prendas da roleta, uma por linha
+          <textarea
+            rows={5}
+            value={wheel.items}
+            onChange={(e) =>
+              update((s) => ({
+                ...s,
+                wheel: { ...s.wheel, items: e.target.value, index: null },
+              }))
+            }
+          />
+        </label>
+        <details>
+          <summary>Perguntas do quiz (mostra as respostas)</summary>
+          <p className="hint">Comece a linha com ? na pergunta, - na alternativa e * na certa.</p>
+          <textarea
+            rows={9}
+            aria-label="Perguntas do quiz"
+            value={quiz.text}
+            onChange={(e) => update((s) => ({ ...s, quiz: { ...s.quiz, text: e.target.value } }))}
+          />
+        </details>
+      </section>
+      <section className="card">
+        <h2>Se faltar pedra ou cartela</h2>
+        {chave('systemDraw', 'Sem pedras físicas: o app sorteia')}
+        {chave('digitalCards', 'Usar também cartelas no celular (só com 75 bolas)')}
+        {c.digitalCards && (
+          <>
+            <label>
+              Cartela do celular ganha com
+              <select
+                value={c.cardRule}
+                onChange={(e) => muda({ cardRule: e.target.value as Settings['cardRule'] })}
+              >
+                <option value="linha">Linha, coluna ou diagonal</option>
+                <option value="cheia">Cartela cheia</option>
+              </select>
+            </label>
+            <label>
+              Link público, para o QR code
+              <input
+                inputMode="url"
+                value={c.link}
+                placeholder="https://"
+                onChange={(e) => muda({ link: e.target.value })}
+              />
+            </label>
+          </>
+        )}
+      </section>
+      <p className="hint">Voz gerada com Phonon, da Gradium (licença CC BY-NC 4.0).</p>
+    </>
+  );
+}
+
+async function telaCheia() {
+  try {
+    await document.documentElement.requestFullscreen();
+    await (screen.orientation as unknown as { lock(o: string): Promise<void> }).lock('landscape');
+  } catch {
+    if (!document.fullscreenElement) avisar('Este navegador não deixa. Vire o celular de lado.');
+  }
+}
