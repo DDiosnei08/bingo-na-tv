@@ -19,6 +19,11 @@ export type Screen =
   | 'sorteio'
   | 'roleta'
   | 'quiz'
+  | 'preco'
+  | 'bomba'
+  | 'caixas'
+  | 'imagem'
+  | 'stop'
   | 'cartelas';
 
 export interface BingoState {
@@ -100,15 +105,72 @@ export interface WheelState {
   used: string[];
 }
 
+/** Show do Milhão: um time por vez, 10 perguntas cada vez mais difíceis. */
 export interface QuizState {
   /** Perguntas da casa: `? pergunta`, `- alternativa`, `* alternativa certa`. */
   custom: string;
-  /** Tema escolhido; vazio = todos. */
-  theme: string;
-  /** Id da pergunta na tela; vazio = abertura do quiz. */
+  team: string;
+  /** Pergunta de 1 a 10; 0 = abertura. */
+  level: number;
   current: string;
+  phase: 'pergunta' | 'certa' | 'errou' | 'parou' | 'milhao';
+  /** Resposta escolhida, à espera de confirmação. */
+  choice: number | null;
+  /** Alternativas tiradas pelas cartas. */
+  out: number[];
+  skips: number;
+  uni: boolean;
+  cards: boolean;
+  /** Fim da ajuda dos universitários (epoch ms). */
+  helpEnds: number | null;
+  /** Pontos que o time levou no fim. */
+  won: number;
+  used: string[];
+}
+
+export interface PriceState {
+  /** Produtos da casa: `nome | preço`. */
+  custom: string;
+  current: string;
+  /** Palpite de cada time, pelo id. */
+  guesses: Record<string, number>;
   revealed: boolean;
-  /** Ids das que já saíram, para não repetir. */
+  used: string[];
+}
+
+export interface BombState {
+  theme: string;
+  /** Hora da explosão. A TV nunca mostra. */
+  endsAt: number | null;
+  id: string;
+  used: string[];
+}
+
+export interface BoxesState {
+  /** Conteúdos da casa, um por linha; vazio = os prontos. */
+  custom: string;
+  items: string[];
+  open: number[];
+  /** Muda a cada caixa aberta, para o suspense. */
+  id: string;
+}
+
+export interface StopState {
+  letter: string;
+  /** Hora de largar a caneta (epoch ms); já conta o sorteio da letra. */
+  endsAt: number | null;
+  total: number;
+  id: string;
+  used: string[];
+}
+
+export type Espera = 'podio' | 'contagem' | 'fotos' | 'suspense';
+
+export interface ImageState {
+  /** Só id e nome: a foto fica em `fotos.ts`, neste navegador. */
+  photos: { id: string; nome: string; voz?: string }[];
+  current: string;
+  step: number;
   used: string[];
 }
 
@@ -124,6 +186,8 @@ export interface Settings {
   cardRule: 'linha' | 'cheia';
   /** Link público usado no QR das cartelas. */
   link: string;
+  /** Dia e hora da contagem regressiva; vazio = próxima meia-noite. */
+  countdown: string;
 }
 
 /**
@@ -150,9 +214,23 @@ export interface GameState {
   raffle: RaffleState;
   wheel: WheelState;
   quiz: QuizState;
+  preco: PriceState;
+  bomba: BombState;
+  caixas: BoxesState;
+  imagem: ImageState;
+  stop: StopState;
+  /** Tela que cobre a TV entre os jogos. */
+  espera: Espera | null;
   settings: Settings;
   signal: Signal | null;
+  /** Efeito sonoro pedido no controle. Não corta a fala. */
+  fx: { id: string; name: string } | null;
 }
+
+/** Só os nomes: o preço é de quem comprou. */
+const PRODUTOS = ['Panetone', 'Caixa de bombom', 'Refrigerante de 2 litros', 'Quilo da picanha', 'Saco de carvão', 'Arroz de 5 quilos', 'Dúzia de ovos', 'Garrafa de champanhe']
+  .map((p) => p + ' | ')
+  .join('\n');
 
 export const initialState: GameState = {
   screen: 'bingo',
@@ -166,7 +244,27 @@ export const initialState: GameState = {
   winner: null,
   raffle: { names: '', max: 70, drawn: [], spinId: '' },
   wheel: { custom: '', slot: null, task: '', angle: 0, spinId: '', used: [] },
-  quiz: { custom: '', theme: '', current: '', revealed: false, used: [] },
+  quiz: {
+    custom: '',
+    team: '',
+    level: 0,
+    current: '',
+    phase: 'pergunta',
+    choice: null,
+    out: [],
+    skips: 3,
+    uni: true,
+    cards: true,
+    helpEnds: null,
+    won: 0,
+    used: [],
+  },
+  preco: { custom: PRODUTOS, current: '', guesses: {}, revealed: false, used: [] },
+  bomba: { theme: '', endsAt: null, id: '', used: [] },
+  caixas: { custom: '', items: [], open: [], id: '' },
+  imagem: { photos: [], current: '', step: 0, used: [] },
+  stop: { letter: '', endsAt: null, total: 30, id: '', used: [] },
+  espera: null,
   settings: {
     voice: true,
     big: true,
@@ -175,8 +273,10 @@ export const initialState: GameState = {
     digitalCards: false,
     cardRule: 'linha',
     link: '',
+    countdown: '',
   },
   signal: null,
+  fx: null,
 };
 
 const LETTERS = ['B', 'I', 'N', 'G', 'O'];

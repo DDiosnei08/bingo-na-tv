@@ -1,20 +1,17 @@
 /** Tudo o que muda o jogo. O controle e o modo "tudo nesta tela" usam as mesmas ações. */
-import { GameState, Screen, Signal, boardRows, letterFor } from './state/types';
+import { Espera, GameState, Screen, Signal, boardRows, letterFor } from './state/types';
 import { linhas, sorte } from './regras';
 import {
   MUSICAS,
   chave,
   fala,
-  falaPergunta,
-  falaResposta,
   fatias,
-  perguntas,
 } from './conteudo';
 
 export type Update = (updater: (prev: GameState) => GameState) => void;
 
 export const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const sinal = (say: string[], ball?: number, party?: boolean): Signal => ({
+export const sinal = (say: string[], ball?: number, party?: boolean): Signal => ({
   id: novoId(),
   say,
   ball,
@@ -28,16 +25,28 @@ export const falarNaTv = (update: Update, chave: string) =>
 export const irPara = (update: Update, screen: Screen) =>
   update((s) =>
     s.screen === screen
-      ? s
+      ? { ...s, espera: null }
       : {
           ...s,
+          espera: null,
           screen,
           signal: sinal(
-            screen === 'quiz' && !s.quiz.current ? ['quiz'] : screen === 'cartelas' ? ['entrar'] : [],
+            screen === 'cartelas' ? ['entrar'] : [],
           ),
           bingo: { ...s.bingo, checking: null, checkingCard: null },
         },
   );
+
+export const efeito = (update: Update, name: string) =>
+  update((s) => ({ ...s, fx: { id: novoId(), name } }));
+
+/** Cobre a TV com uma tela de espera; `null` volta ao jogo, e o suspense termina em festa. */
+export const cobrir = (update: Update, espera: Espera | null) =>
+  update((s) => ({
+    ...s,
+    espera,
+    fx: s.espera === 'suspense' && !espera ? { id: novoId(), name: 'vitoria' } : s.fx,
+  }));
 
 /* ---------- bingo ---------- */
 export const marcar = (update: Update, n: number) =>
@@ -273,46 +282,8 @@ export const girarRoleta = (update: Update) =>
     return { ...s, wheel: { ...s.wheel, slot, task, angle, used, spinId: novoId() } };
   });
 
-/* ---------- quiz ---------- */
-export const escolherTema = (update: Update, theme: string) =>
-  update((s) => ({ ...s, quiz: { ...s.quiz, theme } }));
-
-export const proximaPergunta = (update: Update) =>
-  update((s) => {
-    const todas = perguntas(s.quiz.custom);
-    const doTema = todas.filter((p) => !s.quiz.theme || p.tema === s.quiz.theme);
-    const lista = doTema.length ? doTema : todas;
-    const ids = new Set(lista.map((p) => p.id));
-    const outras = s.quiz.used.filter((u) => !ids.has(u));
-    const [p, usadas] = semRepetir(lista, s.quiz.used.filter((u) => ids.has(u)), (x) => x.id);
-    return {
-      ...s,
-      quiz: { ...s.quiz, current: p.id, revealed: false, used: [...outras, ...usadas] },
-      signal: sinal([falaPergunta(p)]),
-    };
-  });
-export const perguntaAtual = (s: GameState) =>
-  perguntas(s.quiz.custom).find((p) => p.id === s.quiz.current);
-export const lerPergunta = (update: Update) =>
-  update((s) => {
-    const p = perguntaAtual(s);
-    return p ? { ...s, signal: sinal([falaPergunta(p)]) } : s;
-  });
-export const revelarQuiz = (update: Update) =>
-  update((s) => {
-    const p = perguntaAtual(s);
-    if (!p) return s;
-    return {
-      ...s,
-      quiz: { ...s.quiz, revealed: true },
-      signal: sinal([falaResposta(p)], undefined, true),
-    };
-  });
-export const sairDaPergunta = (update: Update) =>
-  update((s) => ({ ...s, quiz: { ...s.quiz, current: '', revealed: false }, signal: sinal([]) }));
-
 /** Sorteia um que ainda não saiu; quando todos já saíram, recomeça. */
-function semRepetir<T>(lista: T[], usados: string[], id: (x: T) => string): [T, string[]] {
+export function semRepetir<T>(lista: T[], usados: string[], id: (x: T) => string): [T, string[]] {
   const ultimo = usados[usados.length - 1];
   let livres = lista.filter((x) => !usados.includes(id(x)));
   const recomeca = !livres.length;

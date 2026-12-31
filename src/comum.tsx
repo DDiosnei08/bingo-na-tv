@@ -1,15 +1,20 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { GameState, Screen, colorFor } from './state/types';
-import { Update, desmarcar, lerDaCartela, marcar } from './acoes';
+import { Update, desmarcar, lerDaCartela, marcar, pontuar } from './acoes';
 
 export const ABAS: { id: Screen; label: string }[] = [
   { id: 'bingo', label: '🎱 Bingo' },
   { id: 'sorteio', label: '🎁 Sorteio' },
   { id: 'roleta', label: '🎡 Roleta' },
-  { id: 'quiz', label: '❓ Quiz' },
-  { id: 'placar', label: '🏆 Placar' },
-  { id: 'tempo', label: '⏱️ Tempo' },
+  { id: 'quiz', label: '💰 Milhão' },
   { id: 'musica', label: '🎵 Música' },
+  { id: 'preco', label: '🏷️ Preço' },
+  { id: 'bomba', label: '💣 Bomba' },
+  { id: 'caixas', label: '📦 Caixas' },
+  { id: 'imagem', label: '🖼️ Imagem' },
+  { id: 'stop', label: '✏️ Stop' },
+  { id: 'tempo', label: '⏱️ Tempo' },
+  { id: 'placar', label: '🏆 Placar' },
   { id: 'cartelas', label: '🎟️ Entrar' },
 ];
 export const abasDe = (s: GameState) =>
@@ -50,18 +55,24 @@ export function Confetti() {
 }
 
 /** Placar geral, no alto dos jogos que valem ponto. */
-export function Times({ state }: { state: GameState }) {
-  const max = Math.max(0, ...state.teams.map((t) => t.points));
+export function Times({ state, update }: { state: GameState; update?: Update }) {
   if (!state.teams.length) return null;
   return (
     <div className="times" aria-label="Placar geral">
       {state.teams.map((t) => (
         <div key={t.id} style={{ background: t.color }}>
-          <span>
-            {max > 0 && t.points === max && '👑 '}
-            {t.name}
-          </span>
+          {update && (
+            <button aria-label={`Tirar 5 de ${t.name}`} onClick={() => pontuar(update, t.id, -5)}>
+              −
+            </button>
+          )}
+          <span>{t.name}</span>
           <b key={t.points}>{t.points}</b>
+          {update && (
+            <button aria-label={`Dar 5 para ${t.name}`} onClick={() => pontuar(update, t.id, 5)}>
+              +
+            </button>
+          )}
         </div>
       ))}
     </div>
@@ -195,6 +206,17 @@ export function useTimerRemaining(state: GameState): number {
   if (timer.running && timer.endsAt)
     return Math.max(0, Math.min(timer.endsAt - now, timer.endsAt - Date.now()) / 1000);
   return timer.remainingSec;
+}
+
+/** A bomba explode sozinha em cada tela, na hora marcada. */
+export function useBomba(endsAt: number | null): 'apagada' | 'acesa' | 'explodiu' {
+  const [, refaz] = useState(0);
+  useEffect(() => {
+    if (!endsAt || endsAt <= Date.now()) return;
+    const t = setTimeout(() => refaz((n) => n + 1), endsAt - Date.now() + 20);
+    return () => clearTimeout(t);
+  }, [endsAt]);
+  return !endsAt ? 'apagada' : endsAt > Date.now() ? 'acesa' : 'explodiu';
 }
 
 export function formatTime(sec: number): string {

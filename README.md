@@ -34,23 +34,34 @@ escolha "Espelhar esta tela". `para-o-muse/MENSAGEM.txt` é o texto para o Muse.
 
 ## Jogos
 
-O **placar dos times** fica no alto de todos os jogos, menos no bingo, e soma os pontos de todos.
+O **placar dos times** fica no alto, à direita, em todos os jogos menos no bingo.
 
 - **🎱 Bingo** com pedras e cartelas físicas: toque no número que saiu e ele enche a
   tela, com voz. Tem conferência de cartela, repetir, desfazer e 15 a 100 bolas.
 - **🎁 Sorteio** de nomes (lista em Ajustes) ou de números, sem repetir.
-- **🎡 Roleta** com 8 tipos de prenda e 36 prendas prontas, lidas em voz alta. Cumpriu: 10 pontos.
-- **❓ Quiz** com 60 perguntas dubladas, em 8 temas. Acertou: 10 pontos.
-- **🎵 Que música é essa?** 20 músicas com 3 dicas faladas: acertar na 1ª vale 30, na 2ª 20,
-  na 3ª 10. Também dá para tocar uma música por fora e guardar o nome.
-- **⏱️ Tempo** para provas, com 10 pontos para quem ganhar.
-- **🏆 Placar** com "Anunciar o campeão".
-- **🎟️ Se faltar pedra ou cartela:** Ajustes > "Tudo pelo sistema, com QR code". O app
-  sorteia as bolas e a aba "Entrar" mostra o QR code. A cartela roda no celular de cada
-  um (precisa de internet; o link já vem pronto, em `docs/`, pelo GitHub Pages); a pessoa marca olhando a TV e o número
-  da cartela confere o bingo.
+- **🎡 Roleta** com 8 tipos de prenda e 36 prendas prontas.
+- **💰 Show do Milhão:** um time por vez, 10 perguntas cada vez mais difíceis, valendo até
+  100 pontos. Tem 3 pulos, universitários (30 s) e cartas. Parou, leva o garantido; errou, a
+  metade. São 74 perguntas dubladas.
+- **🎵 Que música é essa?** 20 músicas com 3 dicas faladas (30, 20 ou 10 pontos).
+- **🏷️ Preço Certo:** cada time dá um palpite e o mais perto ganha 10. Vem com 15 valores
+  prontos; os produtos entram quando você põe o preço em Ajustes.
+- **💣 Bomba Relógio:** sai um tema, e ela explode entre 15 e 45 segundos.
+- **📦 Caixas Misteriosas:** 5 caixas; o conteúdo aparece só no controle e é editável.
+- **🖼️ Imagem Oculta:** 18 figuras prontas ou as suas fotos, de muito borrada a nítida.
+- **✏️ Stop:** sorteia a letra, conta 30 s ou 1 min e buzina.
+- **⏱️ Tempo** para provas e **🏆 Placar** com "Anunciar o campeão".
+- **🎟️ Se faltar pedra ou cartela:** Ajustes > "Tudo pelo sistema, com QR code". A cartela
+  roda no celular de cada um (precisa de internet; o link já vem pronto, em `docs/`, pelo
+  GitHub Pages). A pessoa marca olhando a TV e o número da cartela confere o bingo.
 
-Perguntas, músicas e prendas ficam em `src/conteudo/*.txt`. Em Ajustes dá para somar as da casa.
+No controle há também **efeitos sonoros** (teclas 1 a 9 e 0) e **telas de espera**:
+suspense, pódio, contagem regressiva e carrossel de fotos.
+
+As **fotos ficam só no navegador** em que foram escolhidas. Nunca ponha fotos da família
+neste repositório: ele é público.
+
+Perguntas, músicas, prendas, temas e caixas ficam em `src/conteudo/*.txt`. Em Ajustes dá para somar os da casa.
 
 ## Voz
 
@@ -140,6 +151,11 @@ src/
   Cartela.tsx    # cartela no celular do convidado
   conteudo/      # perguntas, músicas e prendas
   acoes.ts       # tudo o que muda o jogo
+  jogos.ts       # regras do Milhão, Preço, Bomba, Caixas, Imagem e Stop
+  JogosTv.tsx, JogosBarra.tsx  # telas e botões desses jogos
+  Espera.tsx     # telas de espera e suspense
+  efeitos.ts     # efeitos sonoros gerados na hora
+  fotos.ts       # fotos guardadas no navegador
   regras.ts      # sorteio, quiz e regra da cartela
   qr.js          # QR code sem biblioteca
   som.ts, voz/   # sons e falas gravadas

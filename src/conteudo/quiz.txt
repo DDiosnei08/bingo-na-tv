@@ -1,304 +1,365 @@
 # 🎄 Natal e Ano Novo
-? Quantas renas puxam o trenó do Papai Noel, contando com o Rodolfo?
+?2 Quantas renas puxam o trenó do Papai Noel, contando com o Rodolfo?
 - 8
 * 9
 - 10
 - 12
-? Qual é o nome da rena do nariz vermelho?
+?1 Qual é o nome da rena do nariz vermelho?
 - Cometa
 - Trovão
 * Rodolfo
 - Relâmpago
-? Segundo a Bíblia, em que cidade Jesus nasceu?
+?1 Segundo a Bíblia, em que cidade Jesus nasceu?
 - Nazaré
 - Jerusalém
 * Belém
 - Jericó
-? Qual destes não foi presente dos reis magos?
+?1 Qual destes não foi presente dos reis magos?
 - Ouro
 - Incenso
 - Mirra
 * Prata
-? Na tradição da Espanha, quantas uvas se come na virada do ano?
+?2 Na tradição da Espanha, quantas uvas se come na virada do ano?
 - 3
 - 7
 * 12
 - 24
-? Na virada do ano, qual cor de roupa é para chamar dinheiro?
+?1 Na virada do ano, qual cor de roupa é para chamar dinheiro?
 - Branco
 * Amarelo
 - Vermelho
 - Azul
-? Quantas ondinhas a tradição manda pular na virada?
+?1 Quantas ondinhas a tradição manda pular na virada?
 - 3
 - 5
 * 7
 - 12
-? Em que dia se comemora o Dia de Reis?
+?2 Em que dia se comemora o Dia de Reis?
 - 25 de dezembro
 - 1 de janeiro
 * 6 de janeiro
 - 20 de janeiro
-? A Missa do Galo acontece em qual noite?
+?1 A Missa do Galo acontece em qual noite?
 * Véspera de Natal
 - Véspera de Ano Novo
 - Sexta-feira Santa
 - Dia de Reis
 # 🇧🇷 Brasil
-? Qual é o maior estado do Brasil em tamanho?
+?1 Qual é o maior estado do Brasil em tamanho?
 - Pará
 * Amazonas
 - Mato Grosso
 - Bahia
-? Quantos estados o Brasil tem, sem contar o Distrito Federal?
+?2 Quantos estados o Brasil tem, sem contar o Distrito Federal?
 - 24
 - 25
 * 26
 - 27
-? Em que ano Brasília foi inaugurada?
+?3 Em que ano Brasília foi inaugurada?
 - 1950
 - 1955
 * 1960
 - 1964
-? Qual é a capital de Santa Catarina?
+?2 Qual é a capital de Santa Catarina?
 - Blumenau
 - Joinville
 * Florianópolis
 - Chapecó
-? Em qual cidade fica o Pelourinho?
+?2 Em qual cidade fica o Pelourinho?
 - Recife
 * Salvador
 - Olinda
 - Fortaleza
-? Quem proclamou a República no Brasil?
+?2 Quem proclamou a República no Brasil?
 - Dom Pedro II
 * Marechal Deodoro
 - Tiradentes
 - Getúlio Vargas
-? Qual animal aparece na nota de 50 reais?
+?3 Qual animal aparece na nota de 50 reais?
 - Arara
 - Garoupa
 * Onça-pintada
 - Mico-leão-dourado
-? As Cataratas do Iguaçu ficam na divisa do Brasil com qual país?
+?2 As Cataratas do Iguaçu ficam na divisa do Brasil com qual país?
 - Paraguai
 * Argentina
 - Uruguai
 - Bolívia
-? Quem voou com o 14-Bis?
+?1 Quem voou com o 14-Bis?
 * Santos Dumont
 - Irmãos Wright
 - Barão de Mauá
 - Marechal Rondon
 # 🍕 Comida
-? Qual é o ingrediente principal do guacamole?
+?2 Qual é o ingrediente principal do guacamole?
 * Abacate
 - Tomate
 - Pepino
 - Ervilha
-? O tofu é feito de quê?
+?2 O tofu é feito de quê?
 - Leite de vaca
 * Soja
 - Arroz
 - Milho
-? A tapioca é feita de quê?
+?1 A tapioca é feita de quê?
 - Milho
 - Trigo
 * Mandioca
 - Batata
-? O acarajé é frito em quê?
+?2 O acarajé é frito em quê?
 - Banha de porco
 - Óleo de girassol
 * Azeite de dendê
 - Manteiga
-? A rapadura é feita de quê?
+?2 A rapadura é feita de quê?
 * Cana-de-açúcar
 - Beterraba
 - Mel
 - Coco
-? O que faz a massa do pão crescer?
+?1 O que faz a massa do pão crescer?
 - Sal
 * Fermento
 - Óleo
 - Água gelada
-? O pão de queijo é símbolo de qual estado?
+?1 O pão de queijo é símbolo de qual estado?
 - Goiás
 - São Paulo
 - Bahia
 * Minas Gerais
-? Qual fruta seca vira uva-passa?
+?1 Qual fruta seca vira uva-passa?
 - Ameixa
 * Uva
 - Figo
 - Tâmara
 # 🐾 Animais
-? Qual é o maior animal do mundo?
+?1 Qual é o maior animal do mundo?
 - Elefante
 * Baleia-azul
 - Girafa
 - Tubarão-baleia
-? Quantos corações tem um polvo?
+?3 Quantos corações tem um polvo?
 - 1
 - 2
 * 3
 - 8
-? Qual é o animal terrestre mais rápido?
+?2 Qual é o animal terrestre mais rápido?
 - Leão
 - Cavalo
 * Guepardo
 - Avestruz
-? Quantas patas tem uma aranha?
+?2 Quantas patas tem uma aranha?
 - 6
 * 8
 - 10
 - 12
-? Qual destes mamíferos bota ovo?
+?2 Qual destes mamíferos bota ovo?
 - Morcego
 * Ornitorrinco
 - Canguru
 - Golfinho
-? Qual é o único mamífero que voa de verdade?
+?3 Qual é o único mamífero que voa de verdade?
 * Morcego
 - Preguiça
 - Canguru
 - Lontra
-? Quanto tempo dura, mais ou menos, a gravidez de uma elefanta?
+?3 Quanto tempo dura, mais ou menos, a gravidez de uma elefanta?
 - 9 meses
 - 12 meses
 * 22 meses
 - 36 meses
 # 🎬 Filmes e TV
-? Em O Rei Leão, como se chama o pai do Simba?
+?2 Em O Rei Leão, como se chama o pai do Simba?
 - Scar
 * Mufasa
 - Timão
 - Rafiki
-? Qual é o nome do menino de Esqueceram de Mim?
+?2 Qual é o nome do menino de Esqueceram de Mim?
 * Kevin
 - Peter
 - Harry
 - Buzz
-? O que a Cinderela perde na saída do baile?
+?1 O que a Cinderela perde na saída do baile?
 - A coroa
 - O colar
 * O sapatinho
 - A luva
-? Quem mora em um abacaxi no fundo do mar?
+?1 Quem mora em um abacaxi no fundo do mar?
 - Nemo
 - Ariel
 - Patrick
 * Bob Esponja
-? Onde o Chaves vive se escondendo na vila?
+?1 Onde o Chaves vive se escondendo na vila?
 - No poço
 * No barril
 - Na caixa d'água
 - No telhado
-? Qual é o nome do cachorro do Cebolinha?
+?3 Qual é o nome do cachorro do Cebolinha?
 - Bidu
 * Floquinho
 - Rex
 - Totó
-? Qual é o nome do coelho da Mônica?
+?2 Qual é o nome do coelho da Mônica?
 * Sansão
 - Pernalonga
 - Tambor
 - Hércules
-? Que tipo de peixe é o Nemo?
+?2 Que tipo de peixe é o Nemo?
 - Baiacu
 - Peixe-espada
 * Peixe-palhaço
 - Sardinha
 # ⚽ Esporte
-? Em que ano o Brasil ganhou o penta?
+?2 Em que ano o Brasil ganhou o penta?
 - 1994
 - 1998
 * 2002
 - 2006
-? Em que ano o Brasil ganhou a primeira Copa do Mundo?
+?3 Em que ano o Brasil ganhou a primeira Copa do Mundo?
 - 1950
 * 1958
 - 1962
 - 1970
-? No vôlei de quadra, quantos jogadores de cada time ficam em quadra?
+?2 No vôlei de quadra, quantos jogadores de cada time ficam em quadra?
 - 5
 * 6
 - 7
 - 11
-? No basquete, quantos pontos vale a cesta de longe?
+?1 No basquete, quantos pontos vale a cesta de longe?
 - 1
 - 2
 * 3
 - 4
-? Qual era o esporte de Ayrton Senna?
+?1 Qual era o esporte de Ayrton Senna?
 - Futebol
 - Tênis
 * Automobilismo
 - Boxe
-? Qual era o nome completo do Pelé?
+?3 Qual era o nome completo do Pelé?
 * Edson Arantes do Nascimento
 - Arthur Antunes Coimbra
 - Manuel Francisco dos Santos
 - Romário de Souza Faria
-? De quantos em quantos anos acontece a Olimpíada de verão?
+?1 De quantos em quantos anos acontece a Olimpíada de verão?
 - 2
 - 3
 * 4
 - 5
 # 🤔 Verdade ou mentira
-? A baleia é um peixe.
+?1 A baleia é um peixe.
 - Verdade
 * Mentira
-? O Sol é uma estrela.
+?1 O Sol é uma estrela.
 * Verdade
 - Mentira
-? Da Lua, dá para ver a Muralha da China a olho nu.
+?3 Da Lua, dá para ver a Muralha da China a olho nu.
 - Verdade
 * Mentira
-? Para a ciência, o tomate é uma fruta.
+?2 Para a ciência, o tomate é uma fruta.
 * Verdade
 - Mentira
-? Um raio nunca cai duas vezes no mesmo lugar.
+?2 Um raio nunca cai duas vezes no mesmo lugar.
 - Verdade
 * Mentira
-? A gente só usa dez por cento do cérebro.
+?3 A gente só usa dez por cento do cérebro.
 - Verdade
 * Mentira
-? O mel bem guardado pode durar anos sem estragar.
+?3 O mel bem guardado pode durar anos sem estragar.
 * Verdade
 - Mentira
 # 🤡 Charadas e pegadinhas
-? O que é, o que é: quanto mais se tira, maior fica?
+?2 O que é, o que é: quanto mais se tira, maior fica?
 - A dívida
 * O buraco
 - A saudade
 - O cabelo
-? O que é, o que é: cai em pé e corre deitado?
+?2 O que é, o que é: cai em pé e corre deitado?
 - O gato
 - O dorminhoco
 * A chuva
 - A sombra
-? O que é, o que é: tem coroa, mas não é rei?
+?1 O que é, o que é: tem coroa, mas não é rei?
 * O abacaxi
 - O galo
 - O relógio
 - O leão
-? O que é, o que é: tem pescoço, mas não tem cabeça?
+?2 O que é, o que é: tem pescoço, mas não tem cabeça?
 - A girafa
 * A garrafa
 - O travesseiro
 - O sapato
-? O que é, o que é: enche uma casa, mas não enche uma mão?
+?3 O que é, o que é: enche uma casa, mas não enche uma mão?
 - A visita
 - O ar
 * O botão
 - A mobília
-? Quantos meses do ano têm 28 dias?
+?3 Quantos meses do ano têm 28 dias?
 - Só fevereiro
 - Nenhum
 - 2
 * Todos
-? O que pesa mais: um quilo de ferro ou um quilo de algodão?
+?2 O que pesa mais: um quilo de ferro ou um quilo de algodão?
 - O ferro
 - O algodão
 * Pesam igual
 - Depende do vento
+# 🌍 Mundo
+?3 Qual é o menor país do mundo?
+- Mônaco
+* Vaticano
+- Malta
+- San Marino
+?2 Qual planeta fica mais perto do Sol?
+* Mercúrio
+- Vênus
+- Marte
+- Terra
+?3 Qual metal é líquido na temperatura ambiente?
+- Chumbo
+* Mercúrio
+- Prata
+- Estanho
+?3 Em que ano o homem pisou na Lua pela primeira vez?
+- 1959
+- 1965
+* 1969
+- 1975
+?3 Quem escreveu Dom Casmurro?
+- José de Alencar
+* Machado de Assis
+- Jorge Amado
+- Monteiro Lobato
+?3 Qual é o osso mais longo do corpo humano?
+- Tíbia
+- Úmero
+* Fêmur
+- Costela
+?2 Quem pintou a Mona Lisa?
+- Michelangelo
+* Leonardo da Vinci
+- Picasso
+- Van Gogh
+?3 Qual é a capital da Austrália?
+- Sydney
+- Melbourne
+* Camberra
+- Perth
+?3 Quantos dentes tem um adulto, contando os sisos?
+- 28
+- 30
+* 32
+- 36
+?2 Qual é o maior oceano do mundo?
+- Atlântico
+* Pacífico
+- Índico
+- Ártico
+?3 Em que ano o real virou a moeda do Brasil?
+- 1990
+- 1992
+* 1994
+- 1998
+?3 Qual país deu a Estátua da Liberdade aos Estados Unidos?
+- Inglaterra
+* França
+- Espanha
+- Itália

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { GameState, Settings, Team } from './state/types';
 import { Update, novoId, pontuar, usarSistema } from './acoes';
 import { linkCartela } from './link';
+import { apagarFoto, guardarFoto, lerFoto } from './fotos';
 import { Certeza, avisar } from './comum';
 
 type P = { state: GameState; update: Update };
@@ -184,7 +185,7 @@ export function Ajustes({
   aoSair,
   completo,
 }: P & { aoSair: () => void; completo?: boolean }) {
-  const { settings: c, raffle, wheel, quiz } = state;
+  const { settings: c, raffle, wheel, quiz, preco, caixas } = state;
   const muda = (p: Partial<Settings>) =>
     update((s) => ({ ...s, settings: { ...s.settings, ...p } }));
   const chave = (k: 'voice' | 'big' | 'systemDraw' | 'digitalCards', texto: string) => (
@@ -250,7 +251,7 @@ export function Ajustes({
           />
         </label>
         <details>
-          <summary>Perguntas da casa para o quiz (mostra as respostas)</summary>
+          <summary>Perguntas da casa para o Show do Milhão (mostra as respostas)</summary>
           <p className="hint">
             Somam com as prontas. Comece a linha com ? na pergunta, - na alternativa e * na certa. A
             voz do aparelho lê as suas.
@@ -261,10 +262,47 @@ export function Ajustes({
             value={quiz.custom}
             placeholder={'? Quem chegou primeiro na chácara?\n- Tio\n* Avó\n- Primo'}
             onChange={(e) =>
-              update((s) => ({ ...s, quiz: { ...s.quiz, custom: e.target.value, current: '' } }))
+              update((s) => ({ ...s, quiz: { ...s.quiz, custom: e.target.value, current: '', level: 0 } }))
             }
           />
         </details>
+        <details>
+          <summary>Produtos do Preço Certo (mostra os preços)</summary>
+          <p className="hint">Um por linha: nome | preço. Produto sem preço não entra no jogo.</p>
+          <textarea
+            rows={8}
+            aria-label="Produtos e preços"
+            value={preco.custom}
+            onChange={(e) =>
+              update((s) => ({ ...s, preco: { ...s.preco, custom: e.target.value, current: '' } }))
+            }
+          />
+        </details>
+        <details>
+          <summary>Conteúdo das Caixas Misteriosas</summary>
+          <p className="hint">
+            Um por linha. Com 5 ou mais linhas, só entram as suas. "20 pontos" e "Perde 10 pontos"
+            ganham botão no placar.
+          </p>
+          <textarea
+            rows={8}
+            aria-label="Conteúdo das caixas"
+            value={caixas.custom}
+            placeholder={'🍫 Um bombom!\n🏆 20 pontos para o time!'}
+            onChange={(e) =>
+              update((s) => ({ ...s, caixas: { ...s.caixas, custom: e.target.value } }))
+            }
+          />
+        </details>
+        <Fotos state={state} update={update} />
+        <label>
+          Contagem regressiva até (vazio = próxima meia-noite)
+          <input
+            type="datetime-local"
+            value={c.countdown}
+            onChange={(e) => muda({ countdown: e.target.value })}
+          />
+        </label>
       </section>
       <section className="card">
         <h2>Se faltar pedra ou cartela</h2>
@@ -296,6 +334,67 @@ export function Ajustes({
       </section>
       <p className="hint">Voz gerada com Phonon, da Gradium (licença CC BY-NC 4.0).</p>
     </>
+  );
+}
+
+function Fotos({ state, update }: P) {
+  const { photos } = state.imagem;
+  const mudar = (photos: { id: string; nome: string }[]) =>
+    update((s) => ({ ...s, imagem: { ...s.imagem, photos, current: '', step: 0 } }));
+  const receber = async (arquivos: File[]) => {
+    const novas = [...photos];
+    let falhou = 0;
+    for (const a of arquivos) {
+      const id = novoId();
+      try {
+        await guardarFoto(id, a);
+        novas.push({ id, nome: a.name.replace(/\.[^.]+$/, '') });
+      } catch {
+        apagarFoto(id);
+        falhou++;
+      }
+    }
+    mudar(novas);
+    avisar(
+      falhou ? `${falhou} foto(s) não entraram: sem espaço ou formato diferente.` : 'Fotos guardadas.',
+    );
+  };
+  return (
+    <details>
+      <summary>Fotos da Imagem Oculta e do carrossel (mostra os nomes)</summary>
+      <p className="hint">Ficam só neste navegador. Escreva em cada uma quem ou o que é.</p>
+      <input
+        type="file"
+        accept="image/*"
+        multiple
+        aria-label="Escolher fotos"
+        onChange={(e) => {
+          void receber([...(e.target.files ?? [])]);
+          e.target.value = '';
+        }}
+      />
+      {photos.map((f) => (
+        <div key={f.id} className="row foto">
+          <img src={lerFoto(f.id) ?? ''} alt="" />
+          <input
+            aria-label="Quem ou o que é"
+            value={f.nome}
+            onChange={(e) =>
+              mudar(photos.map((x) => (x.id === f.id ? { ...x, nome: e.target.value } : x)))
+            }
+          />
+          <Certeza
+            className="btn chip"
+            onClick={() => {
+              apagarFoto(f.id);
+              mudar(photos.filter((x) => x.id !== f.id));
+            }}
+          >
+            Tirar
+          </Certeza>
+        </div>
+      ))}
+    </details>
   );
 }
 

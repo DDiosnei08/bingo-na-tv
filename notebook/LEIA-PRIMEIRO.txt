@@ -28,6 +28,17 @@ Nao precisa instalar nada, nem entrar em conta, nem ter internet.
 
 PRONTO! Comande tudo pela janela do notebook.
 
+ANTES DA FESTA, em Ajustes (fica salvo nesta pasta)
+   - Placar: nomes dos times.
+   - Nomes do sorteio, precos dos produtos e conteudo das caixas.
+   - Fotos: escolha as da Imagem Oculta e do carrossel (use um pendrive).
+   - Dia e hora da contagem regressiva.
+
+ATALHOS NO CONTROLE
+   Teclas 1 a 9 e 0 tocam os efeitos: aplausos, que pena, suspense, gongo,
+   elevador (aperte de novo para parar), errou, corneta, risada, caixa e
+   vitoria. "Suspense" e "Podio", logo abaixo, cobrem a TV.
+
 SE QUISER A MESMA IMAGEM NAS DUAS TELAS
    Aperte Windows + P > DUPLICAR, abra  bingo-tv.html  com dois cliques
    e escolha "Espelhar esta tela".

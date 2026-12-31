@@ -147,15 +147,66 @@ input, textarea, select { font: inherit; }
 .tv-song { font-size: clamp(40px, 11vh, 110px); font-weight: 900; line-height: 1.15; padding: 0 4vw; }
 
 /* Placar geral no alto dos jogos */
-.times { flex: none; display: flex; justify-content: center; gap: 1vw; }
+.times { flex: none; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .times > div {
-  flex: 0 1 26vw; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .6em;
-  border-radius: 1.4vh; padding: .7vh 1.4vw; font-weight: 800; font-size: clamp(16px, 4vh, 42px); line-height: 1.15;
-  text-shadow: 0 1px 3px rgba(0,0,0,.5);
+  min-width: 0; display: flex; align-items: center; gap: .5em; border-radius: 99px; padding: .15em .7em;
+  font-weight: 800; font-size: clamp(15px, 3.3vh, 34px); line-height: 1.3; text-shadow: 0 1px 3px rgba(0,0,0,.5);
 }
-.times span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.times span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 9em; }
 .times b { font-weight: 900; font-variant-numeric: tabular-nums; animation: ponto .5s ease-out; }
+.times button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(0,0,0,.3); color: #fff; font-size: 22px; font-weight: 900; line-height: 1; cursor: pointer; }
 @keyframes ponto { from { transform: scale(2); color: #ffd93d; } }
+
+/* Show do Milhão, Preço Certo, Bomba, Caixas e Imagem */
+.opcoes button { border: 0; color: #fff; font-family: inherit; cursor: pointer; }
+.opcoes button:disabled { cursor: default; }
+.opcoes button.escolhida { outline: .8vh solid #fff; }
+.opcoes button.fora { opacity: .12; }
+.escada { display: flex; gap: .6vw; justify-content: center; width: 100%; }
+.escada span { flex: 0 1 6vw; padding: .5vh 0; border-radius: 1vh; background: rgba(255,255,255,.12); font-weight: 800; font-size: clamp(13px, 2.8vh, 28px); }
+.escada .ja { background: #0f9f74; }
+.escada .agora { background: #ffd93d; color: #10233f; transform: scale(1.12); }
+.emojao { font-size: clamp(70px, 24vh, 260px); line-height: 1.1; }
+.valor { font-size: clamp(40px, 13vh, 130px); font-weight: 900; color: #ffd93d; line-height: 1.1; }
+.palpites { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2vw; }
+.palpites div { border-radius: 1.6vh; padding: 1vh 1.8vw; font-weight: 800; font-size: clamp(18px, 4.4vh, 46px); text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.palpites .perto { outline: .8vh solid #ffd93d; }
+.bomba.acesa .emojao { font-size: clamp(100px, min(36vh, 52vw), 420px); animation: pulsa .5s ease-in-out infinite alternate; }
+.bomba.explodiu .emojao { font-size: clamp(100px, min(38vh, 52vw), 440px); animation: estoura .4s ease-out; }
+@keyframes pulsa { to { transform: scale(1.1) rotate(4deg); } }
+@keyframes estoura { from { transform: scale(.2); } }
+.caixas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.6vw; width: min(1300px, 100%); }
+.caixas button { border: 0; border-radius: 2vh; background: #c0353a; color: #fff; font-family: inherit; font-weight: 900; font-size: clamp(26px, 9vh, 96px); line-height: 1.15; padding: 2vh 0; cursor: pointer; }
+.caixas span { display: block; font-size: clamp(38px, 13vh, 140px); line-height: 1.2; }
+.caixas .aberta { background: rgba(255,255,255,.14); }
+.caixas .abrindo { animation: pulsa .16s linear infinite alternate; }
+.oculta { max-width: 100%; height: min(58vh, 90vw); flex: 0 1 auto; min-height: 0; object-fit: contain; border-radius: 2vh; }
+.mesa { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.fixo { position: sticky; top: 0; z-index: 5; padding: 8px; background: #0a3d33; display: grid; gap: 6px; }
+.fixo .btn { padding: 7px 11px; min-height: 40px; }
+:is(.barra, .admin) .palpite { flex: 0 1 130px; width: 130px; border-width: 3px; }
+.foto img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
+.foto input { flex: 1; min-width: 0; }
+
+kbd { font: inherit; font-size: .8em; background: rgba(0,0,0,.35); border-radius: 5px; padding: 1px 6px; }
+.stop .tv-title { font-weight: 900; }
+.stop .letra { font-size: clamp(90px, min(34vh, 60vw), 420px); font-weight: 900; line-height: 1; color: #ffd93d; }
+.stop.acabou .letra { color: #ff6b6b; }
+.espera { position: fixed; inset: 0; z-index: 15; background: #06251f; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; padding: 3vh 3vw; text-align: center; }
+.espera > .btn { position: absolute; right: 16px; bottom: 16px; }
+.tela-suspense { background: #000; }
+.interrogacao { font-size: min(70vh, 80vw); font-weight: 900; line-height: 1; color: #ffd93d; animation: pulsa .55s ease-in-out infinite alternate; }
+.relogio { font-size: min(30vh, 17vw); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; color: #ffd93d; }
+.relogio small { font-size: .4em; }
+.retrato { width: 100%; height: 100%; min-height: 0; object-fit: contain; animation: surge 1s; }
+@keyframes surge { from { opacity: 0; } }
+.degraus { display: flex; align-items: flex-end; justify-content: center; gap: 2vw; width: min(1000px, 100%); height: 60vh; }
+.degraus > div { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 1vh; }
+.degraus strong { font-size: clamp(18px, 5vh, 52px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.degrau { border-radius: 2vh 2vh 0 0; font-size: clamp(26px, 9vh, 92px); font-weight: 900; text-shadow: 0 2px 6px rgba(0,0,0,.5); animation: sobe 1.2s ease-out backwards; overflow: hidden; line-height: 1.25; }
+.degrau span { display: block; }
+.d1 { height: 85%; animation-delay: 1s; } .d2 { height: 62%; animation-delay: .5s; } .d3 { height: 46%; }
+@keyframes sobe { from { height: 0; } }
 
 /* Sorteio, roleta e quiz */
 .passos { text-align: left; font-size: clamp(18px, 4.4vh, 46px); font-weight: 700; line-height: 1.6; padding-left: 1.3em; }
@@ -188,13 +239,13 @@ input, textarea, select { font: inherit; }
   border: 14px solid transparent; border-top: 26px solid #fff; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5));
 }
 .opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6vh 1.2vw; width: min(1300px, 100%); }
-.opcoes div {
+.opcoes button {
   border-radius: 2vh; padding: 2.2vh 2vw; font-weight: 800; font-size: clamp(18px, 4.6vh, 48px);
   background: #2563c9; overflow-wrap: anywhere;
 }
-.opcoes div:nth-child(2) { background: #c0353a; }
-.opcoes div:nth-child(3) { background: #7c43bf; }
-.opcoes div:nth-child(4) { background: #9a5b00; }
+.opcoes button:nth-child(2) { background: #c0353a; }
+.opcoes button:nth-child(3) { background: #7c43bf; }
+.opcoes button:nth-child(4) { background: #9a5b00; }
 .opcoes.reveladas div:not(.certa) { opacity: .25; }
 .opcoes .certa { outline: .8vh solid #ffd93d; }
 .qr { flex: 0 1 56vh; min-height: 0; max-width: 80vw; border-radius: 12px; }
@@ -389,7 +440,7 @@ input.escondido { -webkit-text-security: disc; }
   .unica .board-cell { font-size: 19px; border-radius: 8px; }
   .unica .tv-ranking { width: 100%; }
   .unica .tv-ranking { gap: 8px; }
-  .unica .tv-ranking li { flex-wrap: wrap; justify-content: center; font-size: 20px; padding: 6px 10px; gap: 6px; }
+  .unica .tv-ranking li { flex-wrap: wrap; justify-content: center; font-size: clamp(16px, 2.9vh, 20px); padding: .6vh 10px; gap: .6vh 6px; }
   .unica .tv-ranking .btn { padding: 6px 12px; min-height: 40px; }
   .unica .rank-name { flex: 1 1 50%; }
   .tv-roleta, .tv-entrar { flex-direction: column; gap: 3vh; }
@@ -398,15 +449,38 @@ input.escondido { -webkit-text-security: disc; }
   .prenda h1, .tv-entrar h1 { font-size: 30px; }
   .prenda p { font-size: 22px; }
   .tv-entrar .qr { height: auto; width: min(84vw, 46vh); }
-  .times { gap: 6px; }
-  .times > div { flex: 1; font-size: 17px; padding: 6px 10px; }
+  .times { justify-content: center; }
+  .times > div { font-size: 16px; }
   .passos, .dicas li { font-size: 18px; }
+  .caixas { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .caixas button { font-size: 28px; }
+  .caixas span { font-size: 44px; }
+  .valor { font-size: 40px; }
+  .tv-center:has(.palpites) .emojao { font-size: 9vh; }
+  .palpites { gap: 8px; }
+  .palpites div { font-size: 16px; padding: 6px 12px; }
+  .stop .letra { font-size: min(24vh, 60vw); }
+  .unica .stop .tv-hint { font-size: 15px; }
+  .escada { gap: 3px; }
+  .escada span { flex: 1; font-size: 13px; }
+  .oculta { height: min(38vh, 84vw); }
   .unica .opcoes { grid-template-columns: 1fr; gap: .9vh; }
   .unica .tema { font-size: 16px; }
-  .unica .opcoes div { font-size: clamp(16px, 3vh, 20px); padding: 1.1vh 8px; }
+  .unica .opcoes button { font-size: clamp(16px, 3vh, 20px); padding: 1.1vh 8px; }
   .unica .tv-song { font-size: clamp(28px, 10vw, 60px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .roda svg { transition: none; }
   .gigante b, .confetti span, .equalizer span, .board-cell.current { animation: none; }
+}
+
+/* ---------------- Controle no notebook: tudo à vista, sem rolar ---------------- */
+@media (min-width: 900px) {
+  .admin-main { max-width: 1240px; padding-bottom: 70px; }
+  .admin .bunting { display: none; }
+  .admin-header { padding: 8px 16px 0; }
+  .fixo .btn { font-size: 13.5px; padding: 5px 9px; min-height: 34px; }
+  .number-grid { grid-template-columns: repeat(15, 1fr); gap: 6px; }
+  .num { padding: 7px 0 6px; }
+  .admin-tabs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
 }

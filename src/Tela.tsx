@@ -10,8 +10,8 @@ import {
   abrirCartela,
   fecharGanhador,
   irPara,
+  cobrir,
   participantes,
-  perguntaAtual,
   pontuar,
   semSortear,
 } from './acoes';
@@ -30,6 +30,9 @@ import { calar, falar, fanfarra, ligarSom, somLigado, tom } from './som';
 import { cartela, linhas, sorte, venceu } from './regras';
 import { MUSICAS, falaPrenda, fatias } from './conteudo';
 import { linkCartela } from './link';
+import { TvBomba, TvCaixas, TvImagem, TvPreco, TvQuiz, TvStop } from './JogosTv';
+import { Espera } from './Espera';
+import { tocarEfeito } from './efeitos';
 import { qr } from './qr.js';
 import { Barra } from './Barra';
 import { Ajustes } from './Ajustes';
@@ -66,6 +69,14 @@ function useNovidades(state: GameState) {
     };
     // Só o id: o mesmo estado chega duas vezes (canal e storage), e um objeto novo cancelaria a fala.
   }, [signal?.id]);
+
+  const { fx } = state;
+  const fxVisto = useRef(fx?.id);
+  useEffect(() => {
+    if (!fx || fxVisto.current === fx.id) return;
+    fxVisto.current = fx.id;
+    tocarEfeito(fx.name);
+  }, [fx?.id]);
 
   const { running, endsAt } = state.timer;
   useEffect(() => {
@@ -137,12 +148,18 @@ export function Tela({
           {state.screen === 'musica' && <TvMusica state={state} />}
           {state.screen === 'sorteio' && <TvSorteio state={state} />}
           {state.screen === 'roleta' && <TvRoleta state={state} />}
-          {state.screen === 'quiz' && <TvQuiz state={state} />}
+          {state.screen === 'quiz' && <TvQuiz state={state} update={update} />}
+          {state.screen === 'preco' && <TvPreco state={state} />}
+          {state.screen === 'bomba' && <TvBomba state={state} />}
+          {state.screen === 'caixas' && <TvCaixas state={state} update={update} />}
+          {state.screen === 'imagem' && <TvImagem state={state} />}
+          {state.screen === 'stop' && <TvStop state={state} />}
           {state.screen === 'cartelas' && <TvCartelas state={state} />}
           {update && <Barra state={state} update={update} />}
         </>
       )}
 
+      <Espera state={state} aoFechar={update && (() => cobrir(update, null))} />
       {!update && (
         <div className="cantos">
           {!som && (
@@ -497,36 +514,6 @@ function TvRoleta({ state }: { state: GameState }) {
             <p>Um time por vez. Cumpriu a prenda? 10 pontos para o time.</p>
           </>
         )}
-      </div>
-    </div>
-  );
-}
-
-function TvQuiz({ state }: { state: GameState }) {
-  const p = perguntaAtual(state);
-  const { theme, revealed } = state.quiz;
-  if (!p)
-    return (
-      <div className="tv-center">
-        <h1 className="tv-title">❓ Quiz dos times</h1>
-        <ol className="passos">
-          <li>Ouçam a pergunta até o fim.</li>
-          <li>Quem souber levanta a mão.</li>
-          <li>Acertou? 10 pontos para o time!</li>
-        </ol>
-        <p className="tv-hint">Tema: {theme || 'todos misturados'}</p>
-      </div>
-    );
-  return (
-    <div className="tv-center">
-      <p className="tema">{p.tema}</p>
-      <h1 className="tv-pergunta">{p.texto}</h1>
-      <div className={'opcoes' + (revealed ? ' reveladas' : '')}>
-        {p.opcoes.map((o, k) => (
-          <div key={k} className={revealed && k === p.certa ? 'certa' : ''}>
-            {'ABCD'[k]}. {o}
-          </div>
-        ))}
       </div>
     </div>
   );

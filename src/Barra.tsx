@@ -11,23 +11,16 @@ import {
   definirTempo,
   desmarcar,
   falarNaTv,
-  escolherTema,
   girarRoleta,
   guardarMusica,
   irPara,
-  lerPergunta,
   maisDica,
   anunciarCampeao,
   novaMusica,
   novaRodada,
-  pontuar,
-  premiar,
-  proximaPergunta,
   recomecarSorteio,
   repetir,
   revelarMusica,
-  revelarQuiz,
-  sairDaPergunta,
   semSortear,
   sortearBola,
   sortearNome,
@@ -35,21 +28,11 @@ import {
 } from './acoes';
 import { Certeza, avisar, useTimerRemaining } from './comum';
 import { cartela, venceu } from './regras';
-import { MUSICAS, perguntas, temas } from './conteudo';
-import { initialState } from './state/types';
+import { MUSICAS } from './conteudo';
+import { Pontuar, useTrava } from './Pontuar';
+import { AcoesBomba, AcoesCaixas, AcoesImagem, AcoesPreco, AcoesQuiz, AcoesStop, MesaDeSom, TelasDeEspera } from './JogosBarra';
 
 type P = { state: GameState; update: Update };
-
-/** Trava por um tempo depois do toque, para não disparar duas vezes. */
-function useTrava(ms: number) {
-  const [presa, setPresa] = useState(false);
-  useEffect(() => {
-    if (!presa) return;
-    const t = setTimeout(() => setPresa(false), ms);
-    return () => clearTimeout(t);
-  }, [presa, ms]);
-  return [presa, () => setPresa(true)] as const;
-}
 
 export const legendaDoGanhador = (s: GameState) =>
   s.screen === 'bingo'
@@ -69,6 +52,7 @@ export const legendaDoGanhador = (s: GameState) =>
 export function Barra({ state, update }: P) {
   const [ganhador, setGanhador] = useState(false);
   const [nome, setNome] = useState('');
+  const [sons, setSons] = useState(false);
   useEffect(() => setGanhador(false), [state.screen]);
   const dizer = (n: string) => {
     if (!n.trim()) return;
@@ -109,6 +93,16 @@ export function Barra({ state, update }: P) {
         </button>
       </form>
     );
+  if (sons)
+    return (
+      <div className="barra">
+        <MesaDeSom update={update} />
+        <TelasDeEspera state={state} update={update} />
+        <button className="btn" onClick={() => setSons(false)}>
+          Voltar
+        </button>
+      </div>
+    );
   return (
     <div className="barra">
       <Acoes state={state} update={update} naTela />
@@ -117,6 +111,9 @@ export function Barra({ state, update }: P) {
           🏆 Ganhador
         </button>
       )}
+      <button className="btn chip" onClick={() => setSons(true)}>
+        🔊 Sons e telas
+      </button>
     </div>
   );
 }
@@ -135,7 +132,17 @@ export function Acoes({ state, update, naTela }: P & { naTela?: boolean }) {
     case 'roleta':
       return <AcoesRoleta state={state} update={update} />;
     case 'quiz':
-      return <AcoesQuiz state={state} update={update} />;
+      return <AcoesQuiz state={state} update={update} naTela={naTela} />;
+    case 'preco':
+      return <AcoesPreco state={state} update={update} />;
+    case 'bomba':
+      return <AcoesBomba state={state} update={update} />;
+    case 'caixas':
+      return <AcoesCaixas state={state} update={update} naTela={naTela} />;
+    case 'imagem':
+      return <AcoesImagem state={state} update={update} />;
+    case 'stop':
+      return <AcoesStop state={state} update={update} />;
     case 'placar':
       return (
         <button className="btn" onClick={() => anunciarCampeao(update)}>
@@ -160,49 +167,6 @@ export function Acoes({ state, update, naTela }: P & { naTela?: boolean }) {
         </>
       );
   }
-}
-
-/** Dá os pontos da jogada para um time. Uma vez por `rodada`, com desfazer. */
-function Pontuar({ state, update, valor, rodada }: P & { valor: number; rodada: string }) {
-  const [dado, setDado] = useState<{ rodada: string; id: string; nome: string; valor: number }>();
-  if (!state.teams.length)
-    return (
-      <button
-        className="btn chip"
-        onClick={() => update((s) => ({ ...s, teams: initialState.teams }))}
-      >
-        Criar times Azul e Vermelho
-      </button>
-    );
-  if (dado?.rodada === rodada)
-    return (
-      <button
-        className="btn chip"
-        onClick={() => {
-          pontuar(update, dado.id, -dado.valor);
-          setDado(undefined);
-        }}
-      >
-        ↩️ Tirar os {dado.valor} de {dado.nome}
-      </button>
-    );
-  return (
-    <>
-      {state.teams.map((t) => (
-        <button
-          key={t.id}
-          className="btn time"
-          style={{ background: t.color }}
-          onClick={() => {
-            premiar(update, t.id, valor);
-            setDado({ rodada, id: t.id, nome: t.name, valor });
-          }}
-        >
-          +{valor} {t.name}
-        </button>
-      ))}
-    </>
-  );
 }
 
 function AcoesBingo({ state, update }: P) {
@@ -459,49 +423,6 @@ function AcoesRoleta({ state, update }: P) {
       </button>
       {state.wheel.spinId && !presa && (
         <Pontuar state={state} update={update} valor={10} rodada={state.wheel.spinId} />
-      )}
-    </>
-  );
-}
-
-function AcoesQuiz({ state, update }: P) {
-  const { revealed, current, theme, custom, used } = state.quiz;
-  const total = perguntas(custom).filter((p) => !theme || p.tema === theme).length;
-  return (
-    <>
-      <select
-        aria-label="Tema das perguntas"
-        value={theme}
-        onChange={(e) => escolherTema(update, e.target.value)}
-      >
-        <option value="">Todos os temas</option>
-        {temas(custom).map((x) => (
-          <option key={x}>{x}</option>
-        ))}
-      </select>
-      {current && !revealed && (
-        <>
-          <button className="btn verde" onClick={() => revelarQuiz(update)}>
-            👀 Mostrar resposta
-          </button>
-          <button className="btn chip" onClick={() => lerPergunta(update)}>
-            🔁 Ler de novo
-          </button>
-        </>
-      )}
-      {current && (
-        <Pontuar state={state} update={update} valor={10} rodada={current + used.length} />
-      )}
-      <button
-        className={'btn' + (current && !revealed ? ' chip' : '')}
-        onClick={() => proximaPergunta(update)}
-      >
-        {current ? 'Próxima pergunta' : `▶️ Começar (${total} perguntas)`}
-      </button>
-      {current && (
-        <button className="btn chip" onClick={() => sairDaPergunta(update)}>
-          Encerrar
-        </button>
       )}
     </>
   );

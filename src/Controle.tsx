@@ -1,7 +1,9 @@
 /** Controle: comanda a tela da TV sem aparecer nela. */
 import { useState } from 'react';
 import { GameState, boardRows, letterFor } from './state/types';
-import { Update, anunciar, fecharGanhador, irPara, perguntaAtual } from './acoes';
+import { Update, anunciar, fecharGanhador, irPara } from './acoes';
+import { imagemAtual, perguntaAtual, valorAtual, escrever } from './jogos';
+import { MesaDeSom, TelasDeEspera } from './JogosBarra';
 import { Bunting, Times, abasDe, avisar, casa, formatTime, useTimerRemaining, useTocarNumero } from './comum';
 import { Acoes, legendaDoGanhador } from './Barra';
 import { Ajustes, Equipes, Rodada } from './Ajustes';
@@ -20,12 +22,16 @@ export function Controle({ state, update, aoSair }: P & { aoSair: () => void }) 
           📺 Abrir tela da TV
         </button>
       </header>
+      <div className="fixo">
+        <MesaDeSom update={update} teclas />
+        <TelasDeEspera state={state} update={update} />
+      </div>
       <main className="admin-main">
         {ajustes ? (
           <Ajustes state={state} update={update} aoSair={aoSair} />
         ) : (
           <>
-            {!['bingo', 'placar', 'cartelas'].includes(state.screen) && <Times state={state} />}
+            {!['bingo', 'placar', 'cartelas'].includes(state.screen) && <Times state={state} update={update} />}
             <Painel state={state} update={update} />
             {state.screen === 'bingo' && <Rodada state={state} update={update} />}
             {['bingo', 'sorteio', 'placar'].includes(state.screen) && <Ganhador state={state} update={update} />}
@@ -133,7 +139,33 @@ function Resumo({ state }: { state: GameState }) {
         </strong>
       </p>
     ) : (
-      <p>Escolha o tema e comece. A voz lê cada pergunta.</p>
+      <p>Escolha o time que joga. A voz lê cada pergunta.</p>
+    );
+  }
+  if (screen === 'preco') {
+    const v = valorAtual(state);
+    return v ? (
+      <p>
+        {v.texto}
+        <br />
+        Resposta (só você vê): <strong>{escrever(v.valor, v.unidade)}</strong>
+      </p>
+    ) : (
+      <p>Quem chegar mais perto ganha 10 pontos. Ponha seus produtos e preços em Ajustes.</p>
+    );
+  }
+  if (screen === 'bomba')
+    return <p>{state.bomba.theme ? `Tema: ${state.bomba.theme}` : 'Explode entre 15 e 45 segundos. Nem você sabe quando.'}</p>;
+  if (screen === 'stop') return <p>Sorteia a letra, conta o tempo e buzina no fim.</p>;
+  if (screen === 'caixas') return <p>O conteúdo aparece só aqui. Clique na caixa que a pessoa escolher.</p>;
+  if (screen === 'imagem') {
+    const f = imagemAtual(state);
+    return f ? (
+      <p>
+        Resposta (só você vê): <strong>{f.nome}</strong>
+      </p>
+    ) : (
+      <p>Comece com as figuras prontas ou ponha fotos da família em Ajustes.</p>
     );
   }
   if (screen === 'musica')

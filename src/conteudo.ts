@@ -2,6 +2,10 @@
 import quizTxt from './conteudo/quiz.txt?raw';
 import musicasTxt from './conteudo/musicas.txt?raw';
 import prendasTxt from './conteudo/prendas.txt?raw';
+import valoresTxt from './conteudo/valores.txt?raw';
+import bombaTxt from './conteudo/bomba.txt?raw';
+import caixasTxt from './conteudo/caixas.txt?raw';
+import imagensTxt from './conteudo/imagens.txt?raw';
 import { linhas } from './regras';
 
 /** Mesma conta de ferramentas/falas.py: mudou o texto, muda a chave. */
@@ -16,6 +20,8 @@ export const fala = (k: string, texto: string) => `${k}|${texto}`;
 export interface Pergunta {
   id: string;
   tema: string;
+  /** 1 fácil, 2 média, 3 difícil; 0 = da casa, entra em qualquer uma. */
+  nivel: number;
   texto: string;
   opcoes: string[];
   certa: number;
@@ -28,7 +34,10 @@ export function lerQuiz(texto: string, temaInicial: string): Pergunta[] {
     const t = l.slice(1).trim();
     const p = q[q.length - 1];
     if (l[0] === '#') tema = t;
-    else if (l[0] === '?') q.push({ id: '', tema, texto: t, opcoes: [], certa: -1 });
+    else if (l[0] === '?') {
+      const [, n, texto] = /^([1-3](?= ))?\s*(.*)$/.exec(l.slice(1))!;
+      q.push({ id: '', tema, nivel: Number(n ?? 0), texto, opcoes: [], certa: -1 });
+    }
     else if (p && (l[0] === '-' || l[0] === '*')) {
       if (l[0] === '*') p.certa = p.opcoes.length;
       p.opcoes.push(t);
@@ -40,7 +49,6 @@ export function lerQuiz(texto: string, temaInicial: string): Pergunta[] {
 }
 const QUIZ = lerQuiz(quizTxt, '');
 export const perguntas = (extras: string) => [...lerQuiz(extras, '⭐ Da casa'), ...QUIZ];
-export const temas = (extras: string) => [...new Set(perguntas(extras).map((p) => p.tema))];
 export const falaPergunta = (p: Pergunta) =>
   fala(`q${p.id}`, `${p.texto} ${p.opcoes.map((o, i) => `${'ABCD'[i]}: ${o}.`).join(' ')}`);
 export const falaResposta = (p: Pergunta) => fala(`r${p.id}`, `Resposta certa: ${p.opcoes[p.certa]}`);
@@ -82,3 +90,47 @@ function lerPrendas(texto: string, inicial?: string): Fatia[] {
 const PRENDAS = lerPrendas(prendasTxt);
 export const fatias = (extras: string) => [...PRENDAS, ...lerPrendas(extras, '⭐ Da casa')];
 export const falaPrenda = (p: string) => fala(chave('p', p), p);
+
+/* ---------- Preço Certo, Bomba, Caixas e Imagem Oculta ---------- */
+export interface Valor {
+  id: string;
+  emoji: string;
+  texto: string;
+  valor: number;
+  unidade: string;
+}
+const novoValor = (emoji: string, texto: string, valor: number, unidade: string): Valor => ({
+  id: chave('', texto),
+  emoji,
+  texto,
+  valor,
+  unidade,
+});
+const VALORES = linhas(valoresTxt).map((l) => {
+  const [e, t, v, u] = l.split('|').map((x) => x.trim());
+  return novoValor(e, t, Number(v), u);
+});
+/** Aceita 12,90 / R$ 12,90 / 1.045,00 / 1045. */
+export function lerNumero(t: string): number {
+  const n = t.replace(/[^\d.,]/g, '');
+  if (!/\d/.test(n)) return NaN;
+  if (n.includes(',')) return Number(n.replace(/\./g, '').replace(',', '.'));
+  return Number(/^\d{1,3}(\.\d{3})+$/.test(n) ? n.replace(/\./g, '') : n);
+}
+/** Produtos da casa com preço, mais os prontos. Sem preço, o produto não entra. */
+export const valores = (extras: string) => [
+  ...linhas(extras)
+    .map((l) => {
+      const [t, v = ''] = l.split('|');
+      return novoValor('🛒', `Quanto custa: ${t.trim()}?`, lerNumero(v), 'R$');
+    })
+    .filter((v) => v.valor >= 0),
+  ...VALORES,
+];
+export const BOMBAS = linhas(bombaTxt);
+const CAIXAS = linhas(caixasTxt);
+export const conteudoCaixas = (extras: string) => (linhas(extras).length >= 5 ? linhas(extras) : [...linhas(extras), ...CAIXAS]);
+export const IMAGENS = linhas(imagensTxt).map((l) => {
+  const [emoji, ...n] = l.split(' ');
+  return { id: chave('', l), emoji, nome: n.join(' '), voz: chave('i', l) };
+});

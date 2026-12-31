@@ -1,9 +1,9 @@
-Atualize o meu "Bingo na TV" com esta versão nova. Ela parte do app que você fez e junta voz gravada, número em tela cheia, conferência de cartela, sorteio, roleta e quiz.
+Atualize o meu "Bingo na TV" com esta versão nova. Ela parte do app que você fez e junta voz gravada, número em tela cheia, conferência de cartela, sorteio, roleta, Show do Milhão, Preço Certo, Bomba, Caixas, Imagem Oculta e Stop.
 
 Use o arquivo bingo-tv.html em anexo exatamente como está. O código aberto está no repositório bingo-na-tv, na branch bingo-unificado.
 
 - Não refaça o visual, não resuma e não troque textos.
-- O arquivo tem cerca de 6 MB porque a voz está gravada dentro dele. Não corte essa parte.
+- O arquivo tem cerca de 9 MB porque a voz está gravada dentro dele. Não corte essa parte.
 - Depois de publicar, crie um link público novo, que abra sem login, e me mande.
 
 Me responda também: o seu espaço tem armazenamento compartilhado em tempo real entre aparelhos diferentes? Se tiver, ligue esse armazenamento no arquivo src/state/store.ts, mantendo a interface GameStateStore e o funcionamento atual como reserva. Assim o meu celular comanda a tela aberta em outro aparelho. Se não tiver, me diga e deixe como está.

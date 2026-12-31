@@ -22,6 +22,7 @@ export function ligarSom() {
     /* sem áudio: segue a festa */
   }
 }
+export const contexto = () => (ac?.state === 'running' ? ac : undefined);
 export const somLigado = () => ac?.state === 'running';
 
 export function tom(freq: number, atraso = 0, dur = 0.18) {
