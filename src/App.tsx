@@ -38,6 +38,10 @@ export default function App() {
     setPapel(p);
   };
   const sair = () => escolher(null);
+  useEffect(() => {
+    const nome = { unica: '', controle: ' - Controle', tv: ' - TV', cartela: ' - Cartela' };
+    document.title = 'Bingo na TV' + (papel ? nome[papel] : '');
+  }, [papel]);
 
   // O som só é liberado depois de um toque; a tela não pode apagar no meio do jogo.
   useEffect(() => {
@@ -75,16 +79,16 @@ function Inicio({ escolher, cartelas }: { escolher: (p: Papel) => void; cartelas
       <h1>Bingo na TV 🎱🎉</h1>
       <p>Como esta tela vai ser usada?</p>
       <button className="escolha principal" onClick={() => escolher('unica')}>
-        <strong>📱 Tudo nesta tela</strong>
-        Celular espelhado na TV ou notebook com cabo HDMI.
+        <strong>📱 Espelhar esta tela</strong>
+        Celular espelhado na TV. Os botões aparecem junto.
       </button>
       <button className="escolha" onClick={() => escolher('controle')}>
-        <strong>🎛️ Controle</strong>
-        Você comanda aqui e a TV fica em outra janela.
+        <strong>💻 Notebook com segunda tela</strong>
+        Você comanda aqui e a TV mostra só o jogo.
       </button>
       <button className="escolha" onClick={() => escolher('tv')}>
-        <strong>📺 TV</strong>
-        Só mostra o jogo, sem botões.
+        <strong>📺 Tela da TV</strong>
+        A janela que vai para a TV, sem botões.
       </button>
       {cartelas && (
         <button className="escolha" onClick={() => escolher('cartela')}>

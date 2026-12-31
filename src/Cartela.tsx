@@ -6,7 +6,7 @@ import { Certeza } from './comum';
 
 const CHAVE = 'bingo-na-tv:cartelas';
 type Guardado = Record<string, number[]>;
-const nova = () => String(1000 + sorte(9000));
+const nova = () => String(10000 + sorte(90000));
 
 function ler(): Guardado {
   try {
@@ -62,7 +62,18 @@ const MIMICA =
     '|',
   );
 
-export function Convidado({ aoSair }: { aoSair: () => void }) {
+const CHAVE_NOME = 'bingo-na-tv:nome';
+function lerNome() {
+  try {
+    return localStorage.getItem(CHAVE_NOME) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function Convidado({ aoSair }: { aoSair?: () => void }) {
+  const [nome, setNome] = useState(lerNome);
+  const [digitado, setDigitado] = useState('');
   const [cartelas, setCartelas] = useState(ler);
   const [palavra, setPalavra] = useState(() => sorte(MIMICA.length));
   const [ver, setVer] = useState(false);
@@ -74,9 +85,36 @@ export function Convidado({ aoSair }: { aoSair: () => void }) {
     }
   }, [cartelas]);
   const nums = Object.keys(cartelas);
+  if (!nome)
+    return (
+      <main className="convidado">
+        <h1>Entre no bingo 🎱</h1>
+        <form
+          className="card entrar"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const n = digitado.trim();
+            if (!n) return;
+            try {
+              localStorage.setItem(CHAVE_NOME, n);
+            } catch {
+              /* segue em memória */
+            }
+            setNome(n);
+          }}
+        >
+          <label>
+            Seu nome
+            <input value={digitado} maxLength={24} autoComplete="given-name" onChange={(e) => setDigitado(e.target.value)} />
+          </label>
+          <button className="btn big">Pegar minha cartela</button>
+        </form>
+        <p className="hint">O nome fica só no seu celular.</p>
+      </main>
+    );
   return (
     <main className="convidado">
-      <h1>Minha cartela</h1>
+      <h1>Cartela de {nome}</h1>
       <p>Toque nos números que saírem na TV. Fechou? Grite BINGO e fale o número da cartela.</p>
       {nums.map((num) => (
         <section key={num}>
@@ -131,9 +169,11 @@ export function Convidado({ aoSair }: { aoSair: () => void }) {
           Outra palavra
         </button>
       </section>
-      <button className="btn chip" onClick={aoSair}>
-        Voltar ao início
-      </button>
+      {aoSair && (
+        <button className="btn chip" onClick={aoSair}>
+          Voltar ao início
+        </button>
+      )}
     </main>
   );
 }

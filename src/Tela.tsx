@@ -11,12 +11,14 @@ import {
   fecharGanhador,
   irPara,
   participantes,
+  perguntaAtual,
   pontuar,
   semSortear,
 } from './acoes';
 import {
   Bunting,
   Confetti,
+  Times,
   abasDe,
   casa,
   formatTime,
@@ -25,7 +27,9 @@ import {
   useTocarNumero,
 } from './comum';
 import { calar, falar, fanfarra, ligarSom, somLigado, tom } from './som';
-import { cartela, lerQuiz, linhas, sorte, venceu } from './regras';
+import { cartela, linhas, sorte, venceu } from './regras';
+import { MUSICAS, falaPrenda, fatias } from './conteudo';
+import { linkCartela } from './link';
 import { qr } from './qr.js';
 import { Barra } from './Barra';
 import { Ajustes } from './Ajustes';
@@ -49,8 +53,7 @@ function useNovidades(state: GameState) {
       tom(660);
       tom(880, 0.12);
     }
-    if (say[0] === 'bingo' || say[0] === 'ganhador' || say[0] === 'certa' || say[0] === 'revelada')
-      fanfarra();
+    if (signal.party) fanfarra();
     if (say[0] === 'falta') tom(220, 0, 0.4);
     const espera = setTimeout(() => cfg.current.voice && void falar(say), ball ? 300 : 0);
     const some = setTimeout(
@@ -126,6 +129,7 @@ export function Tela({
         </div>
       ) : (
         <>
+          {!['bingo', 'placar', 'cartelas'].includes(state.screen) && <Times state={state} />}
           {state.screen === 'bingo' && <TvBingo state={state} update={update} />}
           {state.screen === 'placar' && <TvPlacar state={state} update={update} />}
           {state.screen === 'tempo' && <TvTempo state={state} />}
@@ -349,24 +353,36 @@ function TvTempo({ state }: { state: GameState }) {
 
 function TvMusica({ state }: { state: GameState }) {
   const { guess } = state;
+  const musica = MUSICAS.find((m) => m.id === guess.card);
+  if (guess.revealed && guess.title)
+    return (
+      <div className="tv-center">
+        <Confetti />
+        <div className="tv-hint">Era essa! 🎵</div>
+        <div className="tv-song">{guess.title}</div>
+      </div>
+    );
   return (
     <div className="tv-center">
-      {guess.revealed && guess.title ? (
-        <>
-          <Confetti />
-          <div className="tv-hint">Era essa! 🎵</div>
-          <div className="tv-song">{guess.title}</div>
-        </>
+      {!musica && (
+        <div className="equalizer" aria-hidden>
+          {Array.from({ length: 9 }, (_, i) => (
+            <span key={i} style={{ animationDelay: `${i * 0.13}s` }} />
+          ))}
+        </div>
+      )}
+      <h1 className="tv-title">Que música é essa? 🎶</h1>
+      {musica ? (
+        <ol className="dicas">
+          {musica.dicas.map((d, i) => (
+            <li key={i} className={i < guess.clues ? '' : 'fechada'}>
+              <b>{(3 - i) * 10} pontos</b>
+              {i < guess.clues ? d : `Dica ${i + 1}`}
+            </li>
+          ))}
+        </ol>
       ) : (
-        <>
-          <div className="equalizer" aria-hidden>
-            {Array.from({ length: 9 }, (_, i) => (
-              <span key={i} style={{ animationDelay: `${i * 0.13}s` }} />
-            ))}
-          </div>
-          <h1 className="tv-title">Que música é essa? 🎶</h1>
-          <p className="tv-hint">Escuta aí e grita o nome!</p>
-        </>
+        <p className="tv-hint">Quem souber levanta a mão!</p>
       )}
     </div>
   );
@@ -413,15 +429,15 @@ function TvSorteio({ state }: { state: GameState }) {
   );
 }
 
-const FATIAS = ['#2f7bff', '#ffd93d', '#ff6b6b', '#3bceac', '#c08af0', '#ffb224'];
+const CORES = ['#2f7bff', '#ffd93d', '#ff6b6b', '#3bceac', '#c08af0', '#ffb224', '#7ed957', '#ff8fb8'];
 
 function TvRoleta({ state }: { state: GameState }) {
   const { wheel, settings } = state;
-  const itens = linhas(wheel.items);
-  const n = itens.length;
+  const f = fatias(wheel.custom);
+  const n = f.length;
   const girando = useAnimando(wheel.spinId, 4200, () => {
     fanfarra();
-    if (settings.voice) void falar(['prenda']);
+    if (settings.voice) void falar([falaPrenda(wheel.task)]);
   });
   const voz = useRef(settings.voice);
   voz.current = settings.voice;
@@ -431,59 +447,82 @@ function TvRoleta({ state }: { state: GameState }) {
     for (let k = 0; k < 16; k++) tom(900, k * k * 0.015, 0.03);
   }, [girando]);
 
-  const a = (2 * Math.PI) / (n || 1);
+  const a = (2 * Math.PI) / n;
   const xy = (t: number) => `${(97 * Math.sin(t)).toFixed(2)} ${(-97 * Math.cos(t)).toFixed(2)}`;
-  const item = wheel.index === null ? undefined : itens[wheel.index];
+  const fatia = wheel.slot === null ? undefined : f[wheel.slot];
   return (
-    <div className="tv-center">
+    <div className="tv-roleta">
       <div className="roda">
         <svg viewBox="-100 -100 200 200" style={{ transform: `rotate(${wheel.angle}deg)` }} aria-hidden>
           <circle r="100" fill="#fff" />
-          {n < 2 ? (
-            <circle r="97" fill={FATIAS[0]} />
-          ) : (
-            itens.map((_, i) => (
-              <g key={i}>
-                <path
-                  d={`M0 0L${xy(i * a)}A97 97 0 ${a > Math.PI ? 1 : 0} 1 ${xy((i + 1) * a)}Z`}
-                  fill={i === n - 1 && n % 6 === 1 ? '#ff6b9d' : FATIAS[i % 6]}
-                />
+          {f.map((x, i) => (
+            <g key={i}>
+              <path
+                d={`M0 0L${xy(i * a)}A97 97 0 ${a > Math.PI ? 1 : 0} 1 ${xy((i + 1) * a)}Z`}
+                fill={i === n - 1 && n % 8 === 1 ? '#e8edf5' : CORES[i % 8]}
+              />
+              <g transform={`rotate(${((i + 0.5) * 360) / n})`} textAnchor="middle">
+                <text y="-72" fontSize={n > 10 ? 15 : 22}>
+                  {x.emoji}
+                </text>
                 <text
-                  transform={`rotate(${((i + 0.5) * 360) / n}) translate(0 -74)`}
-                  textAnchor="middle"
-                  fontSize={n > 20 ? 8 : 15}
-                  fontWeight="800"
+                  transform="translate(0 -42) rotate(-90)"
+                  dy=".35em"
+                  fontSize={x.nome.length > 8 ? 8.5 : 11}
+                  fontWeight="900"
                   fill="#10233f"
                 >
-                  {i + 1}
+                  {x.nome}
                 </text>
               </g>
-            ))
-          )}
-          <circle r="13" fill="#fff" />
+            </g>
+          ))}
+          <circle r="12" fill="#fff" />
         </svg>
       </div>
-      <h1 className="tv-prenda">
-        {girando ? 'Girando…' : item ? `${wheel.index! + 1}. ${item}` : 'Gire e pague a prenda'}
-      </h1>
+      <div className="prenda" aria-live="polite">
+        {girando ? (
+          <h1>Girando…</h1>
+        ) : fatia && wheel.task ? (
+          <>
+            <h1>
+              {fatia.emoji} {fatia.nome}
+            </h1>
+            <p>{wheel.task}</p>
+          </>
+        ) : (
+          <>
+            <h1>Gire a roleta!</h1>
+            <p>Um time por vez. Cumpriu a prenda? 10 pontos para o time.</p>
+          </>
+        )}
+      </div>
     </div>
   );
 }
 
 function TvQuiz({ state }: { state: GameState }) {
-  const perguntas = lerQuiz(state.quiz.text);
-  const i = state.quiz.index % (perguntas.length || 1);
-  const p = perguntas[i];
-  if (!p) return <div className="tv-center tv-hint">Escreva as perguntas em Ajustes…</div>;
+  const p = perguntaAtual(state);
+  const { theme, revealed } = state.quiz;
+  if (!p)
+    return (
+      <div className="tv-center">
+        <h1 className="tv-title">❓ Quiz dos times</h1>
+        <ol className="passos">
+          <li>Ouçam a pergunta até o fim.</li>
+          <li>Quem souber levanta a mão.</li>
+          <li>Acertou? 10 pontos para o time!</li>
+        </ol>
+        <p className="tv-hint">Tema: {theme || 'todos misturados'}</p>
+      </div>
+    );
   return (
     <div className="tv-center">
-      <p className="tv-hint pequeno">
-        Pergunta {i + 1} de {perguntas.length}
-      </p>
+      <p className="tema">{p.tema}</p>
       <h1 className="tv-pergunta">{p.texto}</h1>
-      <div className={'opcoes' + (state.quiz.revealed ? ' reveladas' : '')}>
+      <div className={'opcoes' + (revealed ? ' reveladas' : '')}>
         {p.opcoes.map((o, k) => (
-          <div key={k} className={state.quiz.revealed && k === p.certa ? 'certa' : ''}>
+          <div key={k} className={revealed && k === p.certa ? 'certa' : ''}>
             {'ABCD'[k]}. {o}
           </div>
         ))}
@@ -493,11 +532,10 @@ function TvQuiz({ state }: { state: GameState }) {
 }
 
 function TvCartelas({ state }: { state: GameState }) {
-  const link = state.settings.link.trim();
-  const m = link ? qr(link.split('#')[0] + '#cartela') : null;
+  const link = linkCartela(state.settings.link);
+  const m = link ? qr(link) : null;
   return (
-    <div className="tv-center">
-      <h1 className="tv-pergunta">Aponte a câmera e pegue sua cartela</h1>
+    <div className="tv-entrar">
       {m && (
         <svg
           className="qr"
@@ -510,7 +548,21 @@ function TvCartelas({ state }: { state: GameState }) {
           <path d={m.flatMap((r, y) => r.map((b, x) => (b ? `M${x} ${y}h1v1h-1z` : ''))).join('')} />
         </svg>
       )}
-      <p className="tv-hint pequeno">{link || 'Cole o link público em Ajustes.'}</p>
+      <div>
+        <h1>Entre no bingo!</h1>
+        {m ? (
+          <ol className="passos">
+            <li>Aponte a câmera do celular.</li>
+            <li>Abra o link e escreva seu nome.</li>
+            <li>Marque os números que saírem.</li>
+          </ol>
+        ) : (
+          <p className="tv-hint">
+            {link ? 'O link é comprido demais para o QR code.' : 'Cole o link público em Ajustes para o QR code aparecer.'}
+          </p>
+        )}
+        <p className="link">{link}</p>
+      </div>
     </div>
   );
 }

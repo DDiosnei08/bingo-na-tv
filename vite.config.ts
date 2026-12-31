@@ -7,7 +7,7 @@ function arquivoUnico(): Plugin {
     name: 'arquivo-unico',
     enforce: 'post',
     generateBundle(_, bundle) {
-      const html = bundle['index.html'];
+      const html = Object.values(bundle).find((f) => f.fileName.endsWith('.html'));
       if (html?.type !== 'asset') return;
       let texto = String(html.source);
       for (const [nome, f] of Object.entries(bundle)) {
@@ -25,6 +25,11 @@ function arquivoUnico(): Plugin {
   };
 }
 
-export default defineConfig({
+/** `vite build` faz o app; `vite build --mode cartela` faz a página leve dos convidados. */
+export default defineConfig(({ mode }) => ({
   plugins: [react(), arquivoUnico()],
-});
+  build: {
+    emptyOutDir: mode !== 'cartela',
+    rollupOptions: { input: mode === 'cartela' ? 'cartela.html' : 'index.html' },
+  },
+}));

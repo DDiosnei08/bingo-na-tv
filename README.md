@@ -1,46 +1,60 @@
 # Bingo na TV 🎱🎉
 
 Bingo e gincanas da família exibidos na TV e controlados pelo celular.
-O sorteio continua sendo **na pedra física** — o app não sorteia nada:
-o anfitrião toca no celular o número que saiu e ele aparece gigante na TV,
-pra ninguém precisar gritar a pedra.
+O bingo usa **pedras e cartelas físicas**: o anfitrião toca no número que saiu e ele
+aparece gigante na TV. Se faltar pedra ou cartela, o app sorteia e dá cartelas por QR code.
 
 Um estado compartilhado, três jeitos de usar. A página pergunta ao abrir:
 
-- **Tudo nesta tela** (`?unica=1`): a tela da TV com os botões junto. É o modo
+- **Espelhar esta tela** (`?unica=1`): a tela da TV com os botões junto. É o modo
   para **espelhar o celular** ou usar um **notebook com HDMI duplicando a tela**.
-- **Controle** (`?controle=1`): comanda o jogo sem aparecer na TV.
-- **TV** (`?tv=1`): só exibe, com números bem grandes.
+- **Notebook com segunda tela** (`?controle=1`): comanda o jogo sem aparecer na TV.
+- **Tela da TV** (`?tv=1`): só exibe, com números bem grandes.
 
 Controle e TV já funcionam juntos em **duas janelas do mesmo computador**: no
 controle, toque em "Abrir tela da TV" e arraste a janela para a TV (HDMI no modo
 "estender"). Em aparelhos diferentes, falta um backend; veja a seção de sincronização.
 
-## Pronto para usar
+## 💻 Notebook ligado na TV (HDMI, segunda tela)
 
-`para-o-muse/bingo-tv.html` é o app inteiro em um arquivo, com a voz dentro. Abre
-com dois cliques, sem internet e sem instalar nada. `para-o-muse/MENSAGEM.txt` é o
-texto para mandar ao Muse junto com ele.
+1. [Baixe o ZIP](https://github.com/DDiosnei08/bingo-na-tv/archive/refs/heads/bingo-unificado.zip),
+   sem precisar de conta, e extraia tudo.
+2. Ligue o HDMI, aperte **Windows + P** e escolha **Estender**.
+3. Na pasta `notebook`, dois cliques em **`ABRIR-BINGO.bat`**.
+4. Clique em **Abrir tela da TV**. Se a janela não for sozinha, arraste para a TV. **F11** deixa em tela cheia.
+5. No alto-falante do Windows, escolha a TV como saída de som.
+
+Não instala nada, não entra em conta e funciona sem internet. O passo a passo completo
+está em `notebook/LEIA-PRIMEIRO.txt`.
+
+## 📱 Celular espelhado
+
+`para-o-muse/bingo-tv.html` é o app inteiro em um arquivo, com a voz dentro. Abra e
+escolha "Espelhar esta tela". `para-o-muse/MENSAGEM.txt` é o texto para o Muse.
 
 ## Jogos
 
-- **🎱 Bingo** com pedras e cartelas físicas: toque no número que saiu e ele enche a
-  tela, com voz. Tem repetir, desfazer, nova rodada, prêmio e 15 a 100 bolas (acima de
-  75 não usa letras).
-- **✅ Conferir cartela:** toque nos números da cartela física. Verde já saiu, vermelho não.
-- **🎁 Sorteio** de nomes (lista em Ajustes) ou de números, sem repetir.
-- **🎡 Roleta** de prendas e **❓ Quiz** com pontos para as equipes.
-- **🏆 Placar** e **⏱️ Cronômetro**: a TV recebe a hora exata de terminar e conta sozinha.
-- **🎵 Adivinha a música:** o nome só aparece na TV depois de revelar.
-- **🏆 Ganhador** (opcional, em todos os jogos): nome gigante, confete e fanfarra.
-- **Se faltar pedra ou cartela** (Ajustes): o app sorteia as bolas e os convidados
-  jogam com cartela no celular, pelo QR code. O número da cartela confere o bingo.
+O **placar dos times** fica no alto de todos os jogos, menos no bingo, e soma os pontos de todos.
 
-Apagar qualquer coisa pede um segundo toque.
+- **🎱 Bingo** com pedras e cartelas físicas: toque no número que saiu e ele enche a
+  tela, com voz. Tem conferência de cartela, repetir, desfazer e 15 a 100 bolas.
+- **🎁 Sorteio** de nomes (lista em Ajustes) ou de números, sem repetir.
+- **🎡 Roleta** com 8 tipos de prenda e 36 prendas prontas, lidas em voz alta. Cumpriu: 10 pontos.
+- **❓ Quiz** com 60 perguntas dubladas, em 8 temas. Acertou: 10 pontos.
+- **🎵 Que música é essa?** 20 músicas com 3 dicas faladas: acertar na 1ª vale 30, na 2ª 20,
+  na 3ª 10. Também dá para tocar uma música por fora e guardar o nome.
+- **⏱️ Tempo** para provas, com 10 pontos para quem ganhar.
+- **🏆 Placar** com "Anunciar o campeão".
+- **🎟️ Se faltar pedra ou cartela:** Ajustes > "Tudo pelo sistema, com QR code". O app
+  sorteia as bolas e a aba "Entrar" mostra o QR code. A cartela roda no celular de cada
+  um (precisa de internet e de um link público); a pessoa marca olhando a TV e o número
+  da cartela confere o bingo.
+
+Perguntas, músicas e prendas ficam em `src/conteudo/*.txt`. Em Ajustes dá para somar as da casa.
 
 ## Voz
 
-As falas ficam em `src/voz/*.mp3` e o nome do arquivo é a chave usada no código
+Falas de textos novos: `ferramentas/gravar.py`. As falas ficam em `src/voz/*.mp3` e o nome do arquivo é a chave usada no código
 (`1` a `100`, `B` `I` `N` `G` `O`, `comeco`, `bingo`...). Sem gravação, usa a voz do
 aparelho. O navegador só libera som depois do primeiro toque na tela.
 
@@ -60,8 +74,8 @@ máquina, abra **duas abas**: uma com `?tv=1` e outra com `?controle=1`
 (ou redimensione a janela). A sincronização local funciona entre abas do
 mesmo navegador.
 
-Build de produção (sai um `index.html` único em `dist/`; copie para
-`para-o-muse/bingo-tv.html` quando mudar o código):
+Build de produção (cada página sai em um arquivo só em `dist/`; copie `index.html` para
+`notebook/bingo-tv.html` e `para-o-muse/bingo-tv.html`, e `cartela.html` para `docs/index.html`):
 
 ```bash
 npm run build   # gera a pasta dist/
@@ -124,6 +138,7 @@ src/
   Controle.tsx   # controle separado
   Ajustes.tsx    # rodada, equipes, listas e opções
   Cartela.tsx    # cartela no celular do convidado
+  conteudo/      # perguntas, músicas e prendas
   acoes.ts       # tudo o que muda o jogo
   regras.ts      # sorteio, quiz e regra da cartela
   qr.js          # QR code sem biblioteca

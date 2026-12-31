@@ -1,0 +1,42 @@
+BINGO NA TV - NOTEBOOK COM SEGUNDA TELA
+=======================================
+
+Nao precisa instalar nada, nem entrar em conta, nem ter internet.
+(So o QR code das cartelas no celular precisa de internet.)
+
+1. LIGAR A TV
+   - Ligue o notebook na TV com o cabo HDMI.
+   - Na TV, escolha a entrada HDMI certa.
+   - No notebook, aperte  Windows + P  e escolha  ESTENDER.
+     (Estender = o notebook fica com os botoes e a TV mostra so o jogo.)
+
+2. ABRIR O JOGO
+   - Se baixou o ZIP: botao direito nele > Extrair tudo.
+   - Abra a pasta "notebook" e de dois cliques em  ABRIR-BINGO.bat
+   - Se o Windows avisar que nao conhece o arquivo, clique em
+     "Mais informacoes" e depois em "Executar assim mesmo".
+
+3. MANDAR PARA A TV
+   - Clique em  "Abrir tela da TV".
+   - Se o navegador pedir para gerenciar janelas em todas as telas, permita.
+   - Se a janela abrir no notebook, arraste para o lado ate cair na TV.
+   - Clique na janela da TV e aperte  F11  (tela cheia).
+
+4. SOM NA TV
+   - Clique no alto-falante perto do relogio do Windows e escolha a TV.
+   - Se aparecer "Ativar som" na tela da TV, clique nele uma vez.
+
+PRONTO! Comande tudo pela janela do notebook.
+
+SE QUISER A MESMA IMAGEM NAS DUAS TELAS
+   Aperte Windows + P > DUPLICAR, abra  bingo-tv.html  com dois cliques
+   e escolha "Espelhar esta tela".
+
+SE FALTAR CARTELA OU PEDRA
+   Ajustes > "Tudo pelo sistema, com QR code". O app sorteia as bolas e a
+   aba "Entrar" mostra o QR code grande na TV. Precisa do link publico em
+   Ajustes, e os celulares precisam de internet.
+
+DEPOIS DA FESTA
+   Feche as janelas e apague a pasta. O jogo guarda tudo nela
+   (em "dados-do-jogo"), e nada fica no navegador do dono do notebook.

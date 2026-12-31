@@ -60,7 +60,8 @@ export function calar() {
 export async function falar(chaves: string[]) {
   calar();
   const v = vez;
-  const ks = chaves.filter(Boolean);
+  const pares = chaves.filter(Boolean).map((c) => c.split('|'));
+  const ks = pares.map((x) => x[0]);
   if (!ks.length) return;
   if (ac && somLigado() && ks.every((k) => VOZ[k])) {
     try {
@@ -82,8 +83,10 @@ export async function falar(chaves: string[]) {
       /* gravação com problema: tenta a voz do aparelho */
     }
   }
-  if (!('speechSynthesis' in window)) return;
-  const u = new SpeechSynthesisUtterance(ks.join(' '));
+  // Sem gravação: lê o texto, a letra ou o número com a voz do aparelho.
+  const texto = pares.map(([k, t]) => t ?? (/^([BINGO]|\d+)$/.test(k) ? k : '')).join(' ').trim();
+  if (!texto || !('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(texto);
   u.lang = 'pt-BR';
   u.rate = 0.9;
   speechSynthesis.speak(u);

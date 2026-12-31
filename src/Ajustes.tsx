@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { GameState, Settings, Team } from './state/types';
-import { Update, novoId, pontuar } from './acoes';
+import { Update, novoId, pontuar, usarSistema } from './acoes';
+import { linkCartela } from './link';
 import { Certeza, avisar } from './comum';
 
 type P = { state: GameState; update: Update };
@@ -42,6 +43,7 @@ function CampoNumero({
 
 export function Rodada({ state, update }: P) {
   const { maxNumber, cardsInPlay, prize, drawn } = state.bingo;
+  const sistema = state.settings.systemDraw && state.settings.digitalCards;
   const setMax = (max: number) => {
     const perdidos = drawn.filter((d) => d > max);
     if (perdidos.length)
@@ -51,6 +53,23 @@ export function Rodada({ state, update }: P) {
   return (
     <section className="card">
       <h2>Rodada do bingo</h2>
+      <div className="row wrap">
+        <button
+          className={'btn chip' + (sistema ? '' : ' ligado')}
+          onClick={() => usarSistema(update, false)}
+        >
+          Pedras e cartelas de verdade
+        </button>
+        <button
+          className={'btn chip' + (sistema ? ' ligado' : '')}
+          onClick={() => {
+            usarSistema(update, true);
+            avisar('Pronto. A aba "Entrar" mostra o QR code das cartelas.');
+          }}
+        >
+          Tudo pelo sistema, com QR code
+        </button>
+      </div>
       <label>
         Total de bolas (15–100)
         <div className="row wrap">
@@ -217,26 +236,33 @@ export function Ajustes({
           />
         </label>
         <label>
-          Prendas da roleta, uma por linha
+          Prendas da casa (somam com as prontas), uma por linha
           <textarea
-            rows={5}
-            value={wheel.items}
+            rows={4}
+            value={wheel.custom}
+            placeholder={'Imite o tio contando piada\n# 🍉 Comida\nComa uma melancia sem usar as mãos'}
             onChange={(e) =>
               update((s) => ({
                 ...s,
-                wheel: { ...s.wheel, items: e.target.value, index: null },
+                wheel: { ...s.wheel, custom: e.target.value, slot: null, task: '', spinId: '' },
               }))
             }
           />
         </label>
         <details>
-          <summary>Perguntas do quiz (mostra as respostas)</summary>
-          <p className="hint">Comece a linha com ? na pergunta, - na alternativa e * na certa.</p>
+          <summary>Perguntas da casa para o quiz (mostra as respostas)</summary>
+          <p className="hint">
+            Somam com as prontas. Comece a linha com ? na pergunta, - na alternativa e * na certa. A
+            voz do aparelho lê as suas.
+          </p>
           <textarea
-            rows={9}
-            aria-label="Perguntas do quiz"
-            value={quiz.text}
-            onChange={(e) => update((s) => ({ ...s, quiz: { ...s.quiz, text: e.target.value } }))}
+            rows={8}
+            aria-label="Perguntas da casa"
+            value={quiz.custom}
+            placeholder={'? Quem chegou primeiro na chácara?\n- Tio\n* Avó\n- Primo'}
+            onChange={(e) =>
+              update((s) => ({ ...s, quiz: { ...s.quiz, custom: e.target.value, current: '' } }))
+            }
           />
         </details>
       </section>
@@ -257,7 +283,7 @@ export function Ajustes({
               </select>
             </label>
             <label>
-              Link público, para o QR code
+              Link público, para o QR code (vazio = {linkCartela('') || 'nenhum'})
               <input
                 inputMode="url"
                 value={c.link}

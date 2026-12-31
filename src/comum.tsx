@@ -10,7 +10,7 @@ export const ABAS: { id: Screen; label: string }[] = [
   { id: 'placar', label: '🏆 Placar' },
   { id: 'tempo', label: '⏱️ Tempo' },
   { id: 'musica', label: '🎵 Música' },
-  { id: 'cartelas', label: '🎟️ Cartelas' },
+  { id: 'cartelas', label: '🎟️ Entrar' },
 ];
 export const abasDe = (s: GameState) =>
   ABAS.filter((a) => a.id !== 'cartelas' || s.settings.digitalCards);
@@ -44,6 +44,25 @@ export function Confetti() {
           key={i}
           style={{ left: `${p.left}%`, background: p.color, animationDelay: `${p.delay}s` }}
         />
+      ))}
+    </div>
+  );
+}
+
+/** Placar geral, no alto dos jogos que valem ponto. */
+export function Times({ state }: { state: GameState }) {
+  const max = Math.max(0, ...state.teams.map((t) => t.points));
+  if (!state.teams.length) return null;
+  return (
+    <div className="times" aria-label="Placar geral">
+      {state.teams.map((t) => (
+        <div key={t.id} style={{ background: t.color }}>
+          <span>
+            {max > 0 && t.points === max && '👑 '}
+            {t.name}
+          </span>
+          <b key={t.points}>{t.points}</b>
+        </div>
       ))}
     </div>
   );

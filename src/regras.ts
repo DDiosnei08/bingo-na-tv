@@ -11,26 +11,6 @@ export function sorte(n: number): number {
   return a[0] % n;
 }
 
-export interface Pergunta {
-  texto: string;
-  opcoes: string[];
-  certa: number;
-}
-
-export function lerQuiz(texto: string): Pergunta[] {
-  const q: Pergunta[] = [];
-  for (const l of linhas(texto)) {
-    const t = l.slice(1).trim();
-    const p = q[q.length - 1];
-    if (l[0] === '?') q.push({ texto: t, opcoes: [], certa: -1 });
-    else if (p && (l[0] === '-' || l[0] === '*')) {
-      if (l[0] === '*') p.certa = p.opcoes.length;
-      p.opcoes.push(t);
-    }
-  }
-  return q.filter((p) => p.opcoes.length > 1 && p.opcoes.length < 5 && p.certa >= 0);
-}
-
 /** A mesma cartela sai do mesmo número em qualquer aparelho. 0 = casa livre. */
 export function cartela(num: number): number[][] {
   let s = (num * 2654435761) >>> 0;

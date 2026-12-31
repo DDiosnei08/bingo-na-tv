@@ -1,11 +1,25 @@
 /** Tudo o que muda o jogo. O controle e o modo "tudo nesta tela" usam as mesmas ações. */
 import { GameState, Screen, Signal, boardRows, letterFor } from './state/types';
-import { lerQuiz, linhas, sorte } from './regras';
+import { linhas, sorte } from './regras';
+import {
+  MUSICAS,
+  chave,
+  fala,
+  falaPergunta,
+  falaResposta,
+  fatias,
+  perguntas,
+} from './conteudo';
 
 export type Update = (updater: (prev: GameState) => GameState) => void;
 
 export const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const sinal = (say: string[], ball?: number): Signal => ({ id: novoId(), say, ball });
+const sinal = (say: string[], ball?: number, party?: boolean): Signal => ({
+  id: novoId(),
+  say,
+  ball,
+  party,
+});
 const falaBola = (s: GameState, n: number) => [letterFor(n, s.bingo.maxNumber), String(n)];
 
 export const falarNaTv = (update: Update, chave: string) =>
@@ -18,7 +32,9 @@ export const irPara = (update: Update, screen: Screen) =>
       : {
           ...s,
           screen,
-          signal: sinal(screen === 'musica' && !s.guess.revealed ? ['musica'] : []),
+          signal: sinal(
+            screen === 'quiz' && !s.quiz.current ? ['quiz'] : screen === 'cartelas' ? ['entrar'] : [],
+          ),
           bingo: { ...s.bingo, checking: null, checkingCard: null },
         },
   );
@@ -100,7 +116,7 @@ export function validarBingo(state: GameState, update: Update): number[] {
         subtitle: prize ? `🎁 Ganhou: ${prize}` : 'Cartela conferida',
         screen: 'bingo',
       },
-      signal: sinal(['bingo']),
+      signal: sinal(['bingo'], undefined, true),
     }));
   return faltam;
 }
@@ -109,7 +125,7 @@ export const abrirCartela = (update: Update, num: number | null, ganhou = false)
   update((s) => ({
     ...s,
     bingo: { ...s.bingo, checkingCard: num },
-    signal: sinal(num ? [ganhou ? 'bingo' : 'falta'] : []),
+    signal: sinal(num ? [ganhou ? 'bingo' : 'falta'] : [], undefined, ganhou),
   }));
 
 /* ---------- ganhador ---------- */
@@ -117,7 +133,7 @@ export const anunciar = (update: Update, name: string, subtitle: string) =>
   update((s) => ({
     ...s,
     winner: { name: name.trim(), subtitle, screen: s.screen },
-    signal: sinal(['ganhador']),
+    signal: sinal(['ganhador'], undefined, true),
   }));
 export const fecharGanhador = (update: Update) =>
   update((s) => ({ ...s, winner: null, signal: sinal([]) }));
@@ -128,6 +144,32 @@ export const pontuar = (update: Update, id: string, delta: number) =>
     ...s,
     teams: s.teams.map((t) => (t.id === id ? { ...t, points: t.points + delta } : t)),
   }));
+
+/** Ponto ganho em um jogo: soma no placar geral e anuncia. */
+export const premiar = (update: Update, id: string, pontos: number) =>
+  update((s) => {
+    const time = s.teams.find((t) => t.id === id);
+    if (!time) return s;
+    return {
+      ...s,
+      teams: s.teams.map((t) => (t.id === id ? { ...t, points: t.points + pontos } : t)),
+      signal: sinal([fala(chave('t', time.name), `Ponto para o time ${time.name}!`)], undefined, true),
+    };
+  });
+
+export const anunciarCampeao = (update: Update) =>
+  update((s) => {
+    const max = Math.max(...s.teams.map((t) => t.points));
+    const topo = s.teams.filter((t) => t.points === max);
+    if (!topo.length) return s;
+    if (topo.length > 1) return { ...s, signal: sinal(['empate']) };
+    const { name } = topo[0];
+    return {
+      ...s,
+      winner: { name, subtitle: `🏆 Campeão da gincana com ${max} pontos!`, screen: s.screen },
+      signal: sinal([fala(chave('c', name), `O campeão da gincana é o time ${name}! Parabéns!`)], undefined, true),
+    };
+  });
 
 /* ---------- cronômetro ---------- */
 export const definirTempo = (update: Update, sec: number) =>
@@ -163,17 +205,39 @@ export const ajustarTempo = (update: Update, delta: number) =>
   });
 
 /* ---------- música ---------- */
+/** Uma música pronta, com a primeira dica. */
+export const novaMusica = (update: Update) =>
+  update((s) => {
+    const [m, used] = semRepetir(MUSICAS, s.guess.used, (x) => x.id);
+    return {
+      ...s,
+      guess: { title: `${m.titulo} — ${m.artista}`, revealed: false, card: m.id, clues: 1, used },
+      signal: sinal(['dica', falaDica(m.dicas[0])]),
+    };
+  });
+const falaDica = (d: string) => fala(chave('d', d), d);
+export const maisDica = (update: Update) =>
+  update((s) => {
+    const m = MUSICAS.find((x) => x.id === s.guess.card);
+    if (!m || s.guess.clues >= m.dicas.length) return s;
+    return {
+      ...s,
+      guess: { ...s.guess, clues: s.guess.clues + 1 },
+      signal: sinal([falaDica(m.dicas[s.guess.clues])]),
+    };
+  });
+/** O anfitrião toca a música por fora e guarda o nome. */
 export const guardarMusica = (update: Update, title: string) =>
   update((s) => ({
     ...s,
-    guess: { title: title.trim(), revealed: false },
-    signal: sinal(title.trim() ? [] : ['musica']),
+    guess: { ...s.guess, title: title.trim(), revealed: false, card: '', clues: 0 },
+    signal: sinal(['musica']),
   }));
 export const revelarMusica = (update: Update) =>
   update((s) => ({
     ...s,
     guess: { ...s.guess, revealed: true },
-    signal: sinal(['revelada']),
+    signal: sinal([s.guess.card ? fala(s.guess.card, `Era ${s.guess.title}`) : 'revelada'], undefined, true),
   }));
 
 /* ---------- sorteio ---------- */
@@ -199,24 +263,68 @@ export const recomecarSorteio = (update: Update) =>
 /* ---------- roleta ---------- */
 export const girarRoleta = (update: Update) =>
   update((s) => {
-    const n = linhas(s.wheel.items).length;
-    if (!n) return s;
-    const index = sorte(n);
-    const alvo = 360 - ((index + 0.5) * 360) / n;
+    const f = fatias(s.wheel.custom);
+    const slot = sorte(f.length);
+    const daFatia = s.wheel.used.filter((u) => f[slot].prendas.includes(u));
+    const [task, usadas] = semRepetir(f[slot].prendas, daFatia, (x) => x);
+    const alvo = 360 - ((slot + 0.5) * 360) / f.length;
     const angle = s.wheel.angle + 1800 + ((alvo - (s.wheel.angle % 360) + 360) % 360);
-    return { ...s, wheel: { ...s.wheel, index, angle, spinId: novoId() } };
+    const used = [...s.wheel.used.filter((u) => !f[slot].prendas.includes(u)), ...usadas];
+    return { ...s, wheel: { ...s.wheel, slot, task, angle, used, spinId: novoId() } };
   });
 
 /* ---------- quiz ---------- */
-export const revelarQuiz = (update: Update) =>
-  update((s) => ({ ...s, quiz: { ...s.quiz, revealed: true }, signal: sinal(['certa']) }));
+export const escolherTema = (update: Update, theme: string) =>
+  update((s) => ({ ...s, quiz: { ...s.quiz, theme } }));
+
 export const proximaPergunta = (update: Update) =>
+  update((s) => {
+    const todas = perguntas(s.quiz.custom);
+    const doTema = todas.filter((p) => !s.quiz.theme || p.tema === s.quiz.theme);
+    const lista = doTema.length ? doTema : todas;
+    const ids = new Set(lista.map((p) => p.id));
+    const outras = s.quiz.used.filter((u) => !ids.has(u));
+    const [p, usadas] = semRepetir(lista, s.quiz.used.filter((u) => ids.has(u)), (x) => x.id);
+    return {
+      ...s,
+      quiz: { ...s.quiz, current: p.id, revealed: false, used: [...outras, ...usadas] },
+      signal: sinal([falaPergunta(p)]),
+    };
+  });
+export const perguntaAtual = (s: GameState) =>
+  perguntas(s.quiz.custom).find((p) => p.id === s.quiz.current);
+export const lerPergunta = (update: Update) =>
+  update((s) => {
+    const p = perguntaAtual(s);
+    return p ? { ...s, signal: sinal([falaPergunta(p)]) } : s;
+  });
+export const revelarQuiz = (update: Update) =>
+  update((s) => {
+    const p = perguntaAtual(s);
+    if (!p) return s;
+    return {
+      ...s,
+      quiz: { ...s.quiz, revealed: true },
+      signal: sinal([falaResposta(p)], undefined, true),
+    };
+  });
+export const sairDaPergunta = (update: Update) =>
+  update((s) => ({ ...s, quiz: { ...s.quiz, current: '', revealed: false }, signal: sinal([]) }));
+
+/** Sorteia um que ainda não saiu; quando todos já saíram, recomeça. */
+function semRepetir<T>(lista: T[], usados: string[], id: (x: T) => string): [T, string[]] {
+  const ultimo = usados[usados.length - 1];
+  let livres = lista.filter((x) => !usados.includes(id(x)));
+  const recomeca = !livres.length;
+  if (recomeca) livres = lista.length > 1 ? lista.filter((x) => id(x) !== ultimo) : lista;
+  const x = livres[sorte(livres.length)];
+  return [x, recomeca ? [id(x)] : [...usados, id(x)]];
+}
+
+/* ---------- pedras e cartelas físicas, ou tudo pelo sistema ---------- */
+export const usarSistema = (update: Update, sim: boolean) =>
   update((s) => ({
     ...s,
-    quiz: {
-      ...s.quiz,
-      revealed: false,
-      index: (s.quiz.index + 1) % Math.max(1, lerQuiz(s.quiz.text).length),
-    },
-    signal: sinal([]),
+    settings: { ...s.settings, systemDraw: sim, digitalCards: sim },
+    bingo: { ...s.bingo, maxNumber: sim && !s.bingo.drawn.length ? 75 : s.bingo.maxNumber },
   }));

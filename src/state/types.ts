@@ -65,6 +65,11 @@ export interface GuessState {
    */
   title: string;
   revealed: boolean;
+  /** Música pronta, com dicas; vazio = o anfitrião toca a música e guarda o nome. */
+  card: string;
+  /** Quantas dicas já estão na tela. */
+  clues: number;
+  used: string[];
 }
 
 export interface WinnerState {
@@ -85,19 +90,26 @@ export interface RaffleState {
 }
 
 export interface WheelState {
-  /** Uma prenda por linha. */
-  items: string;
-  index: number | null;
+  /** Prendas da casa, somadas às prontas. Uma por linha; `# 🎤 Nome` abre uma fatia. */
+  custom: string;
+  slot: number | null;
+  task: string;
   /** Ângulo acumulado, em graus. */
   angle: number;
   spinId: string;
+  used: string[];
 }
 
 export interface QuizState {
-  /** Linhas: `? pergunta`, `- alternativa`, `* alternativa certa`. */
-  text: string;
-  index: number;
+  /** Perguntas da casa: `? pergunta`, `- alternativa`, `* alternativa certa`. */
+  custom: string;
+  /** Tema escolhido; vazio = todos. */
+  theme: string;
+  /** Id da pergunta na tela; vazio = abertura do quiz. */
+  current: string;
   revealed: boolean;
+  /** Ids das que já saíram, para não repetir. */
+  used: string[];
 }
 
 export interface Settings {
@@ -120,8 +132,11 @@ export interface Settings {
  */
 export interface Signal {
   id: string;
+  /** Chaves das falas gravadas; `chave|texto` lê o texto se não houver gravação. */
   say: string[];
   ball?: number;
+  /** Toca a fanfarra. */
+  party?: boolean;
 }
 
 export interface GameState {
@@ -142,59 +157,16 @@ export interface GameState {
 export const initialState: GameState = {
   screen: 'bingo',
   bingo: { maxNumber: 75, drawn: [], cardsInPlay: 0, prize: '', round: 1, checking: null, checkingCard: null },
-  teams: [],
+  teams: [
+    { id: 'azul', name: 'Azul', color: '#2f7bff', points: 0 },
+    { id: 'vermelho', name: 'Vermelho', color: '#ff4757', points: 0 },
+  ],
   timer: { durationSec: 60, endsAt: null, remainingSec: 60, running: false },
-  guess: { title: '', revealed: false },
+  guess: { title: '', revealed: false, card: '', clues: 0, used: [] },
   winner: null,
   raffle: { names: '', max: 70, drawn: [], spinId: '' },
-  wheel: { index: null, angle: 0, spinId: '', items: `Imite um animal até alguém adivinhar
-Cante um trecho de música de Natal
-Dance 20 segundos sem música
-Conte uma piada
-Elogie 3 pessoas da família
-Fale um trava-língua 3 vezes rápido
-Faça pose de estátua por 15 segundos
-Imite alguém da família
-Abrace quem está à sua direita
-Escolha alguém para pagar no seu lugar` },
-  quiz: { index: 0, revealed: false, text: `? Quantos lados tem um hexágono?
-- 5
-* 6
-- 7
-- 8
-? Qual é o maior planeta do Sistema Solar?
-- Saturno
-- Terra
-* Júpiter
-- Marte
-? Quantos jogadores de cada time ficam em campo no futebol?
-- 10
-* 11
-- 12
-- 9
-? Qual é a capital da Austrália?
-- Sydney
-- Melbourne
-* Camberra
-- Perth
-? Verdade ou mentira: a baleia é um peixe.
-- Verdade
-* Mentira
-? Qual fruta seca vira uva-passa?
-- Ameixa
-* Uva
-- Figo
-- Tâmara
-? Quantos minutos tem um dia inteiro?
-- 1.240
-* 1.440
-- 1.600
-- 2.400
-? Em que ano o Brasil ganhou a primeira Copa do Mundo?
-- 1950
-* 1958
-- 1962
-- 1970` },
+  wheel: { custom: '', slot: null, task: '', angle: 0, spinId: '', used: [] },
+  quiz: { custom: '', theme: '', current: '', revealed: false, used: [] },
   settings: {
     voice: true,
     big: true,

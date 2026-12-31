@@ -1,11 +1,10 @@
 /** Controle: comanda a tela da TV sem aparecer nela. */
 import { useState } from 'react';
 import { GameState, boardRows, letterFor } from './state/types';
-import { Update, anunciar, fecharGanhador, irPara } from './acoes';
-import { Bunting, abasDe, avisar, casa, formatTime, useTimerRemaining, useTocarNumero } from './comum';
+import { Update, anunciar, fecharGanhador, irPara, perguntaAtual } from './acoes';
+import { Bunting, Times, abasDe, avisar, casa, formatTime, useTimerRemaining, useTocarNumero } from './comum';
 import { Acoes, legendaDoGanhador } from './Barra';
 import { Ajustes, Equipes, Rodada } from './Ajustes';
-import { lerQuiz, linhas } from './regras';
 
 type P = { state: GameState; update: Update };
 
@@ -26,9 +25,10 @@ export function Controle({ state, update, aoSair }: P & { aoSair: () => void }) 
           <Ajustes state={state} update={update} aoSair={aoSair} />
         ) : (
           <>
+            {!['bingo', 'placar', 'cartelas'].includes(state.screen) && <Times state={state} />}
             <Painel state={state} update={update} />
             {state.screen === 'bingo' && <Rodada state={state} update={update} />}
-            {state.screen !== 'cartelas' && <Ganhador state={state} update={update} />}
+            {['bingo', 'sorteio', 'placar'].includes(state.screen) && <Ganhador state={state} update={update} />}
           </>
         )}
       </main>
@@ -53,10 +53,30 @@ export function Controle({ state, update, aoSair }: P & { aoSair: () => void }) 
   );
 }
 
-function abrirTv() {
+interface Telas {
+  screens: { availLeft: number; availTop: number; availWidth: number; availHeight: number }[];
+  currentScreen: unknown;
+}
+
+/** Abre a janela da TV, já na segunda tela quando o navegador deixa. */
+async function abrirTv() {
   const url = location.href.split(/[?#]/)[0] + '?tv=1';
-  if (!window.open(url, 'bingo-tv', 'popup,width=1280,height=720'))
-    avisar('O navegador bloqueou a janela. Abra o mesmo link em outra aba e escolha "TV".');
+  const w = window as Window & { getScreenDetails?: () => Promise<Telas> };
+  const estendida = (window.screen as Screen & { isExtended?: boolean }).isExtended;
+  let lugar = 'width=1280,height=720';
+  if (estendida)
+    try {
+      const d = await w.getScreenDetails?.();
+      const tv = d?.screens.find((s) => s !== d.currentScreen);
+      if (tv)
+        lugar = `left=${tv.availLeft},top=${tv.availTop},width=${tv.availWidth},height=${tv.availHeight}`;
+    } catch {
+      /* sem permissão: a pessoa arrasta a janela */
+    }
+  if (!window.open(url, 'bingo-tv', 'popup,' + lugar))
+    avisar('O navegador bloqueou a janela. Toque de novo em "Abrir tela da TV".');
+  else if (estendida === false)
+    avisar('Só achei uma tela. Ligue o cabo HDMI, aperte Windows + P e escolha "Estender".');
 }
 
 function Painel({ state, update }: P) {
@@ -64,7 +84,12 @@ function Painel({ state, update }: P) {
     case 'bingo':
       return <PainelBingo state={state} update={update} />;
     case 'placar':
-      return <Equipes state={state} update={update} />;
+      return (
+        <>
+          <Equipes state={state} update={update} />
+          <Acoes state={state} update={update} />
+        </>
+      );
     case 'tempo':
       return <PainelTempo state={state} update={update} />;
     default:
@@ -82,7 +107,7 @@ function Painel({ state, update }: P) {
 
 /** O que só quem controla precisa ver. */
 function Resumo({ state }: { state: GameState }) {
-  const { raffle, wheel, quiz, screen } = state;
+  const { raffle, wheel, guess, screen } = state;
   if (screen === 'sorteio')
     return (
       <p>
@@ -95,13 +120,9 @@ function Resumo({ state }: { state: GameState }) {
         )}
       </p>
     );
-  if (screen === 'roleta') {
-    const item = wheel.index === null ? '' : linhas(wheel.items)[wheel.index];
-    return <p>{item ? `Prenda: ${wheel.index! + 1}. ${item}` : 'Gire e pague a prenda.'}</p>;
-  }
+  if (screen === 'roleta') return <p>{wheel.task || 'Um time gira por vez.'}</p>;
   if (screen === 'quiz') {
-    const q = lerQuiz(quiz.text);
-    const p = q[quiz.index % (q.length || 1)];
+    const p = perguntaAtual(state);
     return p ? (
       <p>
         {p.texto}
@@ -112,17 +133,25 @@ function Resumo({ state }: { state: GameState }) {
         </strong>
       </p>
     ) : (
-      <p>Escreva as perguntas em Ajustes.</p>
+      <p>Escolha o tema e comece. A voz lê cada pergunta.</p>
     );
   }
   if (screen === 'musica')
-    return (
-      <p className="hint">
-        Toque a música no YouTube, fora do app, e guarde o nome aqui. Ele só aparece na TV quando
-        você revelar.
+    return guess.title ? (
+      <p>
+        Resposta (só você vê): <strong>{guess.title}</strong>{' '}
+        <a
+          href={'https://www.youtube.com/results?search_query=' + encodeURIComponent(guess.title)}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Procurar no YouTube
+        </a>
       </p>
+    ) : (
+      <p>Com dicas, a voz lê até três. Por fora, você toca a música e guarda o nome.</p>
     );
-  return <p>O QR code das cartelas está na TV. O link se muda em Ajustes.</p>;
+  return <p>O QR code está na TV. Quando todos entrarem, comece o bingo.</p>;
 }
 
 function PainelBingo({ state, update }: P) {
