@@ -1,3 +1,5 @@
+import { EXTRAS } from '../extras';
+
 /**
  * Tipos do estado compartilhado do Bingo na TV.
  *
@@ -262,7 +264,7 @@ export const initialState: GameState = {
   timer: { durationSec: 60, endsAt: null, remainingSec: 60, running: false },
   guess: { title: '', revealed: false, card: '', clues: 0, used: [] },
   winner: null,
-  raffle: { names: '', max: 70, drawn: [], spinId: '' },
+  raffle: { names: EXTRAS.nomes, max: 70, drawn: [], spinId: '' },
   wheel: { custom: '', slot: null, task: '', angle: 0, spinId: '', used: [] },
   quiz: {
     custom: '',

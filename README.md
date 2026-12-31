@@ -28,6 +28,9 @@ controle, toque em "Abrir tela da TV" e arraste a janela para a TV (HDMI no modo
 Não instala nada, não entra em conta e funciona sem internet. O passo a passo completo
 está em `notebook/LEIA-PRIMEIRO.txt`.
 
+**Extras (opcional):** se houver um `extras.js` ao lado do `bingo-tv.html`, o jogo ganha sons, produtos com foto
+e nomes próprios. Ele é montado por `ferramentas/extras.py` e não vai para o Git.
+
 ## 📱 Celular espelhado
 
 `para-o-muse/bingo-tv.html` é o app inteiro em um arquivo, com a voz dentro. Abra e

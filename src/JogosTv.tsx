@@ -119,9 +119,9 @@ export function TvPreco({ state }: P) {
     );
   const perto = revealed ? maisPerto(state) : [];
   return (
-    <div className="tv-center">
+    <div className={'tv-center' + (v.foto ? ' com-foto' : '')}>
       {perto.length > 0 && <Confetti />}
-      <div className="emojao">{v.emoji}</div>
+      {v.foto ? <img className="foto-produto" src={v.foto} alt="" /> : <div className="emojao">{v.emoji}</div>}
       <h1 className="tv-pergunta">{v.texto}</h1>
       {revealed && <div className="valor">{escrever(v.valor, v.unidade)}</div>}
       <div className="palpites">

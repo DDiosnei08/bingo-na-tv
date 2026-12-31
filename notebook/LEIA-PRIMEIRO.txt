@@ -42,7 +42,8 @@ O PAINEL
    Jogar (marcar pedra, girar, sortear) tira da TV o que estiver cobrindo.
    Em cima: placar. Use - e + ou digite os pontos.
    A esquerda: os jogos e, embaixo deles, as telas que cobrem a TV.
-   Embaixo: os sons. Teclas 1 a 9 e 0: aplausos, acertou, vitoria, caixa,
+   Embaixo: os sons. Com o extras.js do pendrive nesta pasta, aparece
+   tambem o botao "Sons de TV". Teclas 1 a 9 e 0: aplausos, acertou, vitoria, caixa,
    errou, que pena, risada, tambor, gongo e buzina. Esc para tudo.
 
 FOTOS DO PESSOAL (precisa de internet no notebook)

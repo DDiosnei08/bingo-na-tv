@@ -1,4 +1,5 @@
 /** Sons e voz. A voz é gravada (src/voz); sem gravação, usa a voz do aparelho. */
+import { EXTRAS } from './extras';
 
 const arquivos = import.meta.glob<string>('./voz/*.mp3', {
   eager: true,
@@ -7,6 +8,7 @@ const arquivos = import.meta.glob<string>('./voz/*.mp3', {
 });
 const VOZ: Record<string, string> = {};
 for (const [k, v] of Object.entries(arquivos)) VOZ[k.slice(6, -4)] = v;
+for (const [k, v] of Object.entries(EXTRAS.falas)) VOZ[k] = 'data:audio/mpeg;base64,' + v;
 
 let ac: AudioContext | undefined;
 let vez = 0;

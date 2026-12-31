@@ -22,6 +22,14 @@ if not defined NAV (
   start "" "bingo-tv.html"
   exit /b 0
 )
+set "PRIMEIRA="
+if not exist "dados-do-jogo" set "PRIMEIRA=1"
+echo.
+echo  Abrindo o Bingo na TV...
+if defined PRIMEIRA echo  Na primeira vez demora mais: pode levar 1 minuto no pendrive.
+echo  Espere a janela do jogo aparecer. Nao clique de novo.
+echo.
 set "PASTA=%~dp0"
 set "PASTA=%PASTA:\=/%"
-start "" "%NAV%" --user-data-dir="%~dp0dados-do-jogo" --no-first-run --no-default-browser-check --disable-sync --disable-component-update --disable-background-networking --autoplay-policy=no-user-gesture-required --new-window "file:///%PASTA%bingo-tv.html?controle=1"
+start "" "%NAV%" --user-data-dir="%~dp0dados-do-jogo" --no-first-run --no-default-browser-check --disable-sync --disable-component-update --disable-background-networking --disk-cache-size=1 --disable-gpu-shader-disk-cache --disable-breakpad --disable-crash-reporter --autoplay-policy=no-user-gesture-required --new-window "file:///%PASTA%bingo-tv.html?controle=1"
+if defined PRIMEIRA (timeout /t 25 /nobreak >nul) else (timeout /t 5 /nobreak >nul)

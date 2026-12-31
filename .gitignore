@@ -8,3 +8,4 @@ dist
 *.tsbuildinfo
 dados-do-jogo
 __pycache__
+extras.js

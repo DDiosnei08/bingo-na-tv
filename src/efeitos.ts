@@ -1,5 +1,6 @@
 /** Efeitos sonoros feitos na hora pelo navegador, sem nenhum arquivo. */
 import { contexto, falar, fanfarra, tom } from './som';
+import { EXTRAS } from './extras';
 import { lerSom } from './sons';
 
 const arquivos = import.meta.glob<string>('./sons/*.mp3', {
@@ -210,9 +211,20 @@ export const EFEITOS: Record<string, Efeito> = {
   trilha: { nome: '😰 Trilha', grupo: 'fundo', tocar: () => alternarFundo('trilha', () => fundoGravado('trilha', trilha)) },
   elevador: { nome: '🎶 Elevador', grupo: 'fundo', tocar: () => alternarFundo('elevador', () => fundoGravado('elevador', elevador)) },
 };
-/** `parar`, um efeito daqui, ou `meu:id` para um som da pessoa. */
+let sonsDeTv: AudioBufferSourceNode | undefined;
+/** `parar`, um efeito daqui, `tv:id` de `extras.js` ou `meu:id` para um som da pessoa. */
 export async function tocarEfeito(k: string) {
   if (k === 'parar') return pararSons();
+  if (k.startsWith('tv:')) {
+    const som = EXTRAS.sons.find((s) => s.id === k.slice(3));
+    const ac = contexto();
+    if (!ac || !som) return;
+    const b = await (prontos[k] ??= ac.decodeAudioData(Uint8Array.from(atob(som.dados), (c) => c.charCodeAt(0)).buffer));
+    // Um por vez: são falas, e duas juntas ninguém entende.
+    sonsDeTv?.stop();
+    sonsDeTv = tocarBuffer(b);
+    return;
+  }
   if (!k.startsWith('meu:')) return EFEITOS[k]?.tocar();
   const ac = contexto();
   const dados = await lerSom(k.slice(4)).catch(() => undefined);

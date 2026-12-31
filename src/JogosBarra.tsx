@@ -5,6 +5,7 @@ import { Update, cobrir, efeito, irPara } from './acoes';
 import { Certeza, avisar, useBomba } from './comum';
 import { Pontuar, useTrava } from './Pontuar';
 import { EFEITOS } from './efeitos';
+import { EXTRAS } from './extras';
 import { lerNumero, perguntas } from './conteudo';
 import {
   PREMIOS,
@@ -66,11 +67,46 @@ export function MesaDeSom({ state, update, teclas }: P & { teclas?: boolean }) {
       </button>
     );
   };
+  const [tv, setTv] = useState(false);
+  const grupos = [...new Set(EXTRAS.sons.map((s) => s.grupo))];
   return (
     <div className="mesa sons" role="group" aria-label="Efeitos sonoros">
+      {tv && (
+        <div className="sons-tv" role="dialog" aria-label="Sons de TV">
+          <div className="row">
+            <h2>📺 Sons de TV</h2>
+            <button className="btn chip" onClick={() => efeito(update, 'parar')}>
+              ⏹️ Parar
+            </button>
+            <button className="btn" onClick={() => setTv(false)}>
+              Fechar
+            </button>
+          </div>
+          <div className="sons-grupos">
+            {grupos.map((g) => (
+              <section key={g}>
+                <h3>{g}</h3>
+                {EXTRAS.sons
+                  .filter((s) => s.grupo === g)
+                  .map((s) => (
+                    <button key={s.id} onClick={() => efeito(update, 'tv:' + s.id)}>
+                      {s.nome}
+                    </button>
+                  ))}
+              </section>
+            ))}
+          </div>
+        </div>
+      )}
       {botao('parar', '⏹️ Parar', 'parar', 'Esc')}
       {Object.entries(EFEITOS).map(([k, e], i) =>
         botao(k, e.nome, e.grupo, i < 10 ? (i + 1) % 10 : undefined),
+      )}
+      {grupos.length > 0 && (
+        <button className="som da-tv" title="Silvio, Faustão, Chaves e outros" aria-expanded={tv} onClick={() => setTv(!tv)}>
+          <span aria-hidden>📺</span>
+          Sons de TV
+        </button>
       )}
       {state.sons.map((s) => botao('meu:' + s.id, '⭐ ' + s.nome, 'meu'))}
     </div>
@@ -240,9 +276,16 @@ export function AcoesPreco({ state, update }: P) {
           💰 Revelar
         </button>
       )}
-      <button className={'btn' + (v && !preco.revealed ? ' chip' : '')} onClick={() => novoValor(update)}>
-        {v ? 'Próximo' : '▶️ Começar'}
-      </button>
+      {v && !preco.revealed && Object.keys(preco.guesses).length ? (
+        // Já tem palpite: pular agora perderia os pontos da rodada.
+        <Certeza className="btn chip" onClick={() => novoValor(update)}>
+          Próximo
+        </Certeza>
+      ) : (
+        <button className={'btn' + (v && !preco.revealed ? ' chip' : '')} onClick={() => novoValor(update)}>
+          {v ? 'Próximo' : '▶️ Começar'}
+        </button>
+      )}
     </>
   );
 }

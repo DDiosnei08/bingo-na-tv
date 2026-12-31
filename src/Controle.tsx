@@ -244,11 +244,14 @@ function Resumo({ state }: { state: GameState }) {
   if (screen === 'preco') {
     const v = valorAtual(state);
     return v ? (
-      <p>
-        {v.texto}
-        <br />
-        Resposta (só você vê): <strong>{escrever(v.valor, v.unidade)}</strong>
-      </p>
+      <div className="row">
+        {v.foto && <img className="mini-produto" src={v.foto} alt="" />}
+        <p>
+          {v.texto}
+          <br />
+          Resposta (só você vê): <strong>{escrever(v.valor, v.unidade)}</strong>
+        </p>
+      </div>
     ) : (
       <p>Quem chegar mais perto ganha 10 pontos. Ponha seus produtos e preços em "Conteúdo deste jogo".</p>
     );

@@ -6,6 +6,8 @@ import { apagarSom, guardarSom } from './sons';
 import { linkCartela } from './link';
 import { Certeza, avisar } from './comum';
 import { linhas } from './regras';
+import { PRODUTOS, valores } from './conteudo';
+import { escrever, novoValor } from './jogos';
 
 type P = { state: GameState; update: Update };
 const TEAM_COLORS = ['#ff4757', '#2f7bff', '#12b886', '#f5a623', '#9b59d0', '#ff6b9d'];
@@ -390,6 +392,25 @@ export function Conteudo({ tela, state, update }: P & { tela: Screen }) {
             }
           />
         </details>
+        {PRODUTOS.length > 0 && (
+          <details>
+            <summary>{PRODUTOS.length} produtos com foto (mostra os preços)</summary>
+            <p className="hint">
+              Toque em um para mostrar na TV. Para trocar o preço, escreva o mesmo nome na lista de cima com o preço novo.
+            </p>
+            <div className="produtos">
+              {valores(preco.custom)
+                .filter((v) => v.foto)
+                .map((v) => (
+                  <button key={v.id} className={preco.used.includes(v.id) ? 'usado' : ''} onClick={() => novoValor(update, v.id)}>
+                    <img src={v.foto} alt="" loading="lazy" />
+                    {v.texto.slice('Quanto custa: '.length, -1)}
+                    <strong>{escrever(v.valor, v.unidade)}</strong>
+                  </button>
+                ))}
+            </div>
+          </details>
+        )}
         </>
       );
     case 'caixas':

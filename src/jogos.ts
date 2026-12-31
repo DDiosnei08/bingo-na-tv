@@ -1,7 +1,7 @@
 /** Regras do Show do Milhão, Preço Certo, Bomba, Caixas e Imagem Oculta. */
 import type { GameState } from './state/types';
 import { Update, naTv, novoId, semRepetir, sinal } from './acoes';
-import { chave, fala, falaPergunta, falaResposta, perguntas, BOMBAS, IMAGENS, valores, conteudoCaixas } from './conteudo';
+import { chave, chaveValor, fala, falaPergunta, falaResposta, perguntas, BOMBAS, IMAGENS, valores, conteudoCaixas } from './conteudo';
 import { sorte } from './regras';
 
 const muda =
@@ -101,9 +101,14 @@ export const sairDoQuiz = (update: Update) =>
 /* ---------- Preço Certo ---------- */
 const preco = muda('preco');
 export const valorAtual = (s: GameState) => valores(s.preco.custom).find((v) => v.id === s.preco.current);
-export const novoValor = (update: Update) =>
+/** Sorteia, ou mostra o que foi escolhido na lista. */
+export const novoValor = (update: Update, id?: string) =>
   naTv(update)((s) => {
-    const [v, used] = semRepetir(valores(s.preco.custom), s.preco.used, (x) => x.id);
+    const todos = valores(s.preco.custom);
+    const escolhido = todos.find((x) => x.id === id);
+    const [v, used] = escolhido
+      ? [escolhido, [...new Set([...s.preco.used, escolhido.id])]] as [typeof escolhido, string[]]
+      : semRepetir(todos, s.preco.used, (x) => x.id);
     return {
       ...preco(s, { current: v.id, used, guesses: {}, revealed: false }),
       signal: sinal([fala(chave('v', v.texto), v.texto), 'palpites']),
@@ -132,7 +137,7 @@ export const revelarValor = (update: Update) =>
     return {
       ...preco(s, { revealed: true }),
       teams: s.teams.map((t) => (ganhou.includes(t.id) ? { ...t, points: t.points + 10 } : t)),
-      signal: sinal([fala(chave('w', v.texto), `Resposta: ${escrever(v.valor, v.unidade)}`)]),
+      signal: sinal([fala(chaveValor(v), `Resposta: ${escrever(v.valor, v.unidade)}`)]),
       fx: { id: novoId(), name: 'caixa' },
     };
   });
