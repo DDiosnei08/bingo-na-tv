@@ -253,14 +253,13 @@ export function TvImagem({ state }: P) {
       x.fillText(emoji, 240, 260);
       pintar(e, 480, 480);
     } else {
-      const src = lerFoto(id);
-      if (!src) {
-        setFalta(true);
-        return;
-      }
-      const img = new Image();
-      img.onload = () => vale && pintar(img, img.naturalWidth, img.naturalHeight);
-      img.src = src;
+      void lerFoto(id).then((src) => {
+        if (!vale) return;
+        if (!src) return setFalta(true);
+        const img = new Image();
+        img.onload = () => vale && pintar(img, img.naturalWidth, img.naturalHeight);
+        img.src = src;
+      });
     }
     return () => {
       vale = false;

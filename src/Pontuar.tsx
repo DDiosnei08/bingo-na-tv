@@ -1,5 +1,5 @@
 /** Dá os pontos da jogada para um time. Uma vez por `rodada`, com desfazer. */
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { GameState, initialState } from './state/types';
 import { Update, pontuar, premiar } from './acoes';
 
@@ -14,6 +14,9 @@ export function useTrava(ms: number) {
   return [presa, () => setPresa(true)] as const;
 }
 
+/** No controle, os pontos ficam no cartão do jogo, e não entre os botões dele. */
+export const PontosNoCartao = createContext(false);
+
 export function Pontuar({
   state,
   update,
@@ -26,6 +29,7 @@ export function Pontuar({
   rodada: string;
 }) {
   const [dado, setDado] = useState<{ rodada: string; id: string; nome: string; valor: number }>();
+  if (useContext(PontosNoCartao)) return null;
   if (!state.teams.length)
     return (
       <button

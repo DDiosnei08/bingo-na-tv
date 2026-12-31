@@ -77,7 +77,7 @@ export function MesaDeSom({ state, update, teclas }: P & { teclas?: boolean }) {
   );
 }
 
-const TELAS = { suspense: '❔ Suspense', podio: '🏆 Pódio', contagem: '⏳ Contagem', fotos: '📷 Fotos' };
+const TELAS = { suspense: '❔ Suspense', podio: '🏆 Pódio', contagem: '⏳ Contagem', fotos: '📷 Fotos', qr: '📱 QR code' };
 
 export function TelasDeEspera({ state, update }: P) {
   if (state.espera)
@@ -307,7 +307,8 @@ export function AcoesCaixas({ state, update, naTela }: P) {
 }
 
 export function AcoesImagem({ state, update }: P) {
-  const { photos, current, step } = state.imagem;
+  const { current, step } = state.imagem;
+  const photos = state.imagem.photos.filter((f) => !f.semJogo);
   const f = imagemAtual(state);
   return (
     <>

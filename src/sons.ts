@@ -7,7 +7,7 @@ function banco(): Promise<IDBDatabase> {
     r.onerror = () => erro(r.error);
   });
 }
-async function usar<T>(modo: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+export async function usar<T>(modo: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await banco();
   try {
     return await new Promise((ok, erro) => {

@@ -45,6 +45,7 @@ function normalize(parsed: Partial<GameState>): GameState {
     bomba: { ...initialState.bomba, ...parsed.bomba },
     caixas: { ...initialState.caixas, ...parsed.caixas },
     imagem: { ...initialState.imagem, ...parsed.imagem },
+    fotos: { ...initialState.fotos, ...parsed.fotos },
     stop: { ...initialState.stop, ...parsed.stop },
     settings: { ...initialState.settings, ...parsed.settings },
     teams: Array.isArray(parsed.teams) ? parsed.teams : initialState.teams,

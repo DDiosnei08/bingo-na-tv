@@ -6,6 +6,9 @@ import { imagemAtual, perguntaAtual, valorAtual, escrever } from './jogos';
 import { MesaDeSom, TelasDeEspera } from './JogosBarra';
 import { abasDe, avisar, casa, formatTime, useTimerRemaining, useTocarNumero } from './comum';
 import { Acoes, legendaDoGanhador } from './Barra';
+import { PainelFotos, useReceberFotos } from './PainelFotos';
+import { PontosNoCartao } from './Pontuar';
+import { PontosDoJogo } from './PontosDoJogo';
 import { Ajustes, CampoNumero, Conteudo, Equipes, Rodada } from './Ajustes';
 
 type P = { state: GameState; update: Update };
@@ -20,14 +23,28 @@ const GRUPOS: { nome: string; telas: Screen[] }[] = [
 ];
 
 export function Controle({ state, update, aoSair }: P & { aoSair: () => void }) {
-  const [ajustes, setAjustes] = useState(false);
+  const [aberto, setAberto] = useState<'' | 'ajustes' | 'fotos'>('');
+  const situacao = useReceberFotos({ state, update });
+  const novas = state.fotos.pendentes.length;
   const abas = abasDe(state);
   const { screen } = state;
   return (
     <div className="admin">
       <header className="topo">
-        <Pontos state={state} update={update} aoCriar={() => irPara(update, 'placar')} />
-        <button className={'btn chip' + (ajustes ? ' ligado' : '')} onClick={() => setAjustes(!ajustes)}>
+        <Pontos state={state} update={update} aoCriar={() => {
+            setAberto('');
+            irPara(update, 'placar');
+          }} />
+        <button
+          className={'btn chip' + (aberto === 'fotos' ? ' ligado' : '') + (novas ? ' novidade' : '')}
+          onClick={() => setAberto(aberto === 'fotos' ? '' : 'fotos')}
+        >
+          📷 Fotos{novas > 0 && ` (${novas})`}
+        </button>
+        <button
+          className={'btn chip' + (aberto === 'ajustes' ? ' ligado' : '')}
+          onClick={() => setAberto(aberto === 'ajustes' ? '' : 'ajustes')}
+        >
           ⚙️ Ajustes
         </button>
         <button className="btn" onClick={abrirTv}>
@@ -45,9 +62,9 @@ export function Controle({ state, update, aoSair }: P & { aoSair: () => void }) 
                 .map((t) => (
                   <button
                     key={t.id}
-                    className={!ajustes && screen === t.id ? 'active' : ''}
+                    className={!aberto && screen === t.id ? 'active' : ''}
                     onClick={() => {
-                      setAjustes(false);
+                      setAberto('');
                       irPara(update, t.id);
                     }}
                   >
@@ -61,14 +78,21 @@ export function Controle({ state, update, aoSair }: P & { aoSair: () => void }) 
         <TelasDeEspera state={state} update={update} />
       </aside>
       <main className="admin-main">
-        {ajustes ? (
+        {aberto === 'fotos' ? (
+          <div className="ajustes">
+            <PainelFotos state={state} update={update} situacao={situacao} />
+          </div>
+        ) : aberto ? (
           <div className="ajustes">
             <Ajustes state={state} update={update} aoSair={aoSair} />
           </div>
         ) : (
           <div className="jogo">
-            <div>
-              <Painel state={state} update={update} />
+            <div className="principal-jogo">
+              <PontosNoCartao.Provider value>
+                <Painel state={state} update={update} />
+              </PontosNoCartao.Provider>
+              <PontosDoJogo state={state} update={update} />
             </div>
             <Extras state={state} update={update} />
           </div>

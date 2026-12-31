@@ -187,7 +187,7 @@ export const imagemAtual = (s: GameState) =>
   s.imagem.photos.find((f) => f.id === s.imagem.current) ?? IMAGENS.find((f) => f.id === s.imagem.current);
 export const novaImagem = (update: Update, soFotos: boolean) =>
   update((s) => {
-    const lista = soFotos ? s.imagem.photos : IMAGENS;
+    const lista = soFotos ? s.imagem.photos.filter((f) => !f.semJogo) : IMAGENS;
     if (!lista.length) return s;
     const ids = lista.map((x) => x.id);
     const [f, usadas] = semRepetir<{ id: string }>(lista, s.imagem.used.filter((u) => ids.includes(u)), (x) => x.id);

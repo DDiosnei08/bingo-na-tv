@@ -164,11 +164,27 @@ export interface StopState {
   used: string[];
 }
 
-export type Espera = 'podio' | 'contagem' | 'fotos' | 'suspense';
+export type Espera = 'podio' | 'contagem' | 'fotos' | 'suspense' | 'qr';
+
+export interface Photo {
+  id: string;
+  nome: string;
+  voz?: string;
+  /** Quem mandou pelo QR code. */
+  de?: string;
+  semTv?: boolean;
+  semJogo?: boolean;
+}
+export interface FotosState {
+  /** Chave que vai no QR code. */
+  sala: string;
+  aberto: boolean;
+  pendentes: { id: string; de: string }[];
+}
 
 export interface ImageState {
   /** Só id e nome: a foto fica em `fotos.ts`, neste navegador. */
-  photos: { id: string; nome: string; voz?: string }[];
+  photos: Photo[];
   current: string;
   step: number;
   used: string[];
@@ -176,8 +192,9 @@ export interface ImageState {
 
 export interface Settings {
   voice: boolean;
-  /** Mostrar a pedra em tela cheia quando sai. */
-  big: boolean;
+  /** Cobrir a tela inteira com a pedra que saiu. */
+  cheia: boolean;
+  /** Quanto tempo a pedra fica em destaque. */
   bigSec: number;
   /** Sem pedras físicas: o app sorteia. */
   systemDraw: boolean;
@@ -222,6 +239,7 @@ export interface GameState {
   /** Tela que cobre a TV entre os jogos. */
   espera: Espera | null;
   settings: Settings;
+  fotos: FotosState;
   /** Sons da pessoa: só id e nome; o áudio fica em `sons.ts`. */
   sons: { id: string; nome: string }[];
   signal: Signal | null;
@@ -269,7 +287,7 @@ export const initialState: GameState = {
   espera: null,
   settings: {
     voice: true,
-    big: true,
+    cheia: false,
     bigSec: 5,
     systemDraw: false,
     digitalCards: false,
@@ -277,6 +295,7 @@ export const initialState: GameState = {
     link: '',
     countdown: '',
   },
+  fotos: { sala: '', aberto: false, pendentes: [] },
   sons: [],
   signal: null,
   fx: null,

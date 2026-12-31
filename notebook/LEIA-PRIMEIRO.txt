@@ -40,6 +40,12 @@ O PAINEL
    Embaixo: os sons. Teclas 1 a 9 e 0: aplausos, acertou, vitoria, caixa,
    errou, que pena, risada, tambor, gongo e buzina. Esc para tudo.
 
+FOTOS DO PESSOAL (precisa de internet no notebook)
+   1. Clique em "Fotos", em cima, e em "Receber fotos".
+   2. Clique em "Mostrar o QR na TV". Cada um manda pelo celular.
+   3. Aceite ou recuse cada foto em "Para aprovar".
+   4. "Passar as fotos na TV" liga a roda de fotos; clique de novo para parar.
+
 SE QUISER A MESMA IMAGEM NAS DUAS TELAS
    Aperte Windows + P > DUPLICAR, abra  bingo-tv.html  com dois cliques
    e escolha "Espelhar esta tela".

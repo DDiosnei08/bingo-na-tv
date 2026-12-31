@@ -29,16 +29,16 @@ import {
 import { calar, falar, fanfarra, ligarSom, somLigado, tom } from './som';
 import { cartela, linhas, sorte, venceu } from './regras';
 import { MUSICAS, falaPrenda, fatias } from './conteudo';
-import { linkCartela } from './link';
 import { TvBomba, TvCaixas, TvImagem, TvPreco, TvQuiz, TvStop } from './JogosTv';
 import { Espera } from './Espera';
+import { Entrada } from './Entrada';
+import { PainelFotos, useReceberFotos } from './PainelFotos';
 import { tocarEfeito } from './efeitos';
-import { qr } from './qr.js';
 import { Barra } from './Barra';
 import { Ajustes } from './Ajustes';
 import { CartelaVista } from './Cartela';
 
-/** Fala, toca e mostra a pedra gigante a cada novidade. */
+/** Fala, toca e destaca a pedra a cada novidade. */
 function useNovidades(state: GameState) {
   const { signal, settings } = state;
   const visto = useRef(signal?.id);
@@ -51,7 +51,7 @@ function useNovidades(state: GameState) {
     visto.current = signal.id;
     const { ball, say } = signal;
     calar();
-    setGigante(ball && cfg.current.big ? ball : null);
+    setGigante(ball ?? null);
     if (ball) {
       tom(660);
       tom(880, 0.12);
@@ -102,6 +102,12 @@ export function Tela({
 }) {
   const [gigante, fecharGigante] = useNovidades(state);
   const [ajustes, setAjustes] = useState(false);
+  const nada = () => {};
+  // Só quem comanda recebe; a janela da TV não.
+  const situacao = useReceberFotos({
+    state: update ? state : { ...state, fotos: { ...state.fotos, aberto: false } },
+    update: update ?? nada,
+  });
   const [som, setSom] = useState(somLigado());
   const { maxNumber, checkingCard } = state.bingo;
 
@@ -128,7 +134,7 @@ export function Tela({
             </button>
           ))}
           <button className={ajustes ? 'active' : ''} onClick={() => setAjustes(true)}>
-            ⚙️ Ajustes
+            ⚙️ Ajustes{state.fotos.pendentes.length > 0 && ` (${state.fotos.pendentes.length} 📷)`}
           </button>
         </nav>
       ) : (
@@ -138,11 +144,12 @@ export function Tela({
       {update && ajustes ? (
         <div className="painel">
           <Ajustes state={state} update={update} aoSair={aoSair} completo />
+          <PainelFotos state={state} update={update} situacao={situacao} />
         </div>
       ) : (
         <>
           {!['bingo', 'placar', 'cartelas'].includes(state.screen) && <Times state={state} />}
-          {state.screen === 'bingo' && <TvBingo state={state} update={update} />}
+          {state.screen === 'bingo' && <TvBingo state={state} update={update} destaque={gigante} />}
           {state.screen === 'placar' && <TvPlacar state={state} update={update} />}
           {state.screen === 'tempo' && <TvTempo state={state} />}
           {state.screen === 'musica' && <TvMusica state={state} />}
@@ -154,7 +161,7 @@ export function Tela({
           {state.screen === 'caixas' && <TvCaixas state={state} update={update} />}
           {state.screen === 'imagem' && <TvImagem state={state} />}
           {state.screen === 'stop' && <TvStop state={state} />}
-          {state.screen === 'cartelas' && <TvCartelas state={state} />}
+          {state.screen === 'cartelas' && <Entrada state={state} />}
           {update && <Barra state={state} update={update} />}
         </>
       )}
@@ -208,7 +215,7 @@ export function Tela({
         </div>
       )}
 
-      {gigante !== null && (
+      {gigante !== null && state.settings.cheia && (
         <div
           className={'gigante' + (gigante > 99 ? ' tres' : '')}
           style={{ borderColor: colorFor(gigante, maxNumber) }}
@@ -229,7 +236,15 @@ export function Tela({
 const venceuCartela = (s: GameState, num: number) =>
   venceu(cartela(num), s.bingo.drawn, s.settings.cardRule);
 
-function TvBingo({ state, update }: { state: GameState; update?: Update }) {
+function TvBingo({
+  state,
+  update,
+  destaque,
+}: {
+  state: GameState;
+  update?: Update;
+  destaque: number | null;
+}) {
   const { maxNumber, drawn, cardsInPlay, prize, round, checking } = state.bingo;
   const { armado, tocar } = useTocarNumero(state, update ?? (() => {}));
   const current = drawn[drawn.length - 1];
@@ -246,7 +261,11 @@ function TvBingo({ state, update }: { state: GameState; update?: Update }) {
           current && <div className="saiu-agora">SAIU AGORA</div>
         )}
         {current ? (
-          <div className="ball" style={{ borderColor: colorFor(current, maxNumber), color: '#10233f' }}>
+          <div
+            key={state.signal?.id}
+            className={'ball' + (destaque === current ? ' destaque' : '')}
+            style={{ borderColor: colorFor(current, maxNumber), color: '#10233f' }}
+          >
             {letter && (
               <span className="ball-letter" style={{ color: colorFor(current, maxNumber) }}>
                 {letter}
@@ -514,42 +533,6 @@ function TvRoleta({ state }: { state: GameState }) {
             <p>Um time por vez. Cumpriu a prenda? 10 pontos para o time.</p>
           </>
         )}
-      </div>
-    </div>
-  );
-}
-
-function TvCartelas({ state }: { state: GameState }) {
-  const link = linkCartela(state.settings.link);
-  const m = link ? qr(link) : null;
-  return (
-    <div className="tv-entrar">
-      {m && (
-        <svg
-          className="qr"
-          viewBox={`-4 -4 ${m.length + 8} ${m.length + 8}`}
-          shapeRendering="crispEdges"
-          role="img"
-          aria-label="QR code da cartela"
-        >
-          <rect x="-4" y="-4" width="100%" height="100%" fill="#fff" />
-          <path d={m.flatMap((r, y) => r.map((b, x) => (b ? `M${x} ${y}h1v1h-1z` : ''))).join('')} />
-        </svg>
-      )}
-      <div>
-        <h1>Entre no bingo!</h1>
-        {m ? (
-          <ol className="passos">
-            <li>Aponte a câmera do celular.</li>
-            <li>Abra o link e escreva seu nome.</li>
-            <li>Marque os números que saírem.</li>
-          </ol>
-        ) : (
-          <p className="tv-hint">
-            {link ? 'O link é comprido demais para o QR code.' : 'Cole o link público em Ajustes para o QR code aparecer.'}
-          </p>
-        )}
-        <p className="link">{link}</p>
       </div>
     </div>
   );

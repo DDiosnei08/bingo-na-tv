@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { LETTER_COLORS } from './state/types';
 import { cartela, sorte } from './regras';
 import { Certeza } from './comum';
+import { lerConvite } from './link';
+import { MandarFoto } from './MandarFoto';
 
 const CHAVE = 'bingo-na-tv:cartelas';
 type Guardado = Record<string, number[]>;
@@ -72,6 +74,7 @@ function lerNome() {
 }
 
 export function Convidado({ aoSair }: { aoSair?: () => void }) {
+  const [{ sala, cartela: comCartela }] = useState(lerConvite);
   const [nome, setNome] = useState(lerNome);
   const [digitado, setDigitado] = useState('');
   const [cartelas, setCartelas] = useState(ler);
@@ -88,7 +91,7 @@ export function Convidado({ aoSair }: { aoSair?: () => void }) {
   if (!nome)
     return (
       <main className="convidado">
-        <h1>Entre no bingo 🎱</h1>
+        <h1>{comCartela ? 'Entre no bingo 🎱' : 'Fotos da festa 📷'}</h1>
         <form
           className="card entrar"
           onSubmit={(e) => {
@@ -107,9 +110,18 @@ export function Convidado({ aoSair }: { aoSair?: () => void }) {
             Seu nome
             <input value={digitado} maxLength={24} autoComplete="given-name" onChange={(e) => setDigitado(e.target.value)} />
           </label>
-          <button className="btn big">Pegar minha cartela</button>
+          <button className="btn big">{comCartela ? 'Pegar minha cartela' : 'Continuar'}</button>
         </form>
-        <p className="hint">O nome fica só no seu celular.</p>
+        <p className="hint">
+          {sala ? 'O nome aparece junto com as fotos que você mandar.' : 'O nome fica só no seu celular.'}
+        </p>
+      </main>
+    );
+  if (!comCartela)
+    return (
+      <main className="convidado">
+        <h1>Oi, {nome}!</h1>
+        <MandarFoto sala={sala} nome={nome} />
       </main>
     );
   return (
@@ -149,6 +161,7 @@ export function Convidado({ aoSair }: { aoSair?: () => void }) {
           Limpar marcas
         </Certeza>
       </div>
+      {sala && <MandarFoto sala={sala} nome={nome} />}
       <section>
         <h2>Mímica</h2>
         <p>Segure para ver a palavra. Só você vê.</p>

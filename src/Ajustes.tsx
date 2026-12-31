@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { GameState, Settings, Team, Screen } from './state/types';
 import { Update, efeito, novoId, pontuar, usarSistema } from './acoes';
+import { FotosGuardadas } from './PainelFotos';
 import { apagarSom, guardarSom } from './sons';
 import { linkCartela } from './link';
-import { apagarFoto, guardarFoto, lerFoto } from './fotos';
 import { Certeza, avisar } from './comum';
 
 type P = { state: GameState; update: Update };
@@ -192,7 +192,7 @@ export function Ajustes({
   const { settings: c } = state;
   const muda = (p: Partial<Settings>) =>
     update((s) => ({ ...s, settings: { ...s.settings, ...p } }));
-  const chave = (k: 'voice' | 'big' | 'systemDraw' | 'digitalCards', texto: string) => (
+  const chave = (k: 'voice' | 'cheia' | 'systemDraw' | 'digitalCards', texto: string) => (
     <label className="chave">
       <input type="checkbox" checked={c[k]} onChange={(e) => muda({ [k]: e.target.checked })} />
       {texto}
@@ -211,9 +211,9 @@ export function Ajustes({
           </button>
         </div>
         {chave('voice', 'Voz nos números e anúncios')}
-        {chave('big', 'Mostrar a pedra em tela cheia quando sai')}
+        {chave('cheia', 'Cobrir a tela inteira com a pedra que saiu')}
         <label>
-          Segundos da pedra em tela cheia
+          Segundos da pedra em destaque
           <CampoNumero valor={c.bigSec} min={1} max={15} aoMudar={(n) => muda({ bigSec: n })} />
         </label>
       </section>
@@ -222,7 +222,7 @@ export function Ajustes({
       {completo && (
         <section className="card">
           <h2>Listas dos jogos</h2>
-          {(['sorteio', 'roleta', 'quiz', 'preco', 'caixas', 'imagem'] as const).map((tela) => (
+          {(['sorteio', 'roleta', 'quiz', 'preco', 'caixas'] as const).map((tela) => (
             <Conteudo key={tela} tela={tela} state={state} update={update} />
           ))}
         </section>
@@ -379,7 +379,7 @@ export function Conteudo({ tela, state, update }: P & { tela: Screen }) {
         </>
       );
     case 'imagem':
-      return <Fotos state={state} update={update} />;
+      return <FotosGuardadas state={state} update={update} />;
     default:
       return null;
   }
@@ -443,67 +443,6 @@ function Sons({ state, update }: P) {
         </div>
       ))}
     </>
-  );
-}
-
-function Fotos({ state, update }: P) {
-  const { photos } = state.imagem;
-  const mudar = (photos: { id: string; nome: string }[]) =>
-    update((s) => ({ ...s, imagem: { ...s.imagem, photos, current: '', step: 0 } }));
-  const receber = async (arquivos: File[]) => {
-    const novas = [...photos];
-    let falhou = 0;
-    for (const a of arquivos) {
-      const id = novoId();
-      try {
-        await guardarFoto(id, a);
-        novas.push({ id, nome: a.name.replace(/\.[^.]+$/, '') });
-      } catch {
-        apagarFoto(id);
-        falhou++;
-      }
-    }
-    mudar(novas);
-    avisar(
-      falhou ? `${falhou} foto(s) não entraram: sem espaço ou formato diferente.` : 'Fotos guardadas.',
-    );
-  };
-  return (
-    <details>
-      <summary>Fotos da Imagem Oculta e do carrossel (mostra os nomes)</summary>
-      <p className="hint">Ficam só neste navegador. Escreva em cada uma quem ou o que é.</p>
-      <input
-        type="file"
-        accept="image/*"
-        multiple
-        aria-label="Escolher fotos"
-        onChange={(e) => {
-          void receber([...(e.target.files ?? [])]);
-          e.target.value = '';
-        }}
-      />
-      {photos.map((f) => (
-        <div key={f.id} className="row foto">
-          <img src={lerFoto(f.id) ?? ''} alt="" />
-          <input
-            aria-label="Quem ou o que é"
-            value={f.nome}
-            onChange={(e) =>
-              mudar(photos.map((x) => (x.id === f.id ? { ...x, nome: e.target.value } : x)))
-            }
-          />
-          <Certeza
-            className="btn chip"
-            onClick={() => {
-              apagarFoto(f.id);
-              mudar(photos.filter((x) => x.id !== f.id));
-            }}
-          >
-            Tirar
-          </Certeza>
-        </div>
-      ))}
-    </details>
   );
 }
 

@@ -63,6 +63,20 @@ O **placar dos times** fica no alto, à direita, em todos os jogos menos no bing
 - **Embaixo:** a mesa de som. Teclas 1 a 9 e 0; Esc para tudo. As gravações são do Freesound,
   em domínio público (`src/sons/CREDITOS.md`).
 
+Cada jogo que vale pontos tem o cartão "Quem ganhou?", com o valor da jogada e o total dos times.
+
+## Fotos do pessoal
+
+No controle, **📷 Fotos > Receber fotos > Mostrar o QR na TV**. Cada pessoa abre o link, escreve o
+nome e manda. A foto espera em "Para aprovar" e só passa na TV se for aceita. "Passar as fotos na TV"
+liga e desliga a roda de fotos.
+
+- A foto é diminuída, perde os dados da câmera e sai do celular cifrada (AES-GCM). A chave está só no
+  QR code. Quem tem o QR consegue mandar; "Trocar o QR" invalida o antigo.
+- O transporte é um servidor público e gratuito de mensagens (HiveMQ, com o EMQX de reserva). Ele não
+  tem garantia de funcionar, não guarda as fotos e não consegue abri-las.
+- O notebook precisa de internet e do painel aberto. As fotos ficam só no navegador dele.
+
 Em Ajustes > "Meus sons" dá para somar mp3 próprios. Eles, como as fotos, ficam só no
 navegador: não ponha trechos de TV neste repositório, que é público.
 

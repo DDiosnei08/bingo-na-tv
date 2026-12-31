@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { GameState } from './state/types';
 import { Confetti } from './comum';
 import { pararSons, tocarEfeito } from './efeitos';
-import { lerFoto } from './fotos';
+import { useFoto } from './fotos';
+import { Entrada } from './Entrada';
 
 export function Espera({ state, aoFechar }: { state: GameState; aoFechar?: () => void }) {
   const { espera } = state;
@@ -14,6 +15,7 @@ export function Espera({ state, aoFechar }: { state: GameState; aoFechar?: () =>
       {espera === 'contagem' && <Contagem quando={state.settings.countdown} />}
       {espera === 'fotos' && <Carrossel state={state} />}
       {espera === 'suspense' && <Suspense />}
+      {espera === 'qr' && <Entrada state={state} />}
       {aoFechar && (
         <button className="btn chip" onClick={aoFechar}>
           {espera === 'suspense' ? '🎉 Revelar' : 'Voltar ao jogo'}
@@ -102,13 +104,20 @@ function Contagem({ quando }: { quando: string }) {
 }
 
 function Carrossel({ state }: { state: GameState }) {
-  const fotos = state.imagem.photos.map((f) => lerFoto(f.id)).filter(Boolean) as string[];
+  const fotos = state.imagem.photos.filter((f) => !f.semTv);
   const [i, setI] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => setI((n) => n + 1), 5000);
+    const id = setInterval(() => setI((n) => n + 1), 6000);
     return () => clearInterval(id);
   }, []);
-  if (!fotos.length)
-    return <h1 className="tv-title">Ponha as fotos no painel da Imagem Oculta.</h1>;
-  return <img key={i} className="retrato" src={fotos[i % fotos.length]} alt="" />;
+  const f = fotos[i % (fotos.length || 1)];
+  const src = useFoto(f?.id);
+  useFoto(fotos[(i + 1) % (fotos.length || 1)]?.id);
+  if (!f) return <h1 className="tv-title">📷 As fotos da festa aparecem aqui</h1>;
+  return (
+    <>
+      {src && <img key={i} className="retrato" src={src} alt="" />}
+      {f.de && <p className="de">📷 {f.de}</p>}
+    </>
+  );
 }

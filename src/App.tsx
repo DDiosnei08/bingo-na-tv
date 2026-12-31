@@ -5,6 +5,7 @@ import { Controle } from './Controle';
 import { Convidado } from './Cartela';
 import { Avisos, Bunting } from './comum';
 import { ligarSom } from './som';
+import { lerConvite } from './link';
 
 /**
  * Papel desta tela. Dá pra forçar na URL: ?unica=1, ?controle=1, ?tv=1 ou
@@ -14,7 +15,7 @@ type Papel = 'unica' | 'controle' | 'tv' | 'cartela';
 const CHAVE = 'bingo-na-tv:papel';
 
 function papelInicial(): Papel | null {
-  if (location.hash === '#cartela') return 'cartela';
+  if (location.hash.startsWith('#cartela') || lerConvite().sala) return 'cartela';
   const q = new URLSearchParams(location.search);
   for (const p of ['unica', 'controle', 'tv'] as const) if (q.has(p)) return p;
   try {
