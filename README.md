@@ -29,8 +29,12 @@ controle, toque em "Abrir tela da TV" e arraste a janela para a TV (HDMI no modo
 Não instala nada, não entra em conta e funciona sem internet. O passo a passo completo
 está em `notebook/LEIA-PRIMEIRO.txt`.
 
-**Atualizar o pendrive:** feche o jogo e copie só o `notebook/bingo-tv.html` novo por cima do antigo.
+**Atualizar o pendrive:** feche o jogo e copie `notebook/bingo-tv.html` e `notebook/ABRIR-BINGO.bat` por cima dos antigos.
 Não apague a pasta: `dados-do-jogo` e `extras.js` guardam times, fotos e sons. A versão aparece no fim de Ajustes.
+
+**Pasta FOTOS CHÁCARA:** as fotos coladas nela entram no jogo, sem internet. Ela pode ficar na pasta do jogo, ao lado dela
+ou em `EXTRAS`. A página não consegue listar pastas, então o `ABRIR-BINGO.bat` escreve `lista-fotos.js` ao abrir
+(`src/pasta.ts` lê). O `.bat` é só ASCII de propósito: acento em `.bat` falha em alguns Windows.
 
 **Extras (opcional):** se houver um `extras.js` ao lado do `bingo-tv.html`, o jogo ganha sons, produtos com foto
 e nomes próprios. Ele é montado por `ferramentas/extras.py` e não vai para o Git.

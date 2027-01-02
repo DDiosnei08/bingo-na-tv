@@ -62,15 +62,23 @@ SE FALTAR CARTELA OU PEDRA
    sorteia as bolas e a aba "Entrar" mostra o QR code grande na TV. O link ja vem
    pronto; so os celulares precisam de internet.
 
+PASTA "FOTOS CHACARA" (nao precisa de internet)
+   1. Cole as fotos JPG ou PNG na pasta. Ela fica em EXTRAS, junto dos sons
+      e produtos. Sem a pasta EXTRAS, fica ao lado do ABRIR-BINGO.
+   2. Abra o jogo pelo ABRIR-BINGO. Se ja estava aberto, feche e abra de novo.
+   3. "Fotos" > "Passar as fotos na TV".
+   Para tirar uma foto, apague da pasta. Serve tambem uma pasta dentro dela.
+
 ATUALIZAR O JOGO NO PENDRIVE
    1. Feche todas as janelas do jogo.
-   2. Copie o  bingo-tv.html  novo para dentro desta pasta.
-   3. Escolha "Substituir o arquivo no destino".
-   4. Abra pelo ABRIR-BINGO.bat e confira a versao no fim de Ajustes.
+   2. Copie o  bingo-tv.html  e o  ABRIR-BINGO.bat  novos para esta pasta.
+   3. Escolha "Substituir os arquivos no destino".
+   4. Abra pelo ABRIR-BINGO e confira a versao no fim de Ajustes.
    Nao apague a pasta: "dados-do-jogo" guarda times, fotos e sons, e o
-   "extras.js" guarda os sons de TV. Trocar o bingo-tv.html nao mexe neles.
+   "extras.js" guarda os sons de TV. A troca nao mexe neles.
 
 DEPOIS DA FESTA
    Primeiro salve as fotos: Fotos > "Salvar todas no computador".
+   As da pasta FOTOS CHACARA nao entram nesse botao: copie a pasta.
    Feche as janelas e apague a pasta. O jogo guarda tudo nela
    (em "dados-do-jogo"), e nada fica no navegador do dono do notebook.

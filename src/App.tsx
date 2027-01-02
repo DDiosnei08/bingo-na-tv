@@ -6,6 +6,7 @@ import { Convidado } from './Cartela';
 import { Avisos, Bunting } from './comum';
 import { ligarSom } from './som';
 import { lerConvite } from './link';
+import { juntarPasta } from './pasta';
 
 /**
  * Papel desta tela. Dá pra forçar na URL: ?unica=1, ?controle=1, ?tv=1 ou
@@ -43,6 +44,15 @@ export default function App() {
     const nome = { unica: '', controle: ' - Controle', tv: ' - TV', cartela: ' - Cartela' };
     document.title = 'Bingo na TV' + (papel ? nome[papel] : '');
   }, [papel]);
+
+  // Quem comanda põe na roda as fotos da pasta; a janela da TV recebe pelo estado.
+  useEffect(() => {
+    if (papel !== 'controle' && papel !== 'unica') return;
+    update((s) => {
+      const photos = juntarPasta(s.imagem.photos);
+      return photos === s.imagem.photos ? s : { ...s, imagem: { ...s.imagem, photos } };
+    });
+  }, [papel, update]);
 
   // O som só é liberado depois de um toque; a tela não pode apagar no meio do jogo.
   useEffect(() => {

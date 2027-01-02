@@ -5,6 +5,7 @@ import { Update, cobrir, novoId } from './acoes';
 import { Certeza, avisar } from './comum';
 import { Situacao, novaSala, receberFotos } from './correio';
 import { apagarFoto, guardarFoto, lerFoto, motivoDe, useFoto } from './fotos';
+import { LISTA_LIDA, NAO_ABREM, PASTAS, daPasta } from './pasta';
 import { fazerZip } from './zip';
 
 type P = { state: GameState; update: Update };
@@ -68,7 +69,9 @@ function decidir(update: Update, ids: string[], sim: boolean) {
 }
 
 /** Baixa um .zip com todas: apagar a pasta do jogo apaga as fotos. */
-async function salvarTodas(fotos: Photo[]) {
+async function salvarTodas(todas: Photo[]) {
+  const fotos = todas.filter((f) => !daPasta(f.id));
+  if (!fotos.length) return avisar('Essas fotos já estão salvas na pasta FOTOS CHÁCARA.');
   const arquivos = [];
   for (const [i, f] of fotos.entries()) {
     const url = await lerFoto(f.id);
@@ -88,7 +91,13 @@ async function salvarTodas(fotos: Photo[]) {
 
 function Miniatura({ id }: { id: string }) {
   const src = useFoto(id);
-  return src ? <img src={src} alt="" /> : <span className="sem-foto">…</span>;
+  const [ruim, setRuim] = useState(false);
+  if (ruim) return <span className="sem-foto">❌ Não abre</span>;
+  return src ? (
+    <img src={src} alt="" loading="lazy" decoding="async" onError={() => setRuim(true)} />
+  ) : (
+    <span className="sem-foto">…</span>
+  );
 }
 
 export function PainelFotos({ state, update, situacao }: P & { situacao: Situacao }) {
@@ -184,6 +193,37 @@ export function PainelFotos({ state, update, situacao }: P & { situacao: Situaca
   );
 }
 
+/** Só no jogo aberto do computador ou do pendrive: na internet não há pasta. */
+function PastaDaChacara({ photos }: { photos: Photo[] }) {
+  if (location.protocol !== 'file:') return null;
+  if (!LISTA_LIDA) return <p className="hint">📁 Para usar a pasta FOTOS CHÁCARA, abra o jogo pelo ABRIR-BINGO.</p>;
+  const n = photos.filter((f) => daPasta(f.id)).length;
+  return (
+    <>
+      <p>
+        📁 <strong>Pasta FOTOS CHÁCARA: {n ? `${n} foto(s)` : 'vazia'}.</strong> Cole as fotos nela, feche o jogo e abra
+        de novo pelo ABRIR-BINGO.
+      </p>
+      <p className="hint">{PASTAS.join(' e ')}</p>
+      {NAO_ABREM.length > 0 && <Falhas lista={NAO_ABREM} />}
+    </>
+  );
+}
+
+function Falhas({ lista }: { lista: string[] }) {
+  return (
+    <div className="faixa falhas" role="alert">
+      <p>Não entraram ({lista.length}):</p>
+      <ul>
+        {lista.map((f, i) => (
+          <li key={i}>{f}</li>
+        ))}
+      </ul>
+      <p>Mais fácil: mande pelo QR code. A foto vem direto do celular, sem copiar.</p>
+    </div>
+  );
+}
+
 export function FotosGuardadas({ state, update }: P) {
   const { photos } = state.imagem;
   const [ocupado, setOcupado] = useState(false);
@@ -229,17 +269,8 @@ export function FotosGuardadas({ state, update }: P) {
           }}
         />
       </label>
-      {falhas.length > 0 && (
-        <div className="faixa falhas" role="alert">
-          <p>Não entraram ({falhas.length}):</p>
-          <ul>
-            {falhas.map((f, i) => (
-              <li key={i}>{f}</li>
-            ))}
-          </ul>
-          <p>Mais fácil: mande pelo QR code. A foto vem direto do celular, sem copiar.</p>
-        </div>
-      )}
+      {falhas.length > 0 && <Falhas lista={falhas} />}
+      <PastaDaChacara photos={photos} />
       <p className="hint">O nome é a resposta na Imagem Oculta. Marque onde cada foto aparece.</p>
       <div className="galeria">
         {photos.map((f) => (
@@ -258,22 +289,26 @@ export function FotosGuardadas({ state, update }: P) {
               <input type="checkbox" checked={!f.semJogo} onChange={() => trocar(f.id, { semJogo: !f.semJogo })} />
               Imagem Oculta
             </label>
-            <Certeza
-              className="btn chip"
-              onClick={() => {
-                void apagarFoto(f.id);
-                update((s) => ({
-                  ...s,
-                  imagem: {
-                    ...s.imagem,
-                    photos: s.imagem.photos.filter((x) => x.id !== f.id),
-                    ...(s.imagem.current === f.id ? { current: '', step: 0 } : {}),
-                  },
-                }));
-              }}
-            >
-              Apagar
-            </Certeza>
+            {daPasta(f.id) ? (
+              <p className="hint">📁 Da pasta. Para tirar, apague lá.</p>
+            ) : (
+              <Certeza
+                className="btn chip"
+                onClick={() => {
+                  void apagarFoto(f.id);
+                  update((s) => ({
+                    ...s,
+                    imagem: {
+                      ...s.imagem,
+                      photos: s.imagem.photos.filter((x) => x.id !== f.id),
+                      ...(s.imagem.current === f.id ? { current: '', step: 0 } : {}),
+                    },
+                  }));
+                }}
+              >
+                Apagar
+              </Certeza>
+            )}
           </figure>
         ))}
       </div>

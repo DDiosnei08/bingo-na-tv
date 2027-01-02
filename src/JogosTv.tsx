@@ -258,6 +258,7 @@ export function TvImagem({ state }: P) {
         if (!src) return setFalta(true);
         const img = new Image();
         img.onload = () => vale && pintar(img, img.naturalWidth, img.naturalHeight);
+        img.onerror = () => vale && setFalta(true);
         img.src = src;
       });
     }
@@ -276,7 +277,7 @@ export function TvImagem({ state }: P) {
     <div className="tv-center">
       {step === 5 && <Confetti />}
       <canvas ref={tela} className="oculta" role="img" aria-label="Imagem escondida" />
-      {falta && <p className="tv-hint">A foto não está neste navegador.</p>}
+      {falta && <p className="tv-hint">Esta foto não abriu. Escolha outra.</p>}
       <h1 className="tv-pergunta">{step === 5 ? f.nome : `Vale ${VALE[step]} pontos`}</h1>
     </div>
   );

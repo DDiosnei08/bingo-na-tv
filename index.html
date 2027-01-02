@@ -8,8 +8,9 @@
   <body>
     <div id="root"></div>
     <script>
-      // Sons, fotos e preços da pasta do jogo. Na internet esse arquivo não existe.
-      if (location.protocol === 'file:') document.write('<script src="extras.js"><\/script>');
+      // Sons, produtos e a lista da pasta FOTOS CHÁCARA. Na internet esses arquivos não existem.
+      if (location.protocol === 'file:')
+        document.write('<script src="extras.js"><\/script><script src="lista-fotos.js"><\/script>');
     </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

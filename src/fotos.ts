@@ -1,12 +1,14 @@
 /** Fotos da festa. Ficam só neste navegador, no IndexedDB: nunca vão para o Git. */
 import { useEffect, useState } from 'react';
 import { usar } from './sons';
+import { daPasta, enderecoDaPasta } from './pasta';
 
 const ANTIGA = 'bingo-na-tv:foto:';
 const urls = new Map<string, Promise<string>>();
 
 /** Endereço para usar em `img`, ou '' se a foto não estiver neste navegador. */
 export function lerFoto(id: string): Promise<string> {
+  if (daPasta(id)) return Promise.resolve(enderecoDaPasta(id));
   const pronta = urls.get(id);
   if (pronta) return pronta;
   const p = usar<ArrayBuffer | undefined>('readonly', (s) => s.get('foto:' + id))

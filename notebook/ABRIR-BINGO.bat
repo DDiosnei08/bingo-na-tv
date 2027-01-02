@@ -10,6 +10,18 @@ if not exist "bingo-tv.html" (
   pause
   exit /b 1
 )
+rem Pasta FOTOS CHACARA: fica em EXTRAS, junto dos sons e produtos, ou na pasta do jogo.
+set "BASE=%~dp0"
+set "LISTA=%BASE%lista-fotos.js"
+set "ACHOU="
+rem O jogo nao consegue abrir pastas: esta lista diz a ele quais fotos existem.
+>"%LISTA%" echo window.BINGO_CHACARA=[
+call :procurar
+if not defined ACHOU (
+  if exist "%BASE%..\EXTRAS\" (mkdir "%BASE%..\EXTRAS\FOTOS CHACARA") else (mkdir "%BASE%FOTOS CHACARA")
+  call :procurar
+)
+>>"%LISTA%" echo ];
 set "NAV="
 for %%P in (
   "%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe"
@@ -33,3 +45,29 @@ set "PASTA=%~dp0"
 set "PASTA=%PASTA:\=/%"
 start "" "%NAV%" --user-data-dir="%~dp0dados-do-jogo" --no-first-run --no-default-browser-check --disable-sync --disable-component-update --disable-background-networking --disk-cache-size=1 --disable-gpu-shader-disk-cache --disable-breakpad --disable-crash-reporter --autoplay-policy=no-user-gesture-required --new-window "file:///%PASTA%bingo-tv.html?controle=1"
 if defined PRIMEIRA (timeout /t 25 /nobreak >nul) else (timeout /t 5 /nobreak >nul)
+exit /b 0
+
+:procurar
+call :listar "" ""
+call :listar "EXTRAS\" "EXTRAS/"
+call :listar "..\" "../"
+call :listar "..\EXTRAS\" "../EXTRAS/"
+exit /b 0
+
+:listar
+if not exist "%BASE%%~1" exit /b 0
+pushd "%BASE%%~1"
+for /d %%D in (FOTOS*CH*CARA) do (
+  set "ACHOU=1"
+  >>"%LISTA%" echo "%~2%%D/",
+  pushd "%%D"
+  for %%F in (*) do >>"%LISTA%" echo "%~2%%D/%%F",
+  for /d %%S in (*) do (
+    pushd "%%S"
+    for %%F in (*) do >>"%LISTA%" echo "%~2%%D/%%S/%%F",
+    popd
+  )
+  popd
+)
+popd
+exit /b 0

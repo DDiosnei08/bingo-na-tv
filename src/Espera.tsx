@@ -104,7 +104,9 @@ function Contagem({ quando }: { quando: string }) {
 }
 
 function Carrossel({ state }: { state: GameState }) {
-  const fotos = state.imagem.photos.filter((f) => !f.semTv);
+  // Uma foto estragada na pasta não pode deixar a TV preta: sai da roda.
+  const [ruins, setRuins] = useState<string[]>([]);
+  const fotos = state.imagem.photos.filter((f) => !f.semTv && !ruins.includes(f.id));
   const [i, setI] = useState(0);
   useEffect(() => {
     const id = setInterval(() => setI((n) => n + 1), 6000);
@@ -112,11 +114,16 @@ function Carrossel({ state }: { state: GameState }) {
   }, []);
   const f = fotos[i % (fotos.length || 1)];
   const src = useFoto(f?.id);
-  useFoto(fotos[(i + 1) % (fotos.length || 1)]?.id);
+  const proxima = useFoto(fotos[(i + 1) % (fotos.length || 1)]?.id);
+  useEffect(() => {
+    if (proxima) new Image().src = proxima;
+  }, [proxima]);
   if (!f) return <h1 className="tv-title">📷 As fotos da festa aparecem aqui</h1>;
   return (
     <>
-      {src && <img key={i} className="retrato" src={src} alt="" />}
+      {src && (
+        <img key={i + f.id} className="retrato" src={src} alt="" onError={() => setRuins((l) => [...l, f.id])} />
+      )}
       {f.de && <p className="de">📷 {f.de}</p>}
     </>
   );
