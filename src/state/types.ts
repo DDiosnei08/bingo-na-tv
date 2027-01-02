@@ -29,7 +29,7 @@ export type Screen =
   | 'cartelas';
 
 export interface BingoState {
-  /** Total de bolas da rodada (15 a 100). */
+  /** Total de bolas: sempre 75, como as cartelas. */
   maxNumber: number;
   /** Números já sorteados na pedra física, na ordem em que saíram. */
   drawn: number[];

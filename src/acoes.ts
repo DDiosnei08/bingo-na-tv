@@ -407,7 +407,7 @@ export function semRepetir<T>(lista: T[], usados: string[], id: (x: T) => string
 export const comecarDoZero = (update: Update) =>
   update((s) => ({
     ...initialState,
-    bingo: { ...initialState.bingo, maxNumber: s.bingo.maxNumber, cardsInPlay: s.bingo.cardsInPlay, prize: s.bingo.prize },
+    bingo: { ...initialState.bingo, cardsInPlay: s.bingo.cardsInPlay, prize: s.bingo.prize },
     teams: s.teams.map((t) => ({ ...t, points: 0 })),
     raffle: { ...initialState.raffle, names: s.raffle.names, max: s.raffle.max },
     wheel: { ...initialState.wheel, custom: s.wheel.custom },
@@ -421,10 +421,6 @@ export const comecarDoZero = (update: Update) =>
     sons: s.sons,
   }));
 
-/* ---------- pedras e cartelas físicas, ou tudo pelo sistema ---------- */
-export const usarSistema = (update: Update, sim: boolean) =>
-  update((s) => ({
-    ...s,
-    settings: { ...s.settings, systemDraw: sim, digitalCards: sim },
-    bingo: { ...s.bingo, maxNumber: sim && !s.bingo.drawn.length ? 75 : s.bingo.maxNumber },
-  }));
+/* ---------- pedras do pote ou do sistema, cartelas de papel ou no celular ---------- */
+export const jogarCom = (update: Update, systemDraw: boolean, digitalCards: boolean) =>
+  update((s) => ({ ...s, settings: { ...s.settings, systemDraw, digitalCards } }));

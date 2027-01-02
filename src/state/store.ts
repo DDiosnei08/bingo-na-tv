@@ -35,7 +35,13 @@ export function normalize(parsed: Partial<GameState>): GameState {
   return {
     ...initialState,
     ...parsed,
-    bingo: { ...initialState.bingo, ...parsed.bingo },
+    // Sempre 75, como as cartelas: um jogo salvo com 60 ou 90 bolas volta para 75.
+    bingo: {
+      ...initialState.bingo,
+      ...parsed.bingo,
+      maxNumber: 75,
+      drawn: (parsed.bingo?.drawn ?? []).filter((n) => n <= 75),
+    },
     timer: { ...initialState.timer, ...parsed.timer },
     guess: { ...initialState.guess, ...parsed.guess },
     raffle: { ...initialState.raffle, ...parsed.raffle },

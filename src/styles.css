@@ -315,7 +315,6 @@ kbd { font: inherit; font-size: .8em; background: rgba(0,0,0,.35); border-radius
 .convidado section { display: grid; gap: 8px; justify-items: center; width: 100%; }
 .entrar { width: 100%; text-align: left; }
 .numero { font-size: 44px; line-height: 1; color: #ffd93d; letter-spacing: .06em; }
-.palavra { min-height: 110px; width: 100%; font-size: 24px; touch-action: none; user-select: none; -webkit-user-select: none; }
 .cartela {
   display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; background: #fff; padding: 8px;
   border-radius: 16px; width: min(100%, 430px); flex: none;
@@ -690,3 +689,5 @@ label.btn:focus-within { outline: 3px solid #ffd93d; outline-offset: 2px; }
 .abrir-sons { position: fixed; right: 12px; bottom: 14px; z-index: 21; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
 .remoto.com-sons { padding-bottom: 46vh; }
 .remoto > .sons { flex-wrap: wrap; max-height: 44vh; overflow-y: auto; justify-content: flex-start; padding-bottom: 70px; }
+/* Coluna estreita do painel: texto comprido quebra a linha em vez de empurrar a tela. */
+.extras .btn, .ajustes .btn { white-space: normal; max-width: 100%; }

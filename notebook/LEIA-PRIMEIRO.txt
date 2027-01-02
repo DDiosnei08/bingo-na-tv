@@ -58,10 +58,13 @@ SE QUISER A MESMA IMAGEM NAS DUAS TELAS
    Aperte Windows + P > DUPLICAR, abra  bingo-tv.html  com dois cliques
    e escolha "Espelhar esta tela".
 
-SE FALTAR CARTELA OU PEDRA
-   No Bingo, em "Rodada do bingo": "Tudo pelo sistema, com QR code". O app
-   sorteia as bolas e a aba "Entrar" mostra o QR code grande na TV. O link ja vem
-   pronto; so os celulares precisam de internet.
+CARTELA NO CELULAR (precisa de internet nos celulares)
+   No Bingo, em "Rodada do bingo", escolha:
+   - "Pedras de verdade e cartela no celular": voce toca no numero da pedra
+     que saiu. As cartelas de papel valem junto.
+   - "Tudo pelo sistema, com QR code": o app sorteia as bolas.
+   A aba "Entrar" mostra o QR code na TV. Sao ate 2 cartelas por pessoa.
+   Gritaram bingo? Digite o numero da cartela no painel e clique em "Ver".
 
 PASTAS DE COLAR (nao precisam de internet)
    Ficam em EXTRAS, no pendrive. Sem a pasta EXTRAS, ficam ao lado do

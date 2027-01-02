@@ -3,6 +3,7 @@ import { GameState } from './state/types';
 import { linkConvite, linkCartela } from './link';
 import { qr } from './qr.js';
 import { Qr } from './Qr';
+import { MAX_CARTELAS } from './Cartela';
 
 export function Entrada({ state }: { state: GameState }) {
   const { settings, fotos } = state;
@@ -18,7 +19,7 @@ export function Entrada({ state }: { state: GameState }) {
           <ol className="passos">
             <li>Aponte a câmera do celular.</li>
             <li>Abra o link e escreva seu nome.</li>
-            {cartelas && <li>Marque os números que saírem.</li>}
+            {cartelas && <li>Marque os números que saírem. Até {MAX_CARTELAS} cartelas por pessoa.</li>}
             {fotos.aberto && <li>Mande as fotos da festa: elas passam aqui na TV.</li>}
           </ol>
         ) : (

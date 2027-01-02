@@ -284,7 +284,7 @@ function AcoesBingo({ state, update }: P) {
       <button className="btn verde" onClick={() => conferir(update, true)}>
         ✅ Conferir cartela
       </button>
-      {digitalCards && maxNumber === 75 && (
+      {digitalCards && (
         <span className="row">
           <input
             className="curto"

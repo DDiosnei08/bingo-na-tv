@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { GameState, Settings, Team, Screen } from './state/types';
-import { Update, comecarDoZero, efeito, novoId, pontuar, usarSistema } from './acoes';
+import { Update, comecarDoZero, efeito, novoId, pontuar, jogarCom } from './acoes';
 import { FotosGuardadas } from './PainelFotos';
 import { apagarSom, guardarSom } from './sons';
 import { linkCartela } from './link';
@@ -23,49 +23,52 @@ function corLivre(nome: string, times: Team[]) {
 }
 
 export function Rodada({ state, update }: P) {
-  const { maxNumber, cardsInPlay, prize, drawn } = state.bingo;
-  const sistema = state.settings.systemDraw && state.settings.digitalCards;
-  const setMax = (max: number) => {
-    const perdidos = drawn.filter((d) => d > max);
-    if (perdidos.length)
-      return avisar(`Já saiu o ${perdidos[0]}. Comece uma nova rodada para diminuir as bolas.`);
-    update((s) => ({ ...s, bingo: { ...s.bingo, maxNumber: max, checking: null } }));
-  };
+  const { cardsInPlay, prize } = state.bingo;
+  const { systemDraw, digitalCards, cardRule } = state.settings;
+  const modo = (pedras: boolean, celular: boolean, texto: string) => (
+    <button
+      className={'btn chip' + (systemDraw === pedras && digitalCards === celular ? ' ligado' : '')}
+      onClick={() => {
+        jogarCom(update, pedras, celular);
+        if (celular) avisar('Pronto. A aba "Entrar" mostra o QR code das cartelas.');
+      }}
+    >
+      {texto}
+    </button>
+  );
   return (
     <section className="card">
       <h2>Rodada do bingo</h2>
       <div className="row wrap">
-        <button
-          className={'btn chip' + (sistema ? '' : ' ligado')}
-          onClick={() => usarSistema(update, false)}
-        >
-          Pedras e cartelas de verdade
-        </button>
-        <button
-          className={'btn chip' + (sistema ? ' ligado' : '')}
-          onClick={() => {
-            usarSistema(update, true);
-            avisar('Pronto. A aba "Entrar" mostra o QR code das cartelas.');
-          }}
-        >
-          Tudo pelo sistema, com QR code
-        </button>
+        {modo(false, false, 'Pedras e cartelas de verdade')}
+        {modo(false, true, 'Pedras de verdade e cartela no celular')}
+        {modo(true, true, 'Tudo pelo sistema, com QR code')}
       </div>
-      <label>
-        Total de bolas (15–100)
-        <div className="row wrap">
-          <CampoNumero key={drawn.length + '-' + maxNumber} valor={maxNumber} min={15} max={100} aoMudar={setMax} />
-          {[60, 75, 90].map((v) => (
-            <button
-              key={v}
-              className={'btn chip' + (v === maxNumber ? ' ligado' : '')}
-              onClick={() => setMax(v)}
+      {digitalCards && (
+        <>
+          <p className="hint">
+            {systemDraw
+              ? 'O app sorteia as bolas.'
+              : 'Você toca no número de cada pedra que sair. As cartelas de papel continuam valendo junto.'}{' '}
+            Gritaram bingo no celular? Digite o número da cartela e clique em Ver.
+          </p>
+          <label>
+            Cartela do celular ganha com
+            <select
+              value={cardRule}
+              onChange={(e) =>
+                update((s) => ({
+                  ...s,
+                  settings: { ...s.settings, cardRule: e.target.value as Settings['cardRule'] },
+                }))
+              }
             >
-              {v} bolas
-            </button>
-          ))}
-        </div>
-      </label>
+              <option value="linha">Linha, coluna ou diagonal</option>
+              <option value="cheia">Cartela cheia</option>
+            </select>
+          </label>
+        </>
+      )}
       <label>
         Cartelas em jogo (0 = não mostrar)
         <CampoNumero
@@ -229,29 +232,17 @@ export function Ajustes({
       <section className="card">
         <h2>Se faltar pedra ou cartela</h2>
         {chave('systemDraw', 'Sem pedras físicas: o app sorteia')}
-        {chave('digitalCards', 'Usar também cartelas no celular (só com 75 bolas)')}
+        {chave('digitalCards', 'Usar também cartelas no celular')}
         {c.digitalCards && (
-          <>
-            <label>
-              Cartela do celular ganha com
-              <select
-                value={c.cardRule}
-                onChange={(e) => muda({ cardRule: e.target.value as Settings['cardRule'] })}
-              >
-                <option value="linha">Linha, coluna ou diagonal</option>
-                <option value="cheia">Cartela cheia</option>
-              </select>
-            </label>
-            <label>
-              Link público, para o QR code (vazio = {linkCartela('') || 'nenhum'})
-              <input
-                inputMode="url"
-                value={c.link}
-                placeholder="https://"
-                onChange={(e) => muda({ link: e.target.value })}
-              />
-            </label>
-          </>
+          <label>
+            Link público, para o QR code (vazio = {linkCartela('') || 'nenhum'})
+            <input
+              inputMode="url"
+              value={c.link}
+              placeholder="https://"
+              onChange={(e) => muda({ link: e.target.value })}
+            />
+          </label>
         )}
       </section>
       <PainelBackup state={state} update={update} />

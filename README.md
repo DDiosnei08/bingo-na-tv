@@ -52,7 +52,7 @@ escolha "Espelhar esta tela". `para-o-muse/MENSAGEM.txt` é o texto para o Muse.
 O **placar dos times** fica no alto, à direita, em todos os jogos menos no bingo.
 
 - **🎱 Bingo** com pedras e cartelas físicas: toque no número que saiu e ele enche a
-  tela, com voz. Tem conferência de cartela, repetir, desfazer e 15 a 100 bolas.
+  tela, com voz. Tem conferência de cartela, repetir, desfazer e 75 bolas.
 - **🎁 Sorteio** de nomes (lista em Ajustes) ou de números, sem repetir.
 - **🎡 Roleta** com 8 tipos de prenda e 36 prendas prontas.
 - **💰 Show do Milhão:** um time por vez, 10 perguntas cada vez mais difíceis, valendo até
@@ -66,7 +66,8 @@ O **placar dos times** fica no alto, à direita, em todos os jogos menos no bing
 - **🖼️ Imagem Oculta:** 18 figuras prontas ou as suas fotos, de muito borrada a nítida.
 - **✏️ Stop:** sorteia a letra, conta 30 s ou 1 min e buzina.
 - **⏱️ Tempo** para provas e **🏆 Placar** com "Anunciar o campeão".
-- **🎟️ Se faltar pedra ou cartela:** Ajustes > "Tudo pelo sistema, com QR code". A cartela
+- **🎟️ Cartela no celular:** em "Rodada do bingo", "Pedras de verdade e cartela no celular" ou "Tudo pelo
+  sistema, com QR code". São até 2 cartelas por pessoa. A cartela
   roda no celular de cada um (precisa de internet; o link já vem pronto, em `docs/`, pelo
   GitHub Pages). A pessoa marca olhando a TV e o número da cartela confere o bingo.
 

@@ -7,13 +7,16 @@ import { lerConvite } from './link';
 import { MandarFoto } from './MandarFoto';
 
 const CHAVE = 'bingo-na-tv:cartelas';
+/** Por pessoa. Quem já tinha mais fica só com as primeiras. */
+export const MAX_CARTELAS = 2;
 type Guardado = Record<string, number[]>;
 const nova = () => String(10000 + sorte(90000));
 
 function ler(): Guardado {
   try {
     const g = JSON.parse(localStorage.getItem(CHAVE) ?? '') as Guardado;
-    if (Object.keys(g).length) return g;
+    const minhas = Object.entries(g).slice(0, MAX_CARTELAS);
+    if (minhas.length) return Object.fromEntries(minhas);
   } catch {
     /* primeira vez */
   }
@@ -59,11 +62,6 @@ export function CartelaVista({
   );
 }
 
-const MIMICA =
-  'Filme: Titanic|Filme: O Rei Leão|Filme: Esqueceram de Mim|Animal: Girafa|Animal: Pinguim|Animal: Canguru|Animal: Caranguejo|Profissão: Dentista|Profissão: Bombeiro|Profissão: Cabeleireiro|Objeto: Guarda-chuva|Objeto: Liquidificador|Ação: Andar de bicicleta|Ação: Pescar|Ação: Trocar pneu|Ação: Fazer churrasco|Música: Asa Branca|Natal: Papai Noel|Natal: Rena|Festa: Estourar espumante'.split(
-    '|',
-  );
-
 const CHAVE_NOME = 'bingo-na-tv:nome';
 function lerNome() {
   try {
@@ -78,8 +76,6 @@ export function Convidado({ aoSair }: { aoSair?: () => void }) {
   const [nome, setNome] = useState(lerNome);
   const [digitado, setDigitado] = useState('');
   const [cartelas, setCartelas] = useState(ler);
-  const [palavra, setPalavra] = useState(() => sorte(MIMICA.length));
-  const [ver, setVer] = useState(false);
   useEffect(() => {
     try {
       localStorage.setItem(CHAVE, JSON.stringify(cartelas));
@@ -145,13 +141,16 @@ export function Convidado({ aoSair }: { aoSair?: () => void }) {
         </section>
       ))}
       <div className="row wrap center-row">
-        <button
-          className="btn chip"
-          disabled={nums.length >= 4}
-          onClick={() => setCartelas((c) => ({ ...c, [nova()]: [] }))}
-        >
-          Mais uma cartela
-        </button>
+        {nums.length < MAX_CARTELAS ? (
+          <button
+            className="btn chip"
+            onClick={() => setCartelas((c) => (Object.keys(c).length < MAX_CARTELAS ? { ...c, [nova()]: [] } : c))}
+          >
+            Mais uma cartela
+          </button>
+        ) : (
+          <p className="hint">Você já tem {MAX_CARTELAS} cartelas, o máximo por pessoa.</p>
+        )}
         <Certeza
           className="btn chip"
           onClick={() =>
@@ -162,26 +161,6 @@ export function Convidado({ aoSair }: { aoSair?: () => void }) {
         </Certeza>
       </div>
       {sala && <MandarFoto sala={sala} nome={nome} />}
-      <section>
-        <h2>Mímica</h2>
-        <p>Segure para ver a palavra. Só você vê.</p>
-        <button
-          className="btn chip palavra"
-          onPointerDown={() => setVer(true)}
-          onPointerUp={() => setVer(false)}
-          onPointerLeave={() => setVer(false)}
-          onPointerCancel={() => setVer(false)}
-          onContextMenu={(e) => e.preventDefault()}
-        >
-          {ver ? MIMICA[palavra] : 'Segure aqui'}
-        </button>
-        <button
-          className="btn chip"
-          onClick={() => setPalavra((p) => (p + 1 + sorte(MIMICA.length - 1)) % MIMICA.length)}
-        >
-          Outra palavra
-        </button>
-      </section>
       {aoSair && (
         <button className="btn chip" onClick={aoSair}>
           Voltar ao início
