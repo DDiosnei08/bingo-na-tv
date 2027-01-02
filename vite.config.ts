@@ -25,8 +25,16 @@ function arquivoUnico(): Plugin {
   };
 }
 
+/** Aparece em Ajustes, para saber se o pendrive já está com o jogo novo. */
+const versao = new Date().toLocaleString('pt-BR', {
+  timeZone: 'America/Sao_Paulo',
+  dateStyle: 'short',
+  timeStyle: 'short',
+});
+
 /** `vite build` faz o app; `vite build --mode cartela` faz a página leve dos convidados. */
 export default defineConfig(({ mode }) => ({
+  define: { __VERSAO__: JSON.stringify(versao) },
   plugins: [react(), arquivoUnico()],
   build: {
     emptyOutDir: mode !== 'cartela',

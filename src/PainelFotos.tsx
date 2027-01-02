@@ -4,7 +4,7 @@ import { GameState, Photo } from './state/types';
 import { Update, cobrir, novoId } from './acoes';
 import { Certeza, avisar } from './comum';
 import { Situacao, novaSala, receberFotos } from './correio';
-import { apagarFoto, guardarFoto, lerFoto, useFoto } from './fotos';
+import { apagarFoto, guardarFoto, lerFoto, motivoDe, useFoto } from './fotos';
 import { fazerZip } from './zip';
 
 type P = { state: GameState; update: Update };
@@ -25,7 +25,12 @@ export function useReceberFotos({ state, update }: P): Situacao {
         const s = atual.current;
         if ([...s.fotos.pendentes, ...s.imagem.photos].some((f) => f.id === id)) return true;
         if (s.fotos.pendentes.length >= FILA) return false;
-        await guardarFoto(id, new Blob([jpeg], { type: 'image/jpeg' }));
+        try {
+          await guardarFoto(id, new Blob([jpeg], { type: 'image/jpeg' }));
+        } catch (e) {
+          avisar(`Foto de ${de || 'alguém'} não entrou: ${motivoDe(e)}`);
+          throw e;
+        }
         update((x) =>
           x.fotos.pendentes.some((f) => f.id === id)
             ? x
@@ -182,25 +187,27 @@ export function PainelFotos({ state, update, situacao }: P & { situacao: Situaca
 export function FotosGuardadas({ state, update }: P) {
   const { photos } = state.imagem;
   const [ocupado, setOcupado] = useState(false);
+  const [falhas, setFalhas] = useState<string[]>([]);
   const receber = async (arquivos: File[]) => {
     if (!arquivos.length) return;
     setOcupado(true);
     const novas: Photo[] = [];
-    let falhou = 0;
+    const ruins: string[] = [];
     for (const a of arquivos) {
       const id = novoId();
       try {
         await guardarFoto(id, a);
         novas.push({ id, nome: a.name.replace(/\.[^.]+$/, '') });
-      } catch {
-        falhou++;
+      } catch (e) {
+        ruins.push(`${a.name}: ${motivoDe(e)}`);
       }
     }
     setOcupado(false);
+    setFalhas(ruins);
     mudarFotos(update, (l) => [...l, ...novas]);
     avisar(
-      falhou
-        ? `${falhou} arquivo(s) não abriram. Use JPG ou PNG; o HEIC do iPhone não abre aqui.`
+      ruins.length
+        ? `${ruins.length} foto(s) não entraram. Veja o motivo embaixo do botão.`
         : `${novas.length} foto(s) guardada(s).`,
     );
   };
@@ -222,6 +229,17 @@ export function FotosGuardadas({ state, update }: P) {
           }}
         />
       </label>
+      {falhas.length > 0 && (
+        <div className="faixa falhas" role="alert">
+          <p>Não entraram ({falhas.length}):</p>
+          <ul>
+            {falhas.map((f, i) => (
+              <li key={i}>{f}</li>
+            ))}
+          </ul>
+          <p>Mais fácil: mande pelo QR code. A foto vem direto do celular, sem copiar.</p>
+        </div>
+      )}
       <p className="hint">O nome é a resposta na Imagem Oculta. Marque onde cada foto aparece.</p>
       <div className="galeria">
         {photos.map((f) => (

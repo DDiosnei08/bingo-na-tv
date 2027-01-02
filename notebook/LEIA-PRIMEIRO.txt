@@ -62,6 +62,14 @@ SE FALTAR CARTELA OU PEDRA
    sorteia as bolas e a aba "Entrar" mostra o QR code grande na TV. O link ja vem
    pronto; so os celulares precisam de internet.
 
+ATUALIZAR O JOGO NO PENDRIVE
+   1. Feche todas as janelas do jogo.
+   2. Copie o  bingo-tv.html  novo para dentro desta pasta.
+   3. Escolha "Substituir o arquivo no destino".
+   4. Abra pelo ABRIR-BINGO.bat e confira a versao no fim de Ajustes.
+   Nao apague a pasta: "dados-do-jogo" guarda times, fotos e sons, e o
+   "extras.js" guarda os sons de TV. Trocar o bingo-tv.html nao mexe neles.
+
 DEPOIS DA FESTA
    Primeiro salve as fotos: Fotos > "Salvar todas no computador".
    Feche as janelas e apague a pasta. O jogo guarda tudo nela

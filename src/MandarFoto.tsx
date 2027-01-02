@@ -1,16 +1,16 @@
 /** No celular do convidado: escolher e mandar fotos para a TV. */
 import { useRef, useState } from 'react';
 import { mandarFoto } from './correio';
-import { reduzir } from './fotos';
+import { motivoDe, reduzir } from './fotos';
 
-type Envio = { id: number; arquivo: File; fase: 'espera' | 'indo' | 'chegou' | 'cheia' | 'falhou' | 'formato' };
+type Envio = { id: number; arquivo: File; fase: 'espera' | 'indo' | 'chegou' | 'cheia' | 'falhou' | 'formato'; motivo?: string };
 const TEXTO: Record<Envio['fase'], string> = {
   espera: '⏳ Na fila',
   indo: '📤 Enviando…',
   chegou: '✅ Chegou! Aparece na TV depois de aprovada.',
   cheia: '😅 Tem muita foto na fila. Tente mais tarde.',
   falhou: '❌ Não chegou. Confira a internet e tente de novo.',
-  formato: '❌ Este arquivo não abre aqui. Tente outra foto.',
+  formato: '❌ Não foi:',
 };
 
 export function MandarFoto({ sala, nome }: { sala: string; nome: string }) {
@@ -18,8 +18,8 @@ export function MandarFoto({ sala, nome }: { sala: string; nome: string }) {
   const fila = useRef<Envio[]>([]);
   const ocupado = useRef(false);
   const seq = useRef(0);
-  const fase = (id: number, f: Envio['fase']) =>
-    setEnvios((l) => l.map((e) => (e.id === id ? { ...e, fase: f } : e)));
+  const fase = (id: number, f: Envio['fase'], motivo?: string) =>
+    setEnvios((l) => l.map((e) => (e.id === id ? { ...e, fase: f, motivo } : e)));
 
   const andar = async () => {
     if (ocupado.current) return;
@@ -29,8 +29,8 @@ export function MandarFoto({ sala, nome }: { sala: string; nome: string }) {
       let jpeg: ArrayBuffer;
       try {
         jpeg = await reduzir(e.arquivo);
-      } catch {
-        fase(e.id, 'formato');
+      } catch (erro) {
+        fase(e.id, 'formato', motivoDe(erro));
         continue;
       }
       try {
@@ -68,7 +68,7 @@ export function MandarFoto({ sala, nome }: { sala: string; nome: string }) {
       </label>
       {envios.map((e) => (
         <p key={e.id} className="envio">
-          {TEXTO[e.fase]}
+          {TEXTO[e.fase]} {e.motivo}
           {(e.fase === 'falhou' || e.fase === 'cheia') && (
             <button
               className="btn chip"

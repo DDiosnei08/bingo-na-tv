@@ -29,6 +29,9 @@ controle, toque em "Abrir tela da TV" e arraste a janela para a TV (HDMI no modo
 Não instala nada, não entra em conta e funciona sem internet. O passo a passo completo
 está em `notebook/LEIA-PRIMEIRO.txt`.
 
+**Atualizar o pendrive:** feche o jogo e copie só o `notebook/bingo-tv.html` novo por cima do antigo.
+Não apague a pasta: `dados-do-jogo` e `extras.js` guardam times, fotos e sons. A versão aparece no fim de Ajustes.
+
 **Extras (opcional):** se houver um `extras.js` ao lado do `bingo-tv.html`, o jogo ganha sons, produtos com foto
 e nomes próprios. Ele é montado por `ferramentas/extras.py` e não vai para o Git.
 

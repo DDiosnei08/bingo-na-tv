@@ -303,6 +303,7 @@ export function Ajustes({
           🧹 Começar a festa do zero
         </Certeza>
       </section>
+      <p className="hint">Versão do jogo: {__VERSAO__}</p>
       <p className="hint">Voz gerada com Phonon, da Gradium (licença CC BY-NC 4.0).</p>
     </>
   );

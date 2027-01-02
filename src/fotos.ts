@@ -42,9 +42,42 @@ export function apagarFoto(id: string) {
   return usar('readwrite', (s) => s.delete('foto:' + id));
 }
 
+/** Por que a foto não entrou, em palavras de quem está na festa. */
+export const MOTIVOS = {
+  ler: 'não deu para ler o arquivo. Tente de novo; se não der, copie a foto para outra pasta.',
+  vazia: 'o arquivo está vazio. A cópia falhou: copie de novo.',
+  estragada: 'a foto veio cortada ou estragada. Copie de novo ou escolha outra.',
+  heic: 'é HEIC, mesmo que o nome termine em .jpg, e este navegador não abre. Salve como JPG.',
+  formato: 'não é uma foto JPG ou PNG.',
+  cheio: 'a foto está boa, mas não há espaço para guardar. Libere espaço no pendrive ou computador do jogo.',
+  guardar: 'a foto está boa, mas o navegador não conseguiu guardar. Veja se o pendrive está travado para gravação ou cheio.',
+};
+export type Motivo = keyof typeof MOTIVOS;
+export class ErroFoto extends Error {
+  constructor(public motivo: Motivo) {
+    super(MOTIVOS[motivo]);
+  }
+}
+export const motivoDe = (e: unknown) => MOTIVOS[e instanceof ErroFoto ? e.motivo : 'formato'];
+
+/** Olha o começo do arquivo, porque o nome pode enganar. */
+function porQueNaoAbre(b: Uint8Array): Motivo {
+  const texto = (i: number, n: number) => String.fromCharCode(...b.subarray(i, i + n));
+  if (texto(4, 4) === 'ftyp' && /hei|hev|mif1|msf1/.test(texto(8, 24))) return 'heic';
+  const conhecida = (b[0] === 0xff && b[1] === 0xd8) || texto(1, 3) === 'PNG' || texto(8, 4) === 'WEBP';
+  // Cópia interrompida costuma deixar o arquivo do tamanho certo, mas só com zeros.
+  return conhecida || b.subarray(0, 64).every((x) => !x) ? 'estragada' : 'formato';
+}
+
 /** Diminui e refaz a foto em JPEG, o que também tira o local e os dados da câmera. */
 export async function reduzir(arquivo: Blob, lado = 1280): Promise<ArrayBuffer> {
-  const img = await createImageBitmap(arquivo);
+  const bytes = await arquivo.arrayBuffer().catch(() => {
+    throw new ErroFoto('ler');
+  });
+  if (!bytes.byteLength) throw new ErroFoto('vazia');
+  const img = await createImageBitmap(new Blob([bytes])).catch(() => {
+    throw new ErroFoto(porQueNaoAbre(new Uint8Array(bytes)));
+  });
   const k = Math.min(1, lado / Math.max(img.width, img.height));
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(img.width * k));
@@ -59,8 +92,10 @@ export async function reduzir(arquivo: Blob, lado = 1280): Promise<ArrayBuffer> 
   return b.size > 600_000 && lado > 500 ? reduzir(arquivo, lado * 0.75) : b.arrayBuffer();
 }
 
-/** Falha se o arquivo não for uma imagem que o navegador saiba abrir. */
+/** Falha com `ErroFoto`, que diz se o problema é o arquivo ou o lugar de guardar. */
 export async function guardarFoto(id: string, arquivo: Blob) {
   const jpeg = await reduzir(arquivo);
-  await usar('readwrite', (s) => s.put(jpeg, 'foto:' + id));
+  await usar('readwrite', (s) => s.put(jpeg, 'foto:' + id)).catch((e: unknown) => {
+    throw new ErroFoto((e as DOMException | null)?.name === 'QuotaExceededError' ? 'cheio' : 'guardar');
+  });
 }
