@@ -1,11 +1,12 @@
 /** Fotos da festa no controle: receber pelo QR code, aprovar e passar na TV. */
 import { useEffect, useRef, useState } from 'react';
-import { GameState, Photo } from './state/types';
+import { GameState, Photo, Settings } from './state/types';
 import { Update, cobrir, novoId } from './acoes';
-import { Certeza, avisar } from './comum';
+import { CampoNumero, Certeza, avisar, baixar } from './comum';
 import { Situacao, novaSala, receberFotos } from './correio';
 import { apagarFoto, guardarFoto, lerFoto, motivoDe, useFoto } from './fotos';
-import { LISTA_LIDA, NAO_ABREM, PASTAS, daPasta } from './pasta';
+import { daPasta } from './pasta';
+import { Falhas, InfoDaPasta } from './InfoPasta';
 import { fazerZip } from './zip';
 
 type P = { state: GameState; update: Update };
@@ -81,11 +82,7 @@ async function salvarTodas(todas: Photo[]) {
     arquivos.push({ nome: `${String(i + 1).padStart(3, '0')} ${nome}.jpg`, dados });
   }
   if (!arquivos.length) return avisar('As fotos não estão neste navegador.');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(fazerZip(arquivos));
-  a.download = 'fotos-da-festa.zip';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+  baixar(fazerZip(arquivos), 'fotos-da-festa.zip');
   avisar(`${arquivos.length} foto(s) em fotos-da-festa.zip, na pasta Downloads.`);
 }
 
@@ -187,39 +184,47 @@ export function PainelFotos({ state, update, situacao }: P & { situacao: Situaca
             </button>
           )}
         </div>
+        <AjustesDaRoda state={state} update={update} />
         <FotosGuardadas state={state} update={update} />
       </section>
     </>
   );
 }
 
-/** Só no jogo aberto do computador ou do pendrive: na internet não há pasta. */
-function PastaDaChacara({ photos }: { photos: Photo[] }) {
-  if (location.protocol !== 'file:') return null;
-  if (!LISTA_LIDA) return <p className="hint">📁 Para usar a pasta FOTOS CHÁCARA, abra o jogo pelo ABRIR-BINGO.</p>;
-  const n = photos.filter((f) => daPasta(f.id)).length;
+function AjustesDaRoda({ state, update }: P) {
+  const c = state.settings;
+  const muda = (p: Partial<Settings>) => update((s) => ({ ...s, settings: { ...s.settings, ...p } }));
   return (
-    <>
-      <p>
-        📁 <strong>Pasta FOTOS CHÁCARA: {n ? `${n} foto(s)` : 'vazia'}.</strong> Cole as fotos nela, feche o jogo e abra
-        de novo pelo ABRIR-BINGO.
-      </p>
-      <p className="hint">{PASTAS.join(' e ')}</p>
-      {NAO_ABREM.length > 0 && <Falhas lista={NAO_ABREM} />}
-    </>
-  );
-}
-
-function Falhas({ lista }: { lista: string[] }) {
-  return (
-    <div className="faixa falhas" role="alert">
-      <p>Não entraram ({lista.length}):</p>
-      <ul>
-        {lista.map((f, i) => (
-          <li key={i}>{f}</li>
-        ))}
-      </ul>
-      <p>Mais fácil: mande pelo QR code. A foto vem direto do celular, sem copiar.</p>
+    <div className="roda-ajustes">
+      <label>
+        Segundos em cada foto
+        <CampoNumero valor={c.fotoSeg} min={3} max={60} aoMudar={(n) => muda({ fotoSeg: n })} />
+      </label>
+      <label>
+        Passar sozinhas com o jogo parado
+        <select value={c.fotoParado} onChange={(e) => muda({ fotoParado: Number(e.target.value) })}>
+          <option value={0}>Não</option>
+          {[2, 5, 10, 15].map((n) => (
+            <option key={n} value={n}>
+              Depois de {n} minutos
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="chave">
+        <input type="checkbox" checked={c.fotoMistura} onChange={(e) => muda({ fotoMistura: e.target.checked })} />
+        Embaralhar
+      </label>
+      <label className="chave">
+        <input type="checkbox" checked={c.fotoNome} onChange={(e) => muda({ fotoNome: e.target.checked })} />
+        Mostrar o nome da foto
+      </label>
+      {c.fotoParado > 0 && <p className="hint">Qualquer clique neste painel traz o jogo de volta.</p>}
+      {c.fotoNome && (
+        <p className="hint">
+          O nome é o que está escrito embaixo de cada foto. Nome de câmera, como IMG-2026, não aparece.
+        </p>
+      )}
     </div>
   );
 }
@@ -269,8 +274,12 @@ export function FotosGuardadas({ state, update }: P) {
           }}
         />
       </label>
-      {falhas.length > 0 && <Falhas lista={falhas} />}
-      <PastaDaChacara photos={photos} />
+      {falhas.length > 0 && (
+        <Falhas lista={falhas} dica="Mais fácil: mande pelo QR code. A foto vem direto do celular, sem copiar." />
+      )}
+      <InfoDaPasta tipo="FOTOS" n={photos.filter((f) => daPasta(f.id)).length}>
+        Cole as fotos nela.
+      </InfoDaPasta>
       <p className="hint">O nome é a resposta na Imagem Oculta. Marque onde cada foto aparece.</p>
       <div className="galeria">
         {photos.map((f) => (

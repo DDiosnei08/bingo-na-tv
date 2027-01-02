@@ -121,7 +121,7 @@ export function TvPreco({ state }: P) {
   return (
     <div className={'tv-center' + (v.foto ? ' com-foto' : '')}>
       {perto.length > 0 && <Confetti />}
-      {v.foto ? <img className="foto-produto" src={v.foto} alt="" /> : <div className="emojao">{v.emoji}</div>}
+      <FotoDoProduto key={v.id} foto={v.foto} emoji={v.emoji} />
       <h1 className="tv-pergunta">{v.texto}</h1>
       {revealed && <div className="valor">{escrever(v.valor, v.unidade)}</div>}
       <div className="palpites">
@@ -134,6 +134,16 @@ export function TvPreco({ state }: P) {
           ))}
       </div>
     </div>
+  );
+}
+
+/** Foto que não abre vira o desenho: a pergunta continua valendo. */
+function FotoDoProduto({ foto, emoji }: { foto?: string; emoji: string }) {
+  const [ruim, setRuim] = useState(false);
+  return foto && !ruim ? (
+    <img className="foto-produto" src={foto} alt="" onError={() => setRuim(true)} />
+  ) : (
+    <div className="emojao">{emoji}</div>
   );
 }
 

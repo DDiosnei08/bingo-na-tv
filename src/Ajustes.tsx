@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { GameState, Settings, Team, Screen } from './state/types';
 import { Update, comecarDoZero, efeito, novoId, pontuar, usarSistema } from './acoes';
 import { FotosGuardadas } from './PainelFotos';
 import { apagarSom, guardarSom } from './sons';
 import { linkCartela } from './link';
-import { Certeza, avisar } from './comum';
+import { CampoNumero, Certeza, avisar } from './comum';
 import { linhas } from './regras';
 import { PRODUTOS, valores } from './conteudo';
+import { PRODUTOS_DA_PASTA } from './pasta';
+import { PainelBackup } from './PainelBackup';
+import { InfoDaPasta, InfoDosSons, useEstragados } from './InfoPasta';
 import { escrever, novoValor } from './jogos';
 
 type P = { state: GameState; update: Update };
@@ -17,43 +20,6 @@ function corLivre(nome: string, times: Team[]) {
   const livres = TEAM_COLORS.filter((c) => !times.some((t) => t.color === c));
   const dita = TEAM_COLORS[COR_DO_NOME.findIndex((n) => nome.toLowerCase().includes(n))];
   return (livres.includes(dita) ? dita : livres[0]) ?? TEAM_COLORS[times.length % TEAM_COLORS.length];
-}
-
-/** Número que só vale ao sair do campo, para não aplicar valores pela metade. */
-export function CampoNumero({
-  valor,
-  min,
-  max,
-  aoMudar,
-  rotulo,
-}: {
-  rotulo?: string;
-  valor: number;
-  min: number;
-  max: number;
-  aoMudar: (n: number) => void;
-}) {
-  const [texto, setTexto] = useState(String(valor));
-  useEffect(() => setTexto(String(valor)), [valor]);
-  const aplicar = () => {
-    const n = Math.round(Number(texto));
-    if (!texto.trim() || !Number.isFinite(n)) return setTexto(String(valor));
-    const ok = Math.max(min, Math.min(max, n));
-    setTexto(String(ok));
-    if (ok !== valor) aoMudar(ok);
-  };
-  return (
-    <input
-      type="number"
-      aria-label={rotulo}
-      min={min}
-      max={max}
-      value={texto}
-      onChange={(e) => setTexto(e.target.value)}
-      onBlur={aplicar}
-      onKeyDown={(e) => e.key === 'Enter' && aplicar()}
-    />
-  );
 }
 
 export function Rodada({ state, update }: P) {
@@ -288,10 +254,11 @@ export function Ajustes({
           </>
         )}
       </section>
+      <PainelBackup state={state} update={update} />
       <section className="card">
         <h2>Antes da festa</h2>
         <p className="hint">
-          Apaga pedras, pontos, sorteados e perguntas já usadas nos testes. Guarda times, listas, fotos, sons e ajustes.
+          Apaga pedras, pontos, sorteados, quem ganhou e perguntas já usadas nos testes. Guarda times, listas, fotos, sons e ajustes.
         </p>
         <Certeza
           className="btn chip"
@@ -393,9 +360,10 @@ export function Conteudo({ tela, state, update }: P & { tela: Screen }) {
             }
           />
         </details>
+        <ProdutosDaPasta extras={preco.custom} />
         {PRODUTOS.length > 0 && (
           <details>
-            <summary>{PRODUTOS.length} produtos com foto (mostra os preços)</summary>
+            <summary>{valores(preco.custom).filter((v) => v.foto).length} produtos com foto (mostra os preços)</summary>
             <p className="hint">
               Toque em um para mostrar na TV. Para trocar o preço, escreva o mesmo nome na lista de cima com o preço novo.
             </p>
@@ -440,6 +408,28 @@ export function Conteudo({ tela, state, update }: P & { tela: Screen }) {
     default:
       return null;
   }
+}
+
+function ProdutosDaPasta({ extras }: { extras: string }) {
+  const prontos = valores(extras);
+  const semPreco = PRODUTOS_DA_PASTA.filter((p) => !prontos.some((v) => v.foto === p.foto));
+  const ruins = useEstragados(PRODUTOS_DA_PASTA.map((p) => ({ nome: p.nome, url: p.foto })));
+  return (
+    <InfoDaPasta
+      tipo="PRODUTOS"
+      n={PRODUTOS_DA_PASTA.length - semPreco.length}
+      falhas={[
+        ...semPreco.map((p) =>
+          p.preco >= 0
+            ? `${p.nome}: tem outro com o mesmo nome.`
+            : `${p.nome}: falta o preço no nome. Renomeie a foto assim: ${p.nome} - 24,90`,
+        ),
+        ...ruins,
+      ]}
+    >
+      Cole a foto com o nome e o preço: <strong>Panetone - 24,90.jpg</strong>
+    </InfoDaPasta>
+  );
 }
 
 /** Quantos entram no sorteio, e quem ficaria de fora por ter o nome igual. */
@@ -490,6 +480,7 @@ function Sons({ state, update }: P) {
         />
       </label>
       <p className="hint">Ficam só neste navegador, não vão para a internet.</p>
+      <InfoDosSons />
       {state.sons.map((s) => (
         <div key={s.id} className="row foto">
           <input

@@ -37,6 +37,8 @@ import { tocarEfeito } from './efeitos';
 import { useAvisarPresenca } from './presenca';
 import { Barra } from './Barra';
 import { Ajustes } from './Ajustes';
+import { PainelHistorico } from './Historico';
+import { useParado } from './parado';
 import { CartelaVista } from './Cartela';
 
 /** Fala, toca e destaca a pedra a cada novidade. */
@@ -111,6 +113,7 @@ export function Tela({
   });
   const [som, setSom] = useState(somLigado());
   useAvisarPresenca(!update);
+  useParado(state, update);
   const { maxNumber, checkingCard } = state.bingo;
 
   useEffect(() => {
@@ -147,6 +150,7 @@ export function Tela({
         <div className="painel">
           <Ajustes state={state} update={update} aoSair={aoSair} completo />
           <PainelFotos state={state} update={update} situacao={situacao} />
+          <PainelHistorico state={state} update={update} />
         </div>
       ) : (
         <>

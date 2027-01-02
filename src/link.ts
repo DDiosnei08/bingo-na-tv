@@ -21,6 +21,8 @@ export function linkConvite({ settings, fotos }: GameState): string {
   if (!l || !fotos.aberto || !fotos.sala) return l;
   return l + (l.includes('#') ? '&' : '#') + 'f=' + fotos.sala + (settings.digitalCards ? '&c=1' : '');
 }
+/** Página do celular de quem comanda. A chave vai depois do #, que o site nunca recebe. */
+export const linkControle = (sala: string) => `${LINK_PADRAO}controle/#${sala}`;
 /** O que o convidado recebeu no link. */
 export function lerConvite(): { sala: string; cartela: boolean } {
   const q = new URLSearchParams(location.hash.slice(1));

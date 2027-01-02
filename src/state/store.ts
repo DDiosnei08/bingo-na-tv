@@ -31,7 +31,7 @@ const STORAGE_KEY = 'bingo-na-tv:game-state';
 const CHANNEL_NAME = 'bingo-na-tv';
 
 /** Mescla com o padrão para tolerar estados de versões antigas. */
-function normalize(parsed: Partial<GameState>): GameState {
+export function normalize(parsed: Partial<GameState>): GameState {
   return {
     ...initialState,
     ...parsed,
@@ -46,6 +46,8 @@ function normalize(parsed: Partial<GameState>): GameState {
     caixas: { ...initialState.caixas, ...parsed.caixas },
     imagem: { ...initialState.imagem, ...parsed.imagem },
     fotos: { ...initialState.fotos, ...parsed.fotos },
+    controle: { ...initialState.controle, ...parsed.controle },
+    historico: Array.isArray(parsed.historico) ? parsed.historico : [],
     stop: { ...initialState.stop, ...parsed.stop },
     settings: { ...initialState.settings, ...parsed.settings },
     teams: Array.isArray(parsed.teams) ? parsed.teams : initialState.teams,

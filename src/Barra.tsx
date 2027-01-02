@@ -245,16 +245,19 @@ function AcoesBingo({ state, update }: P) {
           >
             🎱 Sortear bola
           </button>
-          <button
-            className="btn chip"
-            disabled={acabou}
-            onClick={() => {
-              if (!auto) sortearBola(update);
-              setAuto(!auto);
-            }}
-          >
-            {auto ? '⏸️ Pausar' : '▶️ Automático'}
-          </button>
+          {/* No celular não: a tela apaga e o automático pararia no meio. */}
+          {!update.remoto && (
+            <button
+              className="btn chip"
+              disabled={acabou}
+              onClick={() => {
+                if (!auto) sortearBola(update);
+                setAuto(!auto);
+              }}
+            >
+              {auto ? '⏸️ Pausar' : '▶️ Automático'}
+            </button>
+          )}
         </>
       )}
       {ultimo ? (

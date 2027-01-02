@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { GameState } from './state/types';
 import { Confetti } from './comum';
 import { pararSons, tocarEfeito } from './efeitos';
-import { useFoto } from './fotos';
+import { Roda } from './Roda';
+import { Resumo } from './Historico';
 import { Entrada } from './Entrada';
 
 export function Espera({ state, aoFechar }: { state: GameState; aoFechar?: () => void }) {
@@ -13,7 +14,13 @@ export function Espera({ state, aoFechar }: { state: GameState; aoFechar?: () =>
     <div className={'espera tela-' + espera}>
       {espera === 'podio' && <Podio state={state} />}
       {espera === 'contagem' && <Contagem quando={state.settings.countdown} />}
-      {espera === 'fotos' && <Carrossel state={state} />}
+      {espera === 'fotos' &&
+        (state.imagem.photos.some((f) => !f.semTv) ? (
+          <Roda state={state} />
+        ) : (
+          <h1 className="tv-title">📷 As fotos da festa aparecem aqui</h1>
+        ))}
+      {espera === 'resumo' && <Resumo state={state} />}
       {espera === 'suspense' && <Suspense />}
       {espera === 'qr' && <Entrada state={state} />}
       {aoFechar && (
@@ -99,32 +106,6 @@ function Contagem({ quando }: { quando: string }) {
         {s >= 86400 && <small>{Math.floor(s / 86400)}d </small>}
         {d(Math.floor(s / 3600) % 24)}:{d(Math.floor(s / 60) % 60)}:{d(s % 60)}
       </div>
-    </>
-  );
-}
-
-function Carrossel({ state }: { state: GameState }) {
-  // Uma foto estragada na pasta não pode deixar a TV preta: sai da roda.
-  const [ruins, setRuins] = useState<string[]>([]);
-  const fotos = state.imagem.photos.filter((f) => !f.semTv && !ruins.includes(f.id));
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setI((n) => n + 1), 6000);
-    return () => clearInterval(id);
-  }, []);
-  const f = fotos[i % (fotos.length || 1)];
-  const src = useFoto(f?.id);
-  const proxima = useFoto(fotos[(i + 1) % (fotos.length || 1)]?.id);
-  useEffect(() => {
-    if (proxima) new Image().src = proxima;
-  }, [proxima]);
-  if (!f) return <h1 className="tv-title">📷 As fotos da festa aparecem aqui</h1>;
-  return (
-    <>
-      {src && (
-        <img key={i + f.id} className="retrato" src={src} alt="" onError={() => setRuins((l) => [...l, f.id])} />
-      )}
-      {f.de && <p className="de">📷 {f.de}</p>}
     </>
   );
 }

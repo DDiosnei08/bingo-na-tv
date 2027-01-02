@@ -32,12 +32,13 @@ const versao = new Date().toLocaleString('pt-BR', {
   timeStyle: 'short',
 });
 
-/** `vite build` faz o app; `vite build --mode cartela` faz a página leve dos convidados. */
+/** `vite build` faz o app; os modos `cartela` e `controle` fazem as páginas leves dos celulares. */
+const LEVES: Record<string, string> = { cartela: 'cartela.html', controle: 'controle.html' };
 export default defineConfig(({ mode }) => ({
-  define: { __VERSAO__: JSON.stringify(versao) },
+  define: { __VERSAO__: JSON.stringify(versao), __SEM_SOM__: JSON.stringify(mode === 'controle') },
   plugins: [react(), arquivoUnico()],
   build: {
-    emptyOutDir: mode !== 'cartela',
-    rollupOptions: { input: mode === 'cartela' ? 'cartela.html' : 'index.html' },
+    emptyOutDir: !LEVES[mode],
+    rollupOptions: { input: LEVES[mode] ?? 'index.html' },
   },
 }));

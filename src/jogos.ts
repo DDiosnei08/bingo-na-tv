@@ -1,6 +1,6 @@
 /** Regras do Show do Milhão, Preço Certo, Bomba, Caixas e Imagem Oculta. */
 import type { GameState } from './state/types';
-import { Update, naTv, novoId, semRepetir, sinal } from './acoes';
+import { Update, acao, anotar, naTv, novoId, semRepetir, sinal } from './acoes';
 import { chave, chaveValor, fala, falaPergunta, falaResposta, perguntas, BOMBAS, IMAGENS, valores, conteudoCaixas } from './conteudo';
 import { sorte } from './regras';
 
@@ -38,32 +38,32 @@ function comPergunta(s: GameState, level: number, antes: string[] = []): GameSta
     signal: sinal([...antes, falaPergunta(p)]),
   };
 }
-export const comecarQuiz = (update: Update, team: string) =>
-  naTv(update)((s) => comPergunta(quiz(s, { team, skips: 3, uni: true, cards: true, won: 0 }), 1, ['milhaocomeco']));
-export const lerPergunta = (update: Update) =>
+export const comecarQuiz = acao('comecarQuiz', (update: Update, team: string) =>
+  naTv(update)((s) => comPergunta(quiz(s, { team, skips: 3, uni: true, cards: true, won: 0 }), 1, ['milhaocomeco'])));
+export const lerPergunta = acao('lerPergunta', (update: Update) =>
   update((s) => {
     const p = perguntaAtual(s);
     return p ? { ...s, signal: sinal([falaPergunta(p)]) } : s;
-  });
-export const escolher = (update: Update, k: number) =>
+  }));
+export const escolher = acao('escolher', (update: Update, k: number) =>
   update((s) =>
     s.quiz.phase !== 'pergunta' || s.quiz.out.includes(k)
       ? s
       : { ...quiz(s, { choice: k, helpEnds: null }), signal: sinal(['certeza']) },
-  );
-export const pular = (update: Update) =>
+  ));
+export const pular = acao('pular', (update: Update) =>
   update((s) =>
     s.quiz.skips && s.quiz.phase === 'pergunta'
       ? comPergunta(quiz(s, { skips: s.quiz.skips - 1 }), s.quiz.level, ['pulou'])
       : s,
-  );
-export const pedirUniversitarios = (update: Update) =>
+  ));
+export const pedirUniversitarios = acao('pedirUniversitarios', (update: Update) =>
   update((s) => ({
     ...quiz(s, { uni: false, helpEnds: Date.now() + 33000 }),
     signal: sinal(['universitarios']),
-  }));
+  })));
 /** Tira 1, 2 ou 3 alternativas erradas. */
-export const pedirCartas = (update: Update) =>
+export const pedirCartas = acao('pedirCartas', (update: Update) =>
   update((s) => {
     const p = perguntaAtual(s);
     if (!p || p.opcoes.length < 4 || !s.quiz.cards) return s;
@@ -71,17 +71,24 @@ export const pedirCartas = (update: Update) =>
     const n = 1 + sorte(3);
     while (erradas.length > n) erradas.splice(sorte(erradas.length), 1);
     return { ...quiz(s, { cards: false, out: erradas, choice: null }), signal: sinal(['cartas']) };
-  });
+  }));
 
+/** Anota a vitória de cada time da lista. */
+function premiados(s: GameState, ids: string[], pontos: number, detalhe = '') {
+  return s.teams
+    .filter((t) => ids.includes(t.id))
+    .reduce((h, t) => anotar({ ...s, historico: h }, { nome: t.name, time: t.id, pontos, detalhe }), s.historico);
+}
 function encerrar(s: GameState, won: number, phase: 'errou' | 'parou' | 'milhao', say: string[]): GameState {
   return {
     ...quiz(s, { phase, won, helpEnds: null }),
     teams: s.teams.map((t) => (t.id === s.quiz.team ? { ...t, points: t.points + won } : t)),
+    historico: premiados(s, won ? [s.quiz.team] : [], won, phase === 'milhao' ? 'Ganhou o milhão!' : ''),
     signal: sinal(say, undefined, phase !== 'errou'),
     fx: phase === 'errou' ? { id: novoId(), name: 'triste' } : s.fx,
   };
 }
-export const confirmar = (update: Update) =>
+export const confirmar = acao('confirmar', (update: Update) =>
   update((s) => {
     const p = perguntaAtual(s);
     if (!p || s.quiz.choice === null || s.quiz.phase !== 'pergunta') return s;
@@ -90,19 +97,19 @@ export const confirmar = (update: Update) =>
     if (s.quiz.level === PREMIOS.length)
       return encerrar(s, PREMIOS[PREMIOS.length - 1], 'milhao', [falaResposta(p), 'milhao']);
     return { ...quiz(s, { phase: 'certa', helpEnds: null }), signal: sinal([falaResposta(p)], undefined, true) };
-  });
-export const proxima = (update: Update) =>
-  update((s) => (s.quiz.phase === 'certa' ? comPergunta(s, s.quiz.level + 1) : s));
-export const parar = (update: Update) =>
-  update((s) => (['certa', 'pergunta'].includes(s.quiz.phase) ? encerrar(s, garantido(s), 'parou', ['parou']) : s));
-export const sairDoQuiz = (update: Update) =>
-  update((s) => ({ ...quiz(s, { level: 0, current: '', phase: 'pergunta' }), signal: sinal([]) }));
+  }));
+export const proxima = acao('proxima', (update: Update) =>
+  update((s) => (s.quiz.phase === 'certa' ? comPergunta(s, s.quiz.level + 1) : s)));
+export const parar = acao('parar', (update: Update) =>
+  update((s) => (['certa', 'pergunta'].includes(s.quiz.phase) ? encerrar(s, garantido(s), 'parou', ['parou']) : s)));
+export const sairDoQuiz = acao('sairDoQuiz', (update: Update) =>
+  update((s) => ({ ...quiz(s, { level: 0, current: '', phase: 'pergunta' }), signal: sinal([]) })));
 
 /* ---------- Preço Certo ---------- */
 const preco = muda('preco');
 export const valorAtual = (s: GameState) => valores(s.preco.custom).find((v) => v.id === s.preco.current);
 /** Sorteia, ou mostra o que foi escolhido na lista. */
-export const novoValor = (update: Update, id?: string) =>
+export const novoValor = acao('novoValor', (update: Update, id?: string) =>
   naTv(update)((s) => {
     const todos = valores(s.preco.custom);
     const escolhido = todos.find((x) => x.id === id);
@@ -113,14 +120,14 @@ export const novoValor = (update: Update, id?: string) =>
       ...preco(s, { current: v.id, used, guesses: {}, revealed: false }),
       signal: sinal([fala(chave('v', v.texto), v.texto), 'palpites']),
     };
-  });
-export const palpitar = (update: Update, team: string, n: number | null) =>
+  }));
+export const palpitar = acao('palpitar', (update: Update, team: string, n: number | null) =>
   update((s) => {
     const guesses = { ...s.preco.guesses };
     if (n === null) delete guesses[team];
     else guesses[team] = n;
     return preco(s, { guesses });
-  });
+  }));
 /** Times com o palpite mais perto. Empate vale para os dois. */
 export function maisPerto(s: GameState) {
   const v = valorAtual(s);
@@ -129,7 +136,7 @@ export function maisPerto(s: GameState) {
   const d = Math.min(...g.map(([, n]) => Math.abs(n - v.valor)));
   return g.filter(([, n]) => Math.abs(n - v.valor) === d).map(([id]) => id);
 }
-export const revelarValor = (update: Update) =>
+export const revelarValor = acao('revelarValor', (update: Update) =>
   update((s) => {
     const v = valorAtual(s);
     if (!v || s.preco.revealed) return s;
@@ -137,17 +144,18 @@ export const revelarValor = (update: Update) =>
     return {
       ...preco(s, { revealed: true }),
       teams: s.teams.map((t) => (ganhou.includes(t.id) ? { ...t, points: t.points + 10 } : t)),
+      historico: premiados(s, ganhou, 10),
       signal: sinal([fala(chaveValor(v), `Resposta: ${escrever(v.valor, v.unidade)}`)]),
       fx: { id: novoId(), name: 'caixa' },
     };
-  });
+  }));
 export const escrever = (n: number, unidade: string) =>
   unidade === 'R$'
     ? n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: n % 1 ? 2 : 0 })
     : `${n.toLocaleString('pt-BR')} ${unidade}`.trim();
 
 /* ---------- Bomba ---------- */
-export const acenderBomba = (update: Update) =>
+export const acenderBomba = acao('acenderBomba', (update: Update) =>
   naTv(update)((s) => {
     const [theme, used] = semRepetir(BOMBAS, s.bomba.used, (x) => x);
     // A fala dura uns 6 s; o pavio (15 a 45 s) só conta depois dela.
@@ -157,19 +165,19 @@ export const acenderBomba = (update: Update) =>
       bomba: { theme, used, endsAt, id: novoId() },
       signal: sinal([fala(chave('b', theme), `O tema é: ${theme}`), 'bomba']),
     };
-  });
-export const apagarBomba = (update: Update) =>
-  update((s) => ({ ...s, bomba: { ...s.bomba, endsAt: null, theme: '' }, signal: sinal([]) }));
+  }));
+export const apagarBomba = acao('apagarBomba', (update: Update) =>
+  update((s) => ({ ...s, bomba: { ...s.bomba, endsAt: null, theme: '' }, signal: sinal([]) })));
 
 /* ---------- Caixas ---------- */
-export const novasCaixas = (update: Update) =>
+export const novasCaixas = acao('novasCaixas', (update: Update) =>
   naTv(update)((s) => {
     const lista = [...conteudoCaixas(s.caixas.custom)];
     const items: string[] = [];
     while (items.length < 5 && lista.length) items.push(lista.splice(sorte(lista.length), 1)[0]);
     return { ...s, caixas: { ...s.caixas, items, open: [], id: '' }, signal: sinal(['caixa']) };
-  });
-export const abrirCaixa = (update: Update, i: number) =>
+  }));
+export const abrirCaixa = acao('abrirCaixa', (update: Update, i: number) =>
   update((s) =>
     s.caixas.open.includes(i) || !s.caixas.items[i]
       ? s
@@ -179,7 +187,7 @@ export const abrirCaixa = (update: Update, i: number) =>
           signal: sinal([]),
           fx: { id: novoId(), name: 'tambor' },
         },
-  );
+  ));
 export const falaCaixa = (t: string) => fala(chave('x', t), t.replace(/^\S+ /, ''));
 /** "20 pontos" vale 20, "Perde 10 pontos" vale -10; o resto não muda o placar. */
 export const pontosDaCaixa = (t: string) =>
@@ -191,7 +199,7 @@ export const VALE = [60, 50, 40, 30, 20, 10];
 const imagem = muda('imagem');
 export const imagemAtual = (s: GameState) =>
   s.imagem.photos.find((f) => f.id === s.imagem.current) ?? IMAGENS.find((f) => f.id === s.imagem.current);
-export const novaImagem = (update: Update, soFotos: boolean) =>
+export const novaImagem = acao('novaImagem', (update: Update, soFotos: boolean) =>
   naTv(update)((s) => {
     const lista = soFotos ? s.imagem.photos.filter((f) => !f.semJogo) : IMAGENS;
     if (!lista.length) return s;
@@ -201,26 +209,26 @@ export const novaImagem = (update: Update, soFotos: boolean) =>
       ...imagem(s, { current: f.id, step: 0, used: [...s.imagem.used.filter((u) => !ids.includes(u)), ...usadas] }),
       signal: sinal(['imagem']),
     };
-  });
-export const maisNitida = (update: Update) =>
-  update((s) => (s.imagem.step < 4 ? imagem(s, { step: s.imagem.step + 1 }) : s));
-export const revelarImagem = (update: Update) =>
+  }));
+export const maisNitida = acao('maisNitida', (update: Update) =>
+  update((s) => (s.imagem.step < 4 ? imagem(s, { step: s.imagem.step + 1 }) : s)));
+export const revelarImagem = acao('revelarImagem', (update: Update) =>
   update((s) => {
     const f = imagemAtual(s);
     return f
       ? { ...imagem(s, { step: 5 }), signal: sinal([fala(f.voz ?? 'foto', `Era: ${f.nome}`)], undefined, true) }
       : s;
-  });
+  }));
 
 /* ---------- Stop ---------- */
 export const LETRAS = [...'ABCDEFGIJLMNOPRSTUV'];
 export const GIRO = 2600;
-export const sortearLetra = (update: Update, segundos: number) =>
+export const sortearLetra = acao('sortearLetra', (update: Update, segundos: number) =>
   naTv(update)((s) => {
     const [letter, used] = semRepetir(LETRAS, s.stop.used, (x) => x);
     // 2 s a mais para a voz dizer a letra.
     const endsAt = Date.now() + GIRO + 2000 + segundos * 1000;
     return { ...s, stop: { letter, used, endsAt, total: segundos, id: novoId() }, signal: sinal([]) };
-  });
-export const cancelarStop = (update: Update) =>
-  update((s) => ({ ...s, stop: { ...s.stop, letter: '', endsAt: null, id: '' }, signal: sinal([]) }));
+  }));
+export const cancelarStop = acao('cancelarStop', (update: Update) =>
+  update((s) => ({ ...s, stop: { ...s.stop, letter: '', endsAt: null, id: '' }, signal: sinal([]) })));

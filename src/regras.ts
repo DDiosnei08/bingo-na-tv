@@ -23,3 +23,10 @@ export function venceu(g: number[][], nums: number[], tipo: 'linha' | 'cheia'): 
   if (tipo === 'cheia') return g.flat().every(ok);
   return k.some(i => k.every(j => ok(g[i][j])) || k.every(j => ok(g[j][i]))) || k.every(i => ok(g[i][i])) || k.every(i => ok(g[i][4 - i]));
 }
+/** Aceita 12,90 / R$ 12,90 / 1.045,00 / 1045. */
+export function lerNumero(t: string): number {
+  const n = t.replace(/[^\d.,]/g, '');
+  if (!/\d/.test(n)) return NaN;
+  if (n.includes(',')) return Number(n.replace(/\./g, '').replace(',', '.'));
+  return Number(/^\d{1,3}(\.\d{3})+$/.test(n) ? n.replace(/\./g, '') : n);
+}

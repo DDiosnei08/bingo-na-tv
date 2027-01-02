@@ -5,7 +5,7 @@
  */
 import { Canal, abrirCanal } from './canal';
 
-const SERVIDORES = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
+export const SERVIDORES = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
 const PARTE = 32000;
 const MAX = 900_000;
 
@@ -17,7 +17,7 @@ const deB64 = (s: string) =>
 export const novaSala = () => b64(crypto.getRandomValues(new Uint8Array(16)));
 export const salaValida = (s: string) => /^[\w-]{22}$/.test(s);
 
-async function abrirSala(sala: string) {
+export async function abrirSala(sala: string) {
   const bruta = deB64(sala);
   const chave = await crypto.subtle.importKey('raw', bruta, 'AES-GCM', false, ['encrypt', 'decrypt']);
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array([...bruta, 1])));

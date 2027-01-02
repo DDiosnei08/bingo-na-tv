@@ -2,12 +2,15 @@
 import { contexto, falar, fanfarra, tom } from './som';
 import { EXTRAS } from './extras';
 import { lerSom } from './sons';
+import { SONS_DA_PASTA, daPasta, enderecoDaPasta } from './pasta';
 
-const arquivos = import.meta.glob<string>('./sons/*.mp3', {
-  eager: true,
-  query: '?inline',
-  import: 'default',
-});
+const arquivos: Record<string, string> = __SEM_SOM__
+  ? {}
+  : import.meta.glob<string>('./sons/*.mp3', {
+      eager: true,
+      query: '?inline',
+      import: 'default',
+    });
 const prontos: Record<string, Promise<AudioBuffer>> = {};
 const tocando = new Set<AudioBufferSourceNode>();
 
@@ -116,6 +119,7 @@ export function pararSons() {
   alternarFundo('', () => () => {});
   tocando.forEach((s) => s.stop());
   tocando.clear();
+  somDaPasta?.pause();
 }
 function repetir(f: () => void, ms: number) {
   f();
@@ -212,7 +216,8 @@ export const EFEITOS: Record<string, Efeito> = {
   elevador: { nome: '🎶 Elevador', grupo: 'fundo', tocar: () => alternarFundo('elevador', () => fundoGravado('elevador', elevador)) },
 };
 let sonsDeTv: AudioBufferSourceNode | undefined;
-/** `parar`, um efeito daqui, `tv:id` de `extras.js` ou `meu:id` para um som da pessoa. */
+let somDaPasta: HTMLAudioElement | undefined;
+/** `parar`, um efeito daqui, `tv:id` de `extras.js`, `pasta:caminho` ou `meu:id` para um som da pessoa. */
 export async function tocarEfeito(k: string) {
   if (k === 'parar') return pararSons();
   if (k.startsWith('tv:')) {
@@ -224,6 +229,14 @@ export async function tocarEfeito(k: string) {
     sonsDeTv?.stop();
     sonsDeTv = tocarBuffer(b);
     return;
+  }
+  if (daPasta(k)) {
+    if (!SONS_DA_PASTA.some((s) => s.id === k)) return;
+    // Um por vez, como os de TV. Um <audio>, porque a página não pode ler o arquivo da pasta.
+    somDaPasta?.pause();
+    somDaPasta = new Audio(enderecoDaPasta(k));
+    somDaPasta.volume = 0.9;
+    return somDaPasta.play().catch(() => {});
   }
   if (!k.startsWith('meu:')) return EFEITOS[k]?.tocar();
   const ac = contexto();

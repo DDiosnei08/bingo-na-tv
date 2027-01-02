@@ -4,7 +4,7 @@ const TABELA = Array.from({ length: 256 }, (_, n) => {
   for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
   return c >>> 0;
 });
-function crc32(b: Uint8Array) {
+export function crc32(b: Uint8Array) {
   let c = 0xffffffff;
   for (const x of b) c = TABELA[(c ^ x) & 255] ^ (c >>> 8);
   return (c ^ 0xffffffff) >>> 0;

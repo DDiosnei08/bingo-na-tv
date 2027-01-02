@@ -76,6 +76,15 @@ export function Times({ state }: { state: GameState }) {
 export const avisar = (texto: string) =>
   window.dispatchEvent(new CustomEvent('bingo:aviso', { detail: texto }));
 
+/** Põe um arquivo na pasta Downloads. */
+export function baixar(arquivo: Blob, nome: string) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(arquivo);
+  a.download = nome;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+}
+
 export function Avisos() {
   const [texto, setTexto] = useState('');
   useEffect(() => {
@@ -124,6 +133,43 @@ export function Certeza({
     >
       {armado ? 'Toque de novo para confirmar' : children}
     </button>
+  );
+}
+
+/** Número que só vale ao sair do campo, para não aplicar valores pela metade. */
+export function CampoNumero({
+  valor,
+  min,
+  max,
+  aoMudar,
+  rotulo,
+}: {
+  rotulo?: string;
+  valor: number;
+  min: number;
+  max: number;
+  aoMudar: (n: number) => void;
+}) {
+  const [texto, setTexto] = useState(String(valor));
+  useEffect(() => setTexto(String(valor)), [valor]);
+  const aplicar = () => {
+    const n = Math.round(Number(texto));
+    if (!texto.trim() || !Number.isFinite(n)) return setTexto(String(valor));
+    const ok = Math.max(min, Math.min(max, n));
+    setTexto(String(ok));
+    if (ok !== valor) aoMudar(ok);
+  };
+  return (
+    <input
+      type="number"
+      aria-label={rotulo}
+      min={min}
+      max={max}
+      value={texto}
+      onChange={(e) => setTexto(e.target.value)}
+      onBlur={aplicar}
+      onKeyDown={(e) => e.key === 'Enter' && aplicar()}
+    />
   );
 }
 

@@ -7,7 +7,8 @@ import bombaTxt from './conteudo/bomba.txt?raw';
 import caixasTxt from './conteudo/caixas.txt?raw';
 import imagensTxt from './conteudo/imagens.txt?raw';
 import { EXTRAS } from './extras';
-import { linhas } from './regras';
+import { PRODUTOS_DA_PASTA } from './pasta';
+import { lerNumero, linhas } from './regras';
 
 /** Mesma conta de ferramentas/falas.py: mudou o texto, muda a chave. */
 export function chave(prefixo: string, texto: string): string {
@@ -113,20 +114,15 @@ const VALORES = linhas(valoresTxt).map((l) => {
   const [e, t, v, u] = l.split('|').map((x) => x.trim());
   return novoValor(e, t, Number(v), u);
 });
-/** Aceita 12,90 / R$ 12,90 / 1.045,00 / 1045. */
-export function lerNumero(t: string): number {
-  const n = t.replace(/[^\d.,]/g, '');
-  if (!/\d/.test(n)) return NaN;
-  if (n.includes(',')) return Number(n.replace(/\./g, '').replace(',', '.'));
-  return Number(/^\d{1,3}(\.\d{3})+$/.test(n) ? n.replace(/\./g, '') : n);
-}
 const produto = (nome: string, preco: number) => novoValor('🛒', `Quanto custa: ${nome}?`, preco, 'R$');
-/** Os da pasta do jogo, com foto. */
-export const PRODUTOS: Valor[] = EXTRAS.produtos.map((p) => ({
-  ...produto(p.nome, p.preco),
-  foto: 'data:image/jpeg;base64,' + p.foto,
-}));
 const mesmo = (a: Valor, b: Valor) => a.texto.toLowerCase() === b.texto.toLowerCase();
+/** Os com foto: da pasta PRODUTOS CHÁCARA e do `extras.js`. Com o mesmo nome, vale o da pasta. */
+export const PRODUTOS: Valor[] = [];
+for (const p of [
+  ...PRODUTOS_DA_PASTA.map((p) => ({ ...produto(p.nome, p.preco), foto: p.foto })),
+  ...EXTRAS.produtos.map((p) => ({ ...produto(p.nome, p.preco), foto: 'data:image/jpeg;base64,' + p.foto })),
+])
+  if (!PRODUTOS.some((x) => mesmo(x, p))) PRODUTOS.push(p);
 /**
  * Produtos da casa com preço, os com foto e os prontos. Sem preço, não entra.
  * Escrever na lista o nome de um produto com foto troca só o preço dele.
@@ -141,7 +137,7 @@ export function valores(extras: string): Valor[] {
   const comFoto = PRODUTOS.map((p) => {
     const novo = casa.find((c) => mesmo(c, p));
     return novo ? { ...p, valor: novo.valor } : p;
-  });
+  }).filter((v) => v.valor >= 0);
   return [...casa.filter((c) => !PRODUTOS.some((p) => mesmo(c, p))), ...comFoto, ...VALORES];
 }
 /** A fala do preço muda com ele: preço trocado não toca a gravação antiga. */

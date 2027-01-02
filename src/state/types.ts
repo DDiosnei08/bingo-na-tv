@@ -166,7 +166,7 @@ export interface StopState {
   used: string[];
 }
 
-export type Espera = 'podio' | 'contagem' | 'fotos' | 'suspense' | 'qr';
+export type Espera = 'podio' | 'contagem' | 'fotos' | 'suspense' | 'qr' | 'resumo';
 
 export interface Photo {
   id: string;
@@ -207,6 +207,35 @@ export interface Settings {
   link: string;
   /** Dia e hora da contagem regressiva; vazio = próxima meia-noite. */
   countdown: string;
+  /** Roda de fotos: segundos de cada uma. */
+  fotoSeg: number;
+  fotoMistura: boolean;
+  /** Mostrar o nome da foto embaixo dela. */
+  fotoNome: boolean;
+  /** Minutos sem ninguém mexer para as fotos passarem sozinhas; 0 = nunca. */
+  fotoParado: number;
+}
+
+/** Uma vitória da festa, para o resumo do fim. */
+export interface Premio {
+  id: string;
+  quando: number;
+  jogo: Screen;
+  /** Rodada do bingo. */
+  rodada?: number;
+  /** Vazio = bingo confirmado sem dizer quem foi. */
+  nome: string;
+  /** Id do time: se ele mudar de nome, o resumo acompanha. */
+  time?: string;
+  detalhe: string;
+  pontos?: number;
+}
+
+/** Comandar pelo celular. */
+export interface ControleState {
+  /** Chave que vai no QR code de quem comanda. */
+  sala: string;
+  aberto: boolean;
 }
 
 /**
@@ -242,6 +271,8 @@ export interface GameState {
   espera: Espera | null;
   settings: Settings;
   fotos: FotosState;
+  controle: ControleState;
+  historico: Premio[];
   /** Sons da pessoa: só id e nome; o áudio fica em `sons.ts`. */
   sons: { id: string; nome: string }[];
   signal: Signal | null;
@@ -296,8 +327,14 @@ export const initialState: GameState = {
     cardRule: 'linha',
     link: '',
     countdown: '',
+    fotoSeg: 6,
+    fotoMistura: false,
+    fotoNome: false,
+    fotoParado: 0,
   },
   fotos: { sala: '', aberto: false, pendentes: [] },
+  controle: { sala: '', aberto: false },
+  historico: [],
   sons: [],
   signal: null,
   fx: null,

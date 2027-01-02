@@ -6,7 +6,9 @@ import { Certeza, avisar, useBomba } from './comum';
 import { Pontuar, useTrava } from './Pontuar';
 import { EFEITOS } from './efeitos';
 import { EXTRAS } from './extras';
-import { lerNumero, perguntas } from './conteudo';
+import { perguntas } from './conteudo';
+import { SONS_DA_PASTA } from './pasta';
+import { lerNumero } from './regras';
 import {
   PREMIOS,
   VALE,
@@ -67,45 +69,45 @@ export function MesaDeSom({ state, update, teclas }: P & { teclas?: boolean }) {
       </button>
     );
   };
-  const [tv, setTv] = useState(false);
-  const grupos = [...new Set(EXTRAS.sons.map((s) => s.grupo))];
+  const [aberta, setAberta] = useState<'' | 'tv' | 'pasta'>('');
+  // Poucos sons na pasta: direto na barra. Muitos: numa grade, senão a barra engole a tela.
+  const naBarra = SONS_DA_PASTA.length <= 6;
   return (
     <div className="mesa sons" role="group" aria-label="Efeitos sonoros">
-      {tv && (
-        <div className="sons-tv" role="dialog" aria-label="Sons de TV">
-          <div className="row">
-            <h2>📺 Sons de TV</h2>
-            <button className="btn chip" onClick={() => efeito(update, 'parar')}>
-              ⏹️ Parar
-            </button>
-            <button className="btn" onClick={() => setTv(false)}>
-              Fechar
-            </button>
-          </div>
-          <div className="sons-grupos">
-            {grupos.map((g) => (
-              <section key={g}>
-                <h3>{g}</h3>
-                {EXTRAS.sons
-                  .filter((s) => s.grupo === g)
-                  .map((s) => (
-                    <button key={s.id} onClick={() => efeito(update, 'tv:' + s.id)}>
-                      {s.nome}
-                    </button>
-                  ))}
-              </section>
-            ))}
-          </div>
-        </div>
+      {aberta && (
+        <Grade
+          titulo={aberta === 'tv' ? '📺 Sons de TV' : '📁 Sons da pasta'}
+          sons={aberta === 'tv' ? EXTRAS.sons.map((s) => ({ ...s, id: 'tv:' + s.id })) : SONS_DA_PASTA}
+          tocar={(id) => efeito(update, id)}
+          aoFechar={() => setAberta('')}
+        />
       )}
       {botao('parar', '⏹️ Parar', 'parar', 'Esc')}
       {Object.entries(EFEITOS).map(([k, e], i) =>
         botao(k, e.nome, e.grupo, i < 10 ? (i + 1) % 10 : undefined),
       )}
-      {grupos.length > 0 && (
-        <button className="som da-tv" title="Silvio, Faustão, Chaves e outros" aria-expanded={tv} onClick={() => setTv(!tv)}>
+      {EXTRAS.sons.length > 0 && (
+        <button
+          className="som da-tv"
+          title="Silvio, Faustão, Chaves e outros"
+          aria-expanded={aberta === 'tv'}
+          onClick={() => setAberta(aberta === 'tv' ? '' : 'tv')}
+        >
           <span aria-hidden>📺</span>
           Sons de TV
+        </button>
+      )}
+      {naBarra ? (
+        SONS_DA_PASTA.map((s) => botao(s.id, '📁 ' + s.nome, 'meu'))
+      ) : (
+        <button
+          className="som meu"
+          title="Os MP3 da pasta SONS CHÁCARA"
+          aria-expanded={aberta === 'pasta'}
+          onClick={() => setAberta(aberta === 'pasta' ? '' : 'pasta')}
+        >
+          <span aria-hidden>📁</span>
+          Da pasta ({SONS_DA_PASTA.length})
         </button>
       )}
       {state.sons.map((s) => botao('meu:' + s.id, '⭐ ' + s.nome, 'meu'))}
@@ -113,7 +115,55 @@ export function MesaDeSom({ state, update, teclas }: P & { teclas?: boolean }) {
   );
 }
 
-const TELAS = { suspense: '❔ Suspense', podio: '🏆 Pódio', contagem: '⏳ Contagem', fotos: '📷 Fotos', qr: '📱 QR code' };
+/** Muitos sons, separados por grupo. */
+function Grade({
+  titulo,
+  sons,
+  tocar,
+  aoFechar,
+}: {
+  titulo: string;
+  sons: { id: string; nome: string; grupo: string }[];
+  tocar: (id: string) => void;
+  aoFechar: () => void;
+}) {
+  return (
+    <div className="sons-tv" role="dialog" aria-label={titulo.replace(/^\S+ /, '')}>
+      <div className="row">
+        <h2>{titulo}</h2>
+        <button className="btn chip" onClick={() => tocar('parar')}>
+          ⏹️ Parar
+        </button>
+        <button className="btn" onClick={aoFechar}>
+          Fechar
+        </button>
+      </div>
+      <div className="sons-grupos">
+        {[...new Set(sons.map((s) => s.grupo))].map((g) => (
+          <section key={g}>
+            <h3>{g}</h3>
+            {sons
+              .filter((s) => s.grupo === g)
+              .map((s) => (
+                <button key={s.id} onClick={() => tocar(s.id)}>
+                  {s.nome}
+                </button>
+              ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const TELAS = {
+  suspense: '❔ Suspense',
+  podio: '🏆 Pódio',
+  contagem: '⏳ Contagem',
+  fotos: '📷 Fotos',
+  qr: '📱 QR code',
+  resumo: '🎬 Resumo',
+};
 
 export function TelasDeEspera({ state, update }: P) {
   if (state.espera)

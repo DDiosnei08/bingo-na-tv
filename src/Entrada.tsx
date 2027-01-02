@@ -2,6 +2,7 @@
 import { GameState } from './state/types';
 import { linkConvite, linkCartela } from './link';
 import { qr } from './qr.js';
+import { Qr } from './Qr';
 
 export function Entrada({ state }: { state: GameState }) {
   const { settings, fotos } = state;
@@ -10,18 +11,7 @@ export function Entrada({ state }: { state: GameState }) {
   const cartelas = settings.digitalCards || !fotos.aberto;
   return (
     <div className="tv-entrar">
-      {m && (
-        <svg
-          className="qr"
-          viewBox={`-4 -4 ${m.length + 8} ${m.length + 8}`}
-          shapeRendering="crispEdges"
-          role="img"
-          aria-label="QR code"
-        >
-          <rect x="-4" y="-4" width="100%" height="100%" fill="#fff" />
-          <path d={m.flatMap((r, y) => r.map((b, x) => (b ? `M${x} ${y}h1v1h-1z` : ''))).join('')} />
-        </svg>
-      )}
+      {m && <Qr link={link} />}
       <div>
         <h1>{!fotos.aberto ? 'Entre no bingo!' : cartelas ? 'Cartela e fotos!' : 'Mande sua foto!'}</h1>
         {m ? (

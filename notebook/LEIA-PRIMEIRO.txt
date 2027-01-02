@@ -4,7 +4,8 @@ BINGO NA TV - NOTEBOOK COM SEGUNDA TELA
 Nao precisa instalar nada, nem entrar em conta, nem ter internet.
 O guia completo, com fotos das telas, e o PASSO-A-PASSO.pdf.
 Duvida nas regras? Mostre o REGRAS-DOS-JOGOS.pdf: um jogo por pagina.
-(So o QR code, das fotos e das cartelas, precisa de internet.)
+(So o que usa QR code precisa de internet: fotos, cartelas e comandar
+pelo celular.)
 
 1. LIGAR A TV
    - Ligue o notebook na TV com o cabo HDMI.
@@ -62,12 +63,30 @@ SE FALTAR CARTELA OU PEDRA
    sorteia as bolas e a aba "Entrar" mostra o QR code grande na TV. O link ja vem
    pronto; so os celulares precisam de internet.
 
-PASTA "FOTOS CHACARA" (nao precisa de internet)
-   1. Cole as fotos JPG ou PNG na pasta. Ela fica em EXTRAS, junto dos sons
-      e produtos. Sem a pasta EXTRAS, fica ao lado do ABRIR-BINGO.
-   2. Abra o jogo pelo ABRIR-BINGO. Se ja estava aberto, feche e abra de novo.
-   3. "Fotos" > "Passar as fotos na TV".
-   Para tirar uma foto, apague da pasta. Serve tambem uma pasta dentro dela.
+PASTAS DE COLAR (nao precisam de internet)
+   Ficam em EXTRAS, no pendrive. Sem a pasta EXTRAS, ficam ao lado do
+   ABRIR-BINGO. Cole os arquivos com o jogo fechado e abra pelo ABRIR-BINGO.
+   - FOTOS CHACARA: fotos JPG ou PNG. Depois: "Fotos" > "Passar as fotos
+     na TV".
+   - PRODUTOS CHACARA: foto com o preco no nome, assim:
+     Panetone - 24,90.jpg    Ja entra no jogo do Preco.
+   - SONS CHACARA: mp3. Cada um vira um botao na barra de sons.
+   Para tirar, apague da pasta. O que nao abrir aparece com o motivo no jogo.
+
+BACKUP (faca antes da festa)
+   Em Ajustes > "Salvar backup". O arquivo vai para Downloads: guarde uma
+   copia fora do pendrive. Para voltar tudo: "Abrir um backup".
+   As tres pastas de colar nao entram nele: copie as pastas tambem.
+
+COMANDAR PELO CELULAR (precisa de internet no notebook e no celular)
+   1. Clique em "Celular", em cima, e em "Ligar".
+   2. Aponte a camera do celular para o QR code do notebook.
+   Deixe o painel do notebook aberto. Se a internet cair, comande por ele.
+   Nao mostre esse QR na TV: quem ler comanda o jogo.
+
+QUEM GANHOU
+   O jogo anota sozinho. Em "Ganhadores" da para por ou corrigir nomes e
+   clicar em "Mostrar o resumo na TV", no fim da festa.
 
 ATUALIZAR O JOGO NO PENDRIVE
    1. Feche todas as janelas do jogo.
@@ -80,5 +99,6 @@ ATUALIZAR O JOGO NO PENDRIVE
 DEPOIS DA FESTA
    Primeiro salve as fotos: Fotos > "Salvar todas no computador".
    As da pasta FOTOS CHACARA nao entram nesse botao: copie a pasta.
+   Salve tambem um backup, em Ajustes, para guardar quem ganhou.
    Feche as janelas e apague a pasta. O jogo guarda tudo nela
    (em "dados-do-jogo"), e nada fica no navegador do dono do notebook.

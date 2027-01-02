@@ -4,13 +4,17 @@ import { GameState, Screen, boardRows, letterFor } from './state/types';
 import { Update, anunciar, fecharGanhador, irPara, pontuar } from './acoes';
 import { imagemAtual, perguntaAtual, valorAtual, escrever } from './jogos';
 import { MesaDeSom, TelasDeEspera } from './JogosBarra';
-import { abasDe, avisar, casa, formatTime, useTimerRemaining, useTocarNumero } from './comum';
+import { CampoNumero, abasDe, avisar, casa, formatTime, useTimerRemaining, useTocarNumero } from './comum';
 import { Acoes, legendaDoGanhador } from './Barra';
 import { PainelFotos, useReceberFotos } from './PainelFotos';
 import { useTvAberta } from './presenca';
 import { PontosNoCartao } from './Pontuar';
 import { PontosDoJogo } from './PontosDoJogo';
-import { Ajustes, CampoNumero, Conteudo, Equipes, Rodada } from './Ajustes';
+import { Ajustes, Conteudo, Equipes, Rodada } from './Ajustes';
+import { PainelHistorico } from './Historico';
+import { PainelCelular } from './PainelCelular';
+import { useAtenderCelular } from './celular';
+import { useParado } from './parado';
 
 type P = { state: GameState; update: Update };
 
@@ -24,12 +28,14 @@ const GRUPOS: { nome: string; telas: Screen[] }[] = [
 ];
 
 export function Controle({ state, update, aoSair }: P & { aoSair: () => void }) {
-  const [aberto, setAberto] = useState<'' | 'ajustes' | 'fotos'>('');
+  const [aberto, setAberto] = useState<'' | 'ajustes' | 'fotos' | 'historico' | 'celular'>('');
   const situacao = useReceberFotos({ state, update });
+  useParado(state, update);
   const novas = state.fotos.pendentes.length;
   const abas = abasDe(state);
   const { screen } = state;
   const tv = useTvAberta();
+  const celular = useAtenderCelular(state, update, tv);
   return (
     <div className="admin">
       <header className="topo">
@@ -42,6 +48,18 @@ export function Controle({ state, update, aoSair }: P & { aoSair: () => void }) 
           onClick={() => setAberto(aberto === 'fotos' ? '' : 'fotos')}
         >
           📷 Fotos{novas > 0 && ` (${novas})`}
+        </button>
+        <button
+          className={'btn chip' + (aberto === 'celular' ? ' ligado' : '')}
+          onClick={() => setAberto(aberto === 'celular' ? '' : 'celular')}
+        >
+          📱 Celular{celular.celulares > 0 && ` (${celular.celulares})`}
+        </button>
+        <button
+          className={'btn chip' + (aberto === 'historico' ? ' ligado' : '')}
+          onClick={() => setAberto(aberto === 'historico' ? '' : 'historico')}
+        >
+          🏅 Ganhadores
         </button>
         <button
           className={'btn chip' + (aberto === 'ajustes' ? ' ligado' : '')}
@@ -88,6 +106,14 @@ export function Controle({ state, update, aoSair }: P & { aoSair: () => void }) 
           <div className="ajustes">
             <PainelFotos state={state} update={update} situacao={situacao} />
           </div>
+        ) : aberto === 'celular' ? (
+          <div className="ajustes">
+            <PainelCelular state={state} update={update} {...celular} />
+          </div>
+        ) : aberto === 'historico' ? (
+          <div className="ajustes">
+            <PainelHistorico state={state} update={update} />
+          </div>
         ) : aberto ? (
           <div className="ajustes">
             <Ajustes state={state} update={update} aoSair={aoSair} />
@@ -130,7 +156,7 @@ function Extras({ state, update }: P) {
 }
 
 /** Placar de quem controla: − e + de 5 em 5, ou digite o total. */
-function Pontos({ state, update, aoCriar }: P & { aoCriar: () => void }) {
+export function Pontos({ state, update, aoCriar }: P & { aoCriar?: () => void }) {
   return (
     <div className="pontos" role="group" aria-label="Pontos dos times">
       {state.teams.map((t) => (
@@ -151,9 +177,11 @@ function Pontos({ state, update, aoCriar }: P & { aoCriar: () => void }) {
           </button>
         </div>
       ))}
-      <button className="btn chip" onClick={aoCriar}>
-        {state.teams.length ? '✏️ Times' : 'Criar times'}
-      </button>
+      {aoCriar && (
+        <button className="btn chip" onClick={aoCriar}>
+          {state.teams.length ? '✏️ Times' : 'Criar times'}
+        </button>
+      )}
     </div>
   );
 }
@@ -184,14 +212,14 @@ async function abrirTv() {
     avisar('Só achei uma tela. Ligue o cabo HDMI, aperte Windows + P e escolha "Estender".');
 }
 
-function Painel({ state, update }: P) {
+export function Painel({ state, update }: P) {
   switch (state.screen) {
     case 'bingo':
       return <PainelBingo state={state} update={update} />;
     case 'placar':
       return (
         <>
-          <Equipes state={state} update={update} />
+          {!update.remoto && <Equipes state={state} update={update} />}
           <Acoes state={state} update={update} />
         </>
       );
@@ -341,7 +369,7 @@ function PainelTempo({ state, update }: P) {
 }
 
 /** Opcional, em todos os modos. */
-function Ganhador({ state, update }: P) {
+export function Ganhador({ state, update }: P) {
   const [name, setName] = useState('');
   const dizer = (n: string) => {
     if (!n.trim()) return;

@@ -1,7 +1,7 @@
 /** Dá os pontos da jogada para um time. Uma vez por `rodada`, com desfazer. */
 import { createContext, useContext, useEffect, useState } from 'react';
-import { GameState, initialState } from './state/types';
-import { Update, pontuar, premiar } from './acoes';
+import { GameState } from './state/types';
+import { Update, criarTimes, desfazerPonto, premiar } from './acoes';
 
 /** Trava por um tempo depois do toque, para não disparar duas vezes. */
 export function useTrava(ms: number) {
@@ -34,7 +34,7 @@ export function Pontuar({
     return (
       <button
         className="btn chip"
-        onClick={() => update((s) => ({ ...s, teams: initialState.teams }))}
+        onClick={() => criarTimes(update)}
       >
         Criar times Azul e Vermelho
       </button>
@@ -44,7 +44,7 @@ export function Pontuar({
       <button
         className="btn chip"
         onClick={() => {
-          pontuar(update, dado.id, -dado.valor);
+          desfazerPonto(update, dado.id, dado.valor);
           setDado(undefined);
         }}
       >

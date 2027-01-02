@@ -10,17 +10,14 @@ if not exist "bingo-tv.html" (
   pause
   exit /b 1
 )
-rem Pasta FOTOS CHACARA: fica em EXTRAS, junto dos sons e produtos, ou na pasta do jogo.
+rem Pastas FOTOS, PRODUTOS e SONS CHACARA: ficam em EXTRAS ou na pasta do jogo.
 set "BASE=%~dp0"
 set "LISTA=%BASE%lista-fotos.js"
-set "ACHOU="
-rem O jogo nao consegue abrir pastas: esta lista diz a ele quais fotos existem.
+rem O jogo nao consegue abrir pastas: esta lista diz a ele quais arquivos existem.
 >"%LISTA%" echo window.BINGO_CHACARA=[
-call :procurar
-if not defined ACHOU (
-  if exist "%BASE%..\EXTRAS\" (mkdir "%BASE%..\EXTRAS\FOTOS CHACARA") else (mkdir "%BASE%FOTOS CHACARA")
-  call :procurar
-)
+call :pasta FOTOS
+call :pasta PRODUTOS
+call :pasta SONS
 >>"%LISTA%" echo ];
 set "NAV="
 for %%P in (
@@ -43,8 +40,17 @@ echo  Espere a janela do jogo aparecer. Nao clique de novo.
 echo.
 set "PASTA=%~dp0"
 set "PASTA=%PASTA:\=/%"
-start "" "%NAV%" --user-data-dir="%~dp0dados-do-jogo" --no-first-run --no-default-browser-check --disable-sync --disable-component-update --disable-background-networking --disk-cache-size=1 --disable-gpu-shader-disk-cache --disable-breakpad --disable-crash-reporter --autoplay-policy=no-user-gesture-required --new-window "file:///%PASTA%bingo-tv.html?controle=1"
+start "" "%NAV%" --user-data-dir="%~dp0dados-do-jogo" --no-first-run --no-default-browser-check --disable-sync --disable-component-update --disable-background-networking --disk-cache-size=1 --disable-gpu-shader-disk-cache --disable-breakpad --disable-crash-reporter --autoplay-policy=no-user-gesture-required --disable-backgrounding-occluded-windows --disable-background-timer-throttling --disable-renderer-backgrounding --new-window "file:///%PASTA%bingo-tv.html?controle=1"
 if defined PRIMEIRA (timeout /t 25 /nobreak >nul) else (timeout /t 5 /nobreak >nul)
+exit /b 0
+
+:pasta
+set "TIPO=%~1"
+set "ACHOU="
+call :procurar
+if defined ACHOU exit /b 0
+if exist "%BASE%..\EXTRAS\" (mkdir "%BASE%..\EXTRAS\%TIPO% CHACARA") else (mkdir "%BASE%%TIPO% CHACARA")
+call :procurar
 exit /b 0
 
 :procurar
@@ -57,7 +63,7 @@ exit /b 0
 :listar
 if not exist "%BASE%%~1" exit /b 0
 pushd "%BASE%%~1"
-for /d %%D in (FOTOS*CH*CARA) do (
+for /d %%D in (%TIPO%*CH*CARA) do (
   set "ACHOU=1"
   >>"%LISTA%" echo "%~2%%D/",
   pushd "%%D"

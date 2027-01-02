@@ -13,7 +13,7 @@ Um estado compartilhado, três jeitos de usar. A página pergunta ao abrir:
 
 Controle e TV já funcionam juntos em **duas janelas do mesmo computador**: no
 controle, toque em "Abrir tela da TV" e arraste a janela para a TV (HDMI no modo
-"estender"). Em aparelhos diferentes, falta um backend; veja a seção de sincronização.
+"estender"). Com internet, o celular também comanda: **📱 Celular > Ligar** e leia o QR code.
 
 ## 💻 Notebook ligado na TV (HDMI, segunda tela)
 
@@ -32,9 +32,12 @@ está em `notebook/LEIA-PRIMEIRO.txt`.
 **Atualizar o pendrive:** feche o jogo e copie `notebook/bingo-tv.html` e `notebook/ABRIR-BINGO.bat` por cima dos antigos.
 Não apague a pasta: `dados-do-jogo` e `extras.js` guardam times, fotos e sons. A versão aparece no fim de Ajustes.
 
-**Pasta FOTOS CHÁCARA:** as fotos coladas nela entram no jogo, sem internet. Ela pode ficar na pasta do jogo, ao lado dela
-ou em `EXTRAS`. A página não consegue listar pastas, então o `ABRIR-BINGO.bat` escreve `lista-fotos.js` ao abrir
+**Pastas de colar**, sem internet: `FOTOS CHÁCARA` (roda de fotos), `PRODUTOS CHÁCARA` (`Panetone - 24,90.jpg` entra no Preço
+Certo) e `SONS CHÁCARA` (mp3 vira botão). Podem ficar na pasta do jogo, ao lado dela ou em `EXTRAS`. A página não consegue listar pastas, então o `ABRIR-BINGO.bat` escreve `lista-fotos.js` ao abrir
 (`src/pasta.ts` lê). O `.bat` é só ASCII de propósito: acento em `.bat` falha em alguns Windows.
+
+**Backup:** em Ajustes, "Salvar backup" gera um `.bingo` com times, listas, ajustes, ganhadores, fotos e sons (`src/backup.ts`).
+O arquivo é conferido inteiro antes de voltar, e restaurar não apaga o que só existe no jogo.
 
 **Extras (opcional):** se houver um `extras.js` ao lado do `bingo-tv.html`, o jogo ganha sons, produtos com foto
 e nomes próprios. Ele é montado por `ferramentas/extras.py` e não vai para o Git.
@@ -77,11 +80,13 @@ O **placar dos times** fica no alto, à direita, em todos os jogos menos no bing
 
 Cada jogo que vale pontos tem o cartão "Quem ganhou?", com o valor da jogada e o total dos times.
 
+**🏅 Ganhadores** anota sozinho bingos, sorteados, provas e o campeão, e mostra o resumo na TV com as fotos.
+
 ## Fotos do pessoal
 
 No controle, **📷 Fotos > Receber fotos > Mostrar o QR na TV**. Cada pessoa abre o link, escreve o
 nome e manda. A foto espera em "Para aprovar" e só passa na TV se for aceita. "Passar as fotos na TV"
-liga e desliga a roda de fotos.
+liga e desliga a roda de fotos, com tempo, ordem, nome e "passar sozinha com o jogo parado".
 
 - A foto é diminuída, perde os dados da câmera e sai do celular cifrada (AES-GCM). A chave está só no
   QR code. Quem tem o QR consegue mandar; "Trocar o QR" invalida o antigo.
@@ -120,58 +125,26 @@ máquina, abra **duas abas**: uma com `?tv=1` e outra com `?controle=1`
 mesmo navegador.
 
 Build de produção (cada página sai em um arquivo só em `dist/`; copie `index.html` para
-`notebook/bingo-tv.html` e `para-o-muse/bingo-tv.html`, e `cartela.html` para `docs/index.html`):
+`notebook/bingo-tv.html`, `para-o-muse/bingo-tv.html` e `docs/jogar/index.html`; `cartela.html` para `docs/index.html`; e
+`controle.html` para `docs/controle/index.html`):
 
 ```bash
 npm run build   # gera a pasta dist/
 npm run preview # serve o build localmente
 ```
 
-## ⚠️ Sincronização celular ↔ TV (leia antes de publicar)
+## Sincronização
 
-A sincronização fica isolada em **`src/state/`**:
+- **Painel e TV** são duas janelas do mesmo navegador: `src/state/store.ts` usa `localStorage` + `BroadcastChannel`.
+- **Celular que comanda** (`docs/controle/`, feito por `src/Remoto.tsx`) não guarda o jogo. Ele recebe uma cópia do estado e
+  pede cada ação pelo nome; o painel executa (`executar` em `src/acoes.ts`) e devolve o resultado. Cada pedido tem número, então
+  mensagem repetida não vale duas vezes. `src/celular.ts` tem as regras e `src/linha.ts` a conexão cifrada (AES-GCM), pelos
+  servidores gratuitos das fotos, os dois ao mesmo tempo.
+- A chave vai depois do `#` no link do QR e não chega ao site. Quem tem o QR comanda o jogo; "Trocar o QR" corta os antigos.
 
-- `src/state/types.ts` — os tipos do estado compartilhado (`GameState`).
-- `src/state/store.ts` — a interface `GameStateStore` e a implementação
-  atual.
+## Publicar
 
-A implementação atual é **local**: `localStorage` + `BroadcastChannel`.
-Ela sincroniza abas do **mesmo navegador na mesma máquina** — ótima pra
-demo e teste, mas **não** conecta o celular com a TV em aparelhos
-diferentes.
-
-Para o uso real (celular controlando a TV, publicado na Vercel), é preciso
-plugar um **backend de tempo real** nessa camada, por exemplo:
-
-- **Supabase**: uma tabela com uma linha de estado (JSON) + Realtime
-  assinando as mudanças; ou
-- **Firebase/Firestore**: um documento de estado + `onSnapshot`.
-
-Basta escrever outra implementação de `GameStateStore`
-(`getSnapshot` / `subscribe` / `update`) e trocar a instância exportada
-em `store.ts` — **nenhum componente da interface precisa mudar**.
-As credenciais/chaves do serviço escolhido vão em variáveis de ambiente
-(`.env.local` no desenvolvimento, painel da Vercel em produção) — nunca
-commitadas no repositório.
-
-> Dica de segurança: o nome escondido do “adivinha a música” viaja no
-> estado compartilhado (a TV só não exibe antes de revelar). Se quiser
-> esconder de verdade de quem inspeciona a rede, guarde o nome num campo
-> separado com leitura restrita ao controle e só publique na revelação.
-
-## Como publicar na Vercel
-
-1. Suba este repositório pro GitHub.
-2. Na Vercel: **Add New → Project → Import** o repositório.
-3. Framework preset: **Vite** (build `npm run build`, saída `dist`) —
-   a Vercel detecta sozinha.
-4. Se já tiver plugado o backend de tempo real, cadastre as variáveis de
-   ambiente do serviço em **Settings → Environment Variables**.
-5. Deploy. O mesmo link abre a exibição na TV e o controle no celular.
-
-Sem o backend de tempo real, o site publicado abre normalmente, mas cada
-aparelho fica com seu próprio estado local (o celular não comanda a TV).
-Veja a seção anterior.
+O site é a pasta `docs/` da branch `bingo-unificado`, pelo GitHub Pages. Publicar é copiar o build para lá e dar push.
 
 ## Estrutura
 
@@ -190,6 +163,11 @@ src/
   Espera.tsx     # telas de espera e suspense
   efeitos.ts     # efeitos sonoros gerados na hora
   fotos.ts       # fotos guardadas no navegador
+  pasta.ts       # pastas de colar do pendrive
+  Roda.tsx, parado.ts  # roda de fotos na TV
+  Historico.tsx  # ganhadores e resumo
+  backup.ts      # salvar e trazer de volta
+  celular.ts, linha.ts, Remoto.tsx  # comandar pelo celular
   regras.ts      # sorteio, quiz e regra da cartela
   qr.js          # QR code sem biblioteca
   som.ts, voz/   # sons e falas gravadas
@@ -197,5 +175,5 @@ src/
   styles.css     # visual de festa
   state/
     types.ts     # tipos do estado compartilhado
-    store.ts     # camada de sincronização (troque aqui pelo backend)
+    store.ts     # sincronização entre o painel e a TV
 ```
